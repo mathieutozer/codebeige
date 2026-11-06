@@ -1,11 +1,14 @@
-# Supporter keys
+# Code Beige's service
 
-The small service behind "Support Code Beige…": a one-time Stripe purchase that gives a supporter
-key, which the app checks offline on every Mac the supporter uses. It has no database and no
-accounts. Stripe holds the purchases, and a purchase's key is the same every time it's made
-(Ed25519 signatures are deterministic), so the service can always make it again.
+The small service at `codebeige.mathieutozer.com`. It does two things:
 
-Design: `docs/superpowers/specs/2026-11-04-supporter-edition-design.md`.
+- **Supporter keys**, behind "Support Code Beige…": a one-time Stripe purchase that gives a
+  supporter key, which the app checks offline on every Mac the supporter uses. It has no database
+  and no accounts. Stripe holds the purchases, and a purchase's key is the same every time it's
+  made (Ed25519 signatures are deterministic), so the service can always make it again.
+- **Releases** (`src/releases.ts`): the website's download link and the Sparkle feed installed
+  copies update from. `scripts/release.sh` in the repository uploads each notarized build; they're
+  kept on a Fly volume.
 
 ## Routes
 
@@ -16,6 +19,11 @@ Design: `docs/superpowers/specs/2026-11-04-supporter-edition-design.md`.
 | `GET /cancelled` | Checkout was cancelled; nothing was charged. |
 | `GET` and `POST /resend` | "Send my key again": mails the keys bought with an address, at most every 10 minutes, and answers everyone the same way. |
 | `POST /stripe/webhook` | Stripe's `checkout.session.completed` and `checkout.session.async_payment_succeeded` (a delayed payment that cleared): mails the buyer their key. |
+| `GET /appcast.xml` | The Sparkle feed: the newest stable release, and the newest beta (`<sparkle:channel>beta`) when it's newer. Copies that turned on Settings › Updates › "Get beta versions" are offered betas. |
+| `GET /download` | Redirects to the newest stable release's zip: the website's download button. |
+| `GET /download/beta` | Redirects to the newest release, beta or stable. |
+| `GET /downloads/<name>` | A release's zip. |
+| `GET`, `PUT`, `DELETE /api/releases[/<name>]` | List, upload or remove releases (`Authorization: Bearer $UPLOAD_TOKEN`); an upload's version, build, commit, channel, Sparkle signature, minimum macOS and notes come in the query. |
 
 ## Keys
 
@@ -45,6 +53,7 @@ Without `SMTP_HOST`, mail is logged instead of sent (locally only; on Fly a send
 | `SUPPORTER_SIGNING_KEY` | The private key from `scripts/make-keys.ts`: `fly secrets set SUPPORTER_SIGNING_KEY="$(cat <path>)"`. |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | Outbound mail (Resend: `smtp.resend.com`, `resend`, the API key). |
 | `MAIL_FROM` | Who the key email is from (fly.toml sets a default). |
+| `UPLOAD_TOKEN` | What `scripts/release.sh` sends to upload a release (a long random string; the release Mac keeps the same value in `~/.config/codebeige/upload-token`). |
 | `STRIPE_MANAGED_PAYMENTS=0` | Optional: sell as Tozer LLC instead of through Managed Payments, e.g. before approval. |
 
 ## Setting it up (Mathieu)

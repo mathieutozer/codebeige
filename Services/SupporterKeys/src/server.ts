@@ -1,6 +1,6 @@
-// The supporter key service: start a Checkout, show the key after paying, send it again, and
-// take Stripe's webhook. No database: Stripe holds the purchases, and a purchase's key is the
-// same every time it's made.
+// Code Beige's service. Supporter keys: start a Checkout, show the key after paying, send it
+// again, and take Stripe's webhook (no database: Stripe holds the purchases, and a purchase's key
+// is the same every time it's made). Releases: downloads and the update feed (releases.ts).
 
 import { createPrivateKey, type KeyObject } from "node:crypto";
 import { publicUrl } from "./brand";
@@ -8,6 +8,7 @@ import { CheckoutError, createCheckout, paidSessionsFor, retrieveSession, type S
 import { encodeKey, isSupporterPurchase, payloadForSession } from "./key";
 import { createMailer, type Mailer } from "./mailer";
 import { ResendLimiter } from "./limits";
+import { releaseRoute, ReleaseStore } from "./releases";
 import { cancelledPage, errorPage, processingPage, resendDone, resendForm, thanksPage } from "./pages";
 import { handleEvent, keyMail, StripeSignatureError, verifyStripeEvent } from "./stripe";
 
@@ -25,6 +26,8 @@ export interface HandlerDeps {
   now?: () => Date;
   /** Runs work the response doesn't wait for (the resend lookup and mail). Tests collect it. */
   background?: (task: Promise<unknown>) => void;
+  /** Where releases are kept; without it the release routes aren't there. */
+  releases?: ReleaseStore;
 }
 
 const html = (body: string, status = 200) =>
@@ -112,6 +115,10 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
   }
 
   return async (req) => {
+    if (deps.releases) {
+      const response = await releaseRoute(req, deps.releases, env);
+      if (response) return response;
+    }
     const url = new URL(req.url);
     const route = `${req.method} ${url.pathname.replace(/\/+$/, "") || "/"}`;
     switch (route) {
@@ -133,7 +140,8 @@ if (import.meta.main) {
     mailer: createMailer(),
     privateKey: signing ? createPrivateKey(signing) : null,
     env: process.env,
+    releases: new ReleaseStore(process.env.RELEASES_DIR || "./data/releases", Number(process.env.KEEP_RELEASES || 10)),
   });
   const server = Bun.serve({ port: Number(process.env.PORT || 8080), fetch: handler });
-  console.info(`supporter keys on :${server.port}`);
+  console.info(`Code Beige's service on :${server.port}`);
 }

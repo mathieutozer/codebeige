@@ -11,3 +11,6 @@ Tuist/.build
 
 # Per-project build output (build-beige-debug, -release, -preview, -index)
 build-beige-*/
+
+# scripts/release.sh output
+/build/

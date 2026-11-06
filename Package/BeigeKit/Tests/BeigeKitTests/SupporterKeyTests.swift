@@ -15,7 +15,7 @@ struct SupporterKeyTests {
 
   static let vectors: Vectors = {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-      .appendingPathComponent("../../../../Services/SupporterKeys/test-vectors.json").standardizedFileURL
+      .appendingPathComponent("../../../../Services/Web/test-vectors.json").standardizedFileURL
     return try! JSONDecoder().decode(Vectors.self, from: Data(contentsOf: url))
   }()
   static var publicKey: Data { Data(base64Encoded: vectors.publicKey)! }

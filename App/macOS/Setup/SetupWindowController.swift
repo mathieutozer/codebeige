@@ -95,6 +95,15 @@ final class BeigeAppDelegate: NSObject, NSApplicationDelegate {
     AppIconChoice.shared.keepApplied()
     let setUp = UserDefaults.standard.bool(forKey: "CodeBeige.setupDismissed")
     if !setUp { SetupWindowController.shared.show() }
+    // Builds run the setup helper an earlier version unpacked until Workspace Setup opens again:
+    // after an update, point them at this version's (unpacked once, by its checksum).
+    if UserDefaults.standard.string(forKey: "CodeBeige.setupBundle") != nil {
+      Task {
+        if let bundle = try? await SetupIO.prepareBundle() {
+          UserDefaults.standard.set(bundle.path, forKey: "CodeBeige.setupBundle")
+        }
+      }
+    }
     // Once documents have had their chance to reopen: nothing but the blank
     // one SwiftUI opens at launch means the Projects window in its place, now
     // or when setup closes. (Documents macOS restores have files, so they stay.)

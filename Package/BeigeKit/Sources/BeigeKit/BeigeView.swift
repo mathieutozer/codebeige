@@ -631,6 +631,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate {
     window.toolbarStyle = .unified
     window.titleVisibility = .hidden  // the toolbar shows the name, over its screen menu
     window.isReleasedWhenClosed = false
+    window.identifier = NSUserInterfaceItemIdentifier("preview")  // for app_windows: its title is the document's
     window.contentMinSize = NSSize(width: 480, height: 400)
     super.init(window: window)
     window.delegate = self

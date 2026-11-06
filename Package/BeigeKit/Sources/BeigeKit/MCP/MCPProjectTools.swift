@@ -360,6 +360,8 @@ extension MCPServer {
           "folder": state.documentDirURL?.path ?? "",
           "build": state.buildStatus.description,
           "windows": state.windows.count,
+          // The Preview window's build: idle, building, succeeded or failed.
+          "preview": "\(state.previewBuildStatus)",
           "menus": state.menuEditor.menus.count,
           "architecture": state.buildArch.rawValue,
           "configuration": state.buildVariant.rawValue,

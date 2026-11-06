@@ -6,6 +6,8 @@ let developmentTeam = "H23953S93T"
 let appName = "Code Beige"
 let bundleId = "com.tozer.codebeige"
 let macOSVersion = "26.0"
+// Sparkle's EdDSA public key (`generate_keys --account codebeige -p`).
+let sparklePublicKey = "SPARKLE_PUBLIC_KEY_PENDING"
 let swiftVersion = "6.0"
 
 // MARK: - Embed the Git SHA into Info.plist
@@ -133,6 +135,11 @@ let project = Project(
         "NSAppTransportSecurity": .dictionary([
           "NSAllowsArbitraryLoads": .boolean(true)
         ]),
+        // Sparkle: an update must verify against this key, whose private half is only in the
+        // release Mac's login keychain (account "codebeige"; see scripts/release.sh). SUFeedURL
+        // is deliberately absent: AppUpdater gives Sparkle the feed (UpdatePolicy).
+        "SUPublicEDKey": .string(sparklePublicKey),
+        "SUEnableAutomaticChecks": .boolean(true),
       ]),
       sources: ["App/macOS/**"],
       resources: [
@@ -151,6 +158,7 @@ let project = Project(
         .external(name: "DesignSystem"),
         .external(name: "Omnibox"),
         .external(name: "ComposableArchitecture"),
+        .external(name: "Sparkle"),
       ],
       settings: appSettings
     )

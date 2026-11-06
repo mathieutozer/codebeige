@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The Settings window's panes. Only Supporter for now; the sidebar is ready for more.
+/// The Settings window's panes.
 public enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
   case supporter
+  case updates
 
   public var id: String { rawValue }
 
@@ -17,18 +18,21 @@ public enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
   public var title: String {
     switch self {
     case .supporter: "Supporter"
+    case .updates: "Updates"
     }
   }
 
   var symbol: String {
     switch self {
     case .supporter: "heart.fill"
+    case .updates: "arrow.triangle.2.circlepath"
     }
   }
 
   var tint: Color {
     switch self {
     case .supporter: Color(nsColor: .systemPink)
+    case .updates: Color(nsColor: .systemBlue)
     }
   }
 }

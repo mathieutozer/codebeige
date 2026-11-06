@@ -23,5 +23,7 @@ let package = Package(
     .package(url: "https://github.com/facebook/yoga", from: "3.2.0"),
     .package(url: "https://github.com/CodeEditApp/CodeEditSourceEditor", from: "0.15.2"),
     .package(url: "https://github.com/CodeEditApp/CodeEditLanguages", exact: "0.1.20"),
+    // In-app updates (App/macOS/Updates/AppUpdater.swift); the same major line as Merrimo's.
+    .package(url: "https://github.com/sparkle-project/Sparkle", .upToNextMajor(from: "2.10.0")),
   ]
 )

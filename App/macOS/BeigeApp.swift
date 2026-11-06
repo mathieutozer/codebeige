@@ -10,6 +10,9 @@ struct BeigeApp: App {
   @Environment(\.openWindow) private var openWindow
 
   init() {
+    // Sparkle starts here (or stays off: see UpdatePolicy), and the menu and Settings reach it
+    // through AppUpdates.
+    AppUpdates.shared.engine = AppUpdater()
     MCPServer.shared.start()
   }
 
@@ -25,6 +28,8 @@ struct BeigeApp: App {
         Button("About \(AppBrand.name)") { openWindow(id: "about") }
       }
       CommandGroup(after: .appInfo) {
+        Button("Check for Updates…") { AppUpdates.shared.checkNow() }
+          .disabled(!AppUpdates.shared.canCheck)
         Button("Support \(AppBrand.name)…") { NSWorkspace.shared.open(AppBrand.supportURL) }
         Button("Enter Supporter Key…") { openWindow(id: "supporter-key") }
       }

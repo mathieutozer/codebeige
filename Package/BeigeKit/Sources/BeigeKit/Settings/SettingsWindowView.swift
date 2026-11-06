@@ -5,9 +5,11 @@ import SwiftUI
 public struct SettingsWindowView: View {
   @AppStorage(SettingsPane.storageKey) private var storedPane = SettingsPane.supporter.rawValue
   private let supporter: Supporter
+  private let updates: AppUpdates
 
-  public init(supporter: Supporter = .shared) {
+  public init(supporter: Supporter = .shared, updates: AppUpdates = .shared) {
     self.supporter = supporter
+    self.updates = updates
   }
 
   private var selection: SettingsPane { SettingsPane.resolve(storedPane) }
@@ -39,6 +41,7 @@ public struct SettingsWindowView: View {
   @ViewBuilder private var detail: some View {
     switch selection {
     case .supporter: SupporterSettingsPane(supporter: supporter)
+    case .updates: UpdatesSettingsPane(updates: updates)
     }
   }
 }

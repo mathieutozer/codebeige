@@ -4,7 +4,9 @@
 # Sparkle and publish it on Code Beige's service (codebeige.mathieutozer.com), where the website's
 # Download button and installed copies' update checks find it.
 #
-# Modelled on Merrimo's bin/storyforge-release.sh. One universal app; two channels: "stable"
+# Modelled on Merrimo's bin/storyforge-release.sh. One app, for Apple silicon only: Code Beige
+# needs macOS 26, which only four Intel Macs run (and none we can test on), so Intel can come
+# back as a beta if someone asks. Two channels: "stable"
 # (offered to everyone, and what /download gives) and "beta" (offered to copies that turned on
 # Settings › Updates › "Get beta versions", and what /download/beta gives).
 #
@@ -250,23 +252,23 @@ APP="$STAGE/$APP_NAME"
 ZIP_NAME="CodeBeige-${VERSION}-${BUILD_NUMBER}.zip"
 ZIP="$OUT/$ZIP_NAME"
 
-# MARK: - 1. Build (universal, Release, unsigned)
+# MARK: - 1. Build (Apple silicon, Release, unsigned)
 
 if [ "$SKIP_BUILD" = false ]; then
-  bold "[1] Building (universal, Release)…"
+  bold "[1] Building (Apple silicon, Release)…"
   "$REPO/scripts/generate.sh" > "$OUT/generate.log" 2>&1 || fail "generating the project failed: $OUT/generate.log"
   rm -rf "$BUILT_APP" "$BUILT_APP.dSYM"
   # Unsigned, like Merrimo's: every piece is signed with Developer ID below.
   if ! xcodebuild build -workspace "$REPO/CodeBeige.xcworkspace" -scheme CodeBeige \
       -configuration Release -destination 'generic/platform=macOS' \
-      -derivedDataPath "$OUT/DerivedData" -skipMacroValidation DEPLOYMENT_POSTPROCESSING=YES \
+      -derivedDataPath "$OUT/DerivedData" -skipMacroValidation DEPLOYMENT_POSTPROCESSING=YES ARCHS=arm64 \
       MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
       CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS= \
       > "$OUT/build.log" 2>&1; then
     grep -E "error:" "$OUT/build.log" | head -20 >&2 || true
     fail "the build failed: $OUT/build.log"
   fi
-  [ "$(lipo -archs "$BUILT_APP/Contents/MacOS/Code Beige")" = "x86_64 arm64" ] || fail "the app isn't universal: $(lipo -archs "$BUILT_APP/Contents/MacOS/Code Beige")"
+  [ "$(lipo -archs "$BUILT_APP/Contents/MacOS/Code Beige")" = arm64 ] || fail "the app isn't arm64 only"
   # The symbols, for reading crash reports from this release.
   if [ -d "$BUILT_APP.dSYM" ]; then
     rm -rf "$OUT/CodeBeige-$VERSION-$BUILD_NUMBER.dSYM" && ditto "$BUILT_APP.dSYM" "$OUT/CodeBeige-$VERSION-$BUILD_NUMBER.dSYM"
@@ -286,7 +288,26 @@ json.dump(info, open(sys.argv[1], "w"), indent=2)
 PY
 fi
 
-# MARK: - 2. Sign (inside out), check, notarize
+# MARK: - 2. Thin, sign (inside out), check, notarize
+
+# Sparkle ships universal: strip every Mach-O in the staged app to arm64 (before signing, as it
+# changes the bytes), and check nothing else is left.
+thin_to_arm64() {
+  local file archs mode
+  while IFS= read -r -d '' file; do
+    archs="$(lipo -archs "$file" 2>/dev/null)" || continue   # not a Mach-O
+    [ "$archs" = arm64 ] && continue
+    case " $archs " in *" arm64 "*) ;; *) fail "$file has no arm64 code (has: $archs)" ;; esac
+    mode="$(stat -f %Lp "$file")"
+    lipo -thin arm64 -output "$file.thin" "$file"
+    chmod "$mode" "$file.thin"
+    mv "$file.thin" "$file"
+  done < <(find "$APP" -type f -print0)
+  while IFS= read -r -d '' file; do
+    archs="$(lipo -archs "$file" 2>/dev/null)" || continue
+    [ "$archs" = arm64 ] || fail "$file still has: $archs"
+  done < <(find "$APP" -type f -print0)
+}
 
 sign() { codesign --force --sign "$IDENTITY" --options runtime --timestamp "$@"; }
 [ "$IDENTITY" != "-" ] || sign() { codesign --force --sign - --options runtime "$@"; }
@@ -324,6 +345,7 @@ if [ "$UPLOAD_ONLY" = false ]; then
   rm -rf "$STAGE" && mkdir -p "$STAGE"
   ditto "$BUILT_APP" "$APP"
   rm -f "$APP/Contents/embedded.provisionprofile"
+  thin_to_arm64
   if [ "$UPLOAD" = true ] && grep -q 'SPARKLE_PUBLIC_KEY_PENDING' "$APP/Contents/Info.plist"; then
     fail "the app's SUPublicEDKey is still the placeholder: set sparklePublicKey in Project.swift (see setup step 3)"
   fi

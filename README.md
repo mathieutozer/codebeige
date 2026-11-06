@@ -40,6 +40,8 @@ You supply your own Mac ROM and System software. They belong to Apple and are
 ## Requirements
 
 - **macOS 26+** (the UI relies on APIs not available on earlier systems).
+- **Apple silicon** for the released app. Building from source on one of the few Intel Macs
+  that run macOS 26 may work, but isn't tested.
 - [mise](https://mise.jdx.dev), which pins the Tuist version (4.186.1).
 - Xcode with Swift 6.
 

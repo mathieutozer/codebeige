@@ -16,11 +16,11 @@
     "pkgconf",
     "sdl2"
   ],
-  "sdkArchiveSHA256": "81291fc26ecb541b98fbf50aa0795457ad3039ab69dfadb767756560e43a255a",
+  "sdkArchiveSHA256": "875fc36341bc609ab55fe9aec7f4c26a403db3b9be331581b7807a3992150505",
   "sdkSourceBaseline": {
     "repository": "mathieutozer/classic-sdk",
     "revision": "7f2f72a869637aea1b3bf4e1fd881bdfbef58c75",
-    "files": 273
+    "files": 274
   },
   "sdkSnapshotFiles": {
     "AGENTS.md": "544c02d1d2cd168b134bcb8967c5bd6da92f8397f3879a65ee62d9bee3083a30",
@@ -271,6 +271,7 @@
     "Runtime/MultiversalHeaders/Threads.h": "dba3e72d5faa0ae22a17caa8a3ca40f80ef6f341f163a6c43b3106650ebb5cd0",
     "Runtime/MultiversalRIncludes/MacTypes.r": "12cb8229256914e6645e9eb2302574ffb6b701c74a2c48e15ec08e2b6bc079fb",
     "THIRD-PARTY.md": "8c4c1be1715952075dc2c25160cef78a68c4e3f567478fd9310cf3d7482f0ab2",
+    "Tests/Snapshot/SnapshotRunner.cpp": "94470d39cc4afb56ae7769dec38c9981eee9ce2e4e089a04d664cf30acf52f86",
     "Tests/ToolboxShim/Controls.h": "2d4743d063709cf59919b7ba0386d986a35e1ef9113d5fe5595aeca217111451",
     "Tests/ToolboxShim/CoreTextRenderer.h": "b93cadc2e550a78f31c53d9e98a870ee6790ee1fd4d385031f1175a26512c432",
     "Tests/ToolboxShim/CoreTextRenderer.mm": "3d9d50218f715bc10fae750ea7e65c2b6412263d27e3d13e4a24da9f055446a1",

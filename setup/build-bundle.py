@@ -6,6 +6,8 @@ import hashlib
 import io
 import json
 import pathlib
+import posixpath
+import re
 import shutil
 import subprocess
 import tarfile
@@ -28,7 +30,7 @@ SDK_ROOTS = ['CMakeLists.txt', 'VERSION', 'CHANGELOG.md', 'README.md', 'LICENSE'
              'Apps/yoga/yoga', 'Apps/yoga/LICENSE', 'Apps/yoga/LICENSE-examples',
              'Packages', 'Link', 'Extensions',
              'Tools/classicui2rez.swift', 'Tools/check-preview.py', 'Tools/set-bundle-bit.py',
-             'Tools/analyze-68k-binary.py', 'Preview', 'Tests/ToolboxShim']
+             'Tools/analyze-68k-binary.py', 'Preview', 'Tests/ToolboxShim', 'Tests/Snapshot']
 
 
 def tracked_files(repo, roots):
@@ -50,6 +52,37 @@ def copy_samples(repo, destination):
                                 check=True, capture_output=True).stdout
         target.write_bytes(staged)
         shutil.copymode(source, target)
+
+
+# A file path in a CMake file: ending in a source, script or CMake extension.
+CMAKE_PATH = re.compile(r'[A-Za-z0-9_./+${}-]+\.(?:c|cc|cpp|h|hpp|m|mm|swift|py|cmake|in|r|json|txt)\b')
+
+
+def missing_cmake_sources(sdk, files):
+    """The SDK's files that its own CMake names but `files` (what the bundle includes) leaves
+    out. CMake rejects a target whose source is missing even when nothing builds it, so one
+    left out breaks every build with the bundled SDK."""
+    included = {str(p.relative_to(sdk)) for p in files}
+    tracked = set(git(sdk, 'ls-files', '-z').split('\0')) - {''}
+    missing = set()
+    for name in sorted(included):
+        if not (name.endswith('CMakeLists.txt') or name.endswith('.cmake')):
+            continue
+        base = posixpath.dirname(name)
+        # Comments can mention files a build never reads.
+        text = '\n'.join(re.split(r'(?:^|\s)#', line, maxsplit=1)[0]
+                         for line in (sdk / name).read_text(errors='replace').splitlines())
+        for token in CMAKE_PATH.findall(text):
+            # Relative to the CMake file; a path through any other variable can't be followed.
+            for prefix in ('${CMAKE_CURRENT_LIST_DIR}/', '${CMAKE_CURRENT_SOURCE_DIR}/'):
+                if token.startswith(prefix):
+                    token = token[len(prefix):]
+            if '${' in token:
+                continue
+            for candidate in (posixpath.normpath(posixpath.join(base, token)), posixpath.normpath(token)):
+                if candidate in tracked and candidate not in included:
+                    missing.add(candidate)
+    return sorted(missing)
 
 
 def source_baseline(sdk, files):
@@ -84,6 +117,9 @@ def build(sdk, output):
         raise SystemExit('SDK must expose the ClassicApplications CMake API')
     output.mkdir(parents=True)
     files = tracked_files(sdk, SDK_ROOTS)
+    missing = missing_cmake_sources(sdk, files)
+    if missing:
+        raise SystemExit("The SDK's CMake names files the bundle would leave out (add them to SDK_ROOTS): " + ', '.join(missing))
     if any(p.is_symlink() for p in files):
         raise SystemExit('SDK source snapshot must not contain symlinks')
     pack(output / 'classic-sdk.tar.gz', [('sdk/' + str(p.relative_to(sdk)), p) for p in files])

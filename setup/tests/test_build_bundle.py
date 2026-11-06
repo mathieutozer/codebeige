@@ -33,6 +33,21 @@ class BuildBundleTests(unittest.TestCase):
         self.assertIn('Extensions/Classic Emoji/CMakeLists.txt', names)  # a sample in the catalog
         self.assertNotIn('build-beige-debug/leftover', names)
 
+    def test_a_file_the_cmake_names_but_the_bundle_leaves_out_is_found(self):
+        sdk = repository(['CMakeLists.txt', 'Tests/Snapshot/SnapshotRunner.cpp', 'cmake/Apps.cmake', 'Tools/tool.swift',
+                          'Tools/other.swift'])
+        (sdk / 'CMakeLists.txt').write_text('add_executable(classic_snapshot EXCLUDE_FROM_ALL Tests/Snapshot/SnapshotRunner.cpp)\n')
+        (sdk / 'cmake/Apps.cmake').write_text('# Comments can mention Tools/other.swift without needing it.\n'
+                                              'set(tool "${CMAKE_CURRENT_LIST_DIR}/../Tools/tool.swift")  # see Tools/other.swift\n')
+        included = bundle.tracked_files(sdk, ['CMakeLists.txt', 'cmake'])
+        self.assertEqual(bundle.missing_cmake_sources(sdk, included), ['Tests/Snapshot/SnapshotRunner.cpp', 'Tools/tool.swift'])
+        included = bundle.tracked_files(sdk, ['CMakeLists.txt', 'cmake', 'Tests/Snapshot', 'Tools/tool.swift'])
+        self.assertEqual(bundle.missing_cmake_sources(sdk, included), [])
+
+    def test_the_bundle_has_every_sdk_file_its_cmake_names(self):
+        sdk = HERE.parent / 'ClassicSDK'
+        self.assertEqual(bundle.missing_cmake_sources(sdk, bundle.tracked_files(sdk, bundle.SDK_ROOTS)), [])
+
     def test_samples_copy_tracked_files_only(self):
         repo = repository(['Samples/Gallery/Gallery.beige', 'Samples/Gallery/main.cpp'],
                           untracked=['Samples/Gallery/build-beige-debug/Gallery.APPL',

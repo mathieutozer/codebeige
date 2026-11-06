@@ -88,6 +88,17 @@ header {
 
 .button:active { box-shadow: inset -2px -2px 0 var(--bevel-light), inset 2px 2px 0 var(--bevel-dark); }
 
+/* The default button: a thick ring around it, a gap's width away, as in a Mac dialog. */
+.button.default { position: relative; margin: 6px; }
+.button.default::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 3px solid var(--frame);
+  border-radius: 13px;
+  pointer-events: none;
+}
+
 h1 {
   font: 32px/1.2 ChicagoFLF, -apple-system, sans-serif;
   margin: 40px 0 10px;

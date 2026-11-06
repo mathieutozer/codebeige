@@ -1,9 +1,7 @@
 # Code Beige's service: supporter keys, and the releases (downloads and the update feed) kept on
-# a volume. App name and region are placeholders until Mathieu creates the Fly app (fly apps
-# create) and its volume (fly volumes create releases --size 1); the address is
-# codebeige.mathieutozer.com (fly certs add).
-app = "supporter-keys"
-primary_region = "iad"
+# the "releases" volume. Served at codebeige.mathieutozer.com (fly certs add, plus a DNS record).
+app = "tozer-codebeige"
+primary_region = "ewr"
 
 [build]
 

@@ -1,0 +1,1 @@
+query AllFilms { allFilms { films { ...Film } } }

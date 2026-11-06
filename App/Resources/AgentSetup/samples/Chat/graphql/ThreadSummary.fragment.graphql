@@ -1,0 +1,1 @@
+fragment ThreadSummary on Thread { id title replying }

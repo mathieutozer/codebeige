@@ -1,0 +1,13 @@
+.DS_Store
+*.xcodeproj
+*.xcworkspace
+Derived/
+DerivedData/
+.build/
+*.swiftpm/xcuserdata
+**/xcuserdata
+.tuist-cache/
+Tuist/.build
+
+# Per-project build output (build-beige-debug, -release, -preview, -index)
+build-beige-*/

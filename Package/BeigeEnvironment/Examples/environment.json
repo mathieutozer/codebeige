@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sdkMode": "managed",
+  "sdkRoot": "/Users/example/Library/Application Support/Code Beige/SDKs/classic-sdk",
+  "cmakeExecutable": "/opt/homebrew/bin/cmake",
+  "swiftExecutable": "/usr/bin/swift",
+  "hostCompilerExecutable": "/usr/bin/clang++",
+  "toolchainFile": "/Users/example/.retro68/Retro68-build/toolchain/m68k-apple-macos/cmake/retro68.toolchain.cmake",
+  "compilerExecutable": "/Users/example/.retro68/Retro68-build/toolchain/bin/m68k-apple-macos-g++",
+  "rezExecutable": "/Users/example/.retro68/Retro68-build/toolchain/bin/Rez",
+  "multiversalIncludes": "/Users/example/.retro68/Retro68-build/toolchain/multiversal/CIncludes",
+  "fontFile": "/Applications/Code Beige.app/Contents/Resources/ChicagoFLF.ttf",
+  "emulator": null
+}

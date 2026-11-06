@@ -1,0 +1,2 @@
+#pragma once
+#define CODE_BEIGE_LAUNCH_NONCE "@CODE_BEIGE_LAUNCH_NONCE@"

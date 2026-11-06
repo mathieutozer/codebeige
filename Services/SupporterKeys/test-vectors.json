@@ -1,0 +1,53 @@
+{
+  "note": "TEST KEY ONLY. Never use in production.",
+  "testPrivateKeyPem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIIXpU529RtUZPDI0dvbO8lmQc7LnrZCu+BXP/hBMeC1t\n-----END PRIVATE KEY-----\n",
+  "publicKey": "8SHcRFK2naa6YHMqRY1TcBQwv8qgPALTyJXKEo29EqI=",
+  "valid": [
+    {
+      "token": "eyJ2ZXJzaW9uIjoxLCJwcm9kdWN0Ijoic3VwcG9ydGVyIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlzc3VlZCI6IjIwMjYtMTEtMDQiLCJwdXJjaGFzZSI6ImNzX3Rlc3RfYWRhIn0.m0jmcWM6PBmhQLliH_WJwmRpwR0YNAeXdS7eCSQO7Kry-3CaJO52KRZncjq87Zv25PEO25pX5JazkiQA3xtTCg",
+      "payload": {
+        "version": 1,
+        "product": "supporter",
+        "name": "Ada Lovelace",
+        "issued": "2026-11-04",
+        "purchase": "cs_test_ada"
+      }
+    },
+    {
+      "token": "eyJ2ZXJzaW9uIjoxLCJwcm9kdWN0Ijoic3VwcG9ydGVyIiwibmFtZSI6Ilpvw6sg8J-OriA8Yj4iLCJpc3N1ZWQiOiIyMDI2LTExLTA1IiwicHVyY2hhc2UiOiJjc190ZXN0X3pvZSJ9.dWs3b5XnUIpCokxQ2qg4uJ4_EIRB6lCw-lEhsw4ZYw5eq7Zq42hCOLHrneYUrjN9PkNKfBUZILQytbuyKji9CA",
+      "payload": {
+        "version": 1,
+        "product": "supporter",
+        "name": "Zoë 🎮 <b>",
+        "issued": "2026-11-05",
+        "purchase": "cs_test_zoe"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "token": "eyJ2ZXJzaW9uIjoxLCJwcm9kdWN0Ijoic3VwcG9ydGVyIiwibmFtZSI6Ik1hbGxvcnkiLCJpc3N1ZWQiOiIyMDI2LTExLTA0IiwicHVyY2hhc2UiOiJjc190ZXN0X2FkYSJ9.m0jmcWM6PBmhQLliH_WJwmRpwR0YNAeXdS7eCSQO7Kry-3CaJO52KRZncjq87Zv25PEO25pX5JazkiQA3xtTCg",
+      "reason": "signature"
+    },
+    {
+      "token": "eyJ2ZXJzaW9uIjoxLCJwcm9kdWN0Ijoic3VwcG9ydGVyIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlzc3VlZCI6IjIwMjYtMTEtMDQiLCJwdXJjaGFzZSI6ImNzX3Rlc3RfYWRhIn0.m0jmcWM6PBAhQLliH_WJwmRpwR0YNAeXdS7eCSQO7Kry-3CaJO52KRZncjq87Zv25PEO25pX5JazkiQA3xtTCg",
+      "reason": "signature"
+    },
+    {
+      "token": "not-a-key",
+      "reason": "malformed"
+    },
+    {
+      "token": "abc.d!f",
+      "reason": "malformed"
+    },
+    {
+      "token": "eyJ2ZXJzaW9uIjoyLCJwcm9kdWN0Ijoic3VwcG9ydGVyIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlzc3VlZCI6IjIwMjYtMTEtMDQiLCJwdXJjaGFzZSI6ImNzX3Rlc3RfYWRhIn0.9G49tNy9DtSPxT7bW1CMSJ_XceAMLFYHRDUfee0pybOU3yGoSAhLZCJVDSqqLb_nQpnMRfjjfn5_SxTCc-MbDw",
+      "reason": "version"
+    },
+    {
+      "token": "eyJ2ZXJzaW9uIjoxLCJwcm9kdWN0IjoicHJvIiwibmFtZSI6IkFkYSBMb3ZlbGFjZSIsImlzc3VlZCI6IjIwMjYtMTEtMDQiLCJwdXJjaGFzZSI6ImNzX3Rlc3RfYWRhIn0.v4rSOgicoCact-npIPR0JR7qGAG2xp1P4O2OrpETtcXb4McWFQaSiqXkMwf1uLTRSM6tk0H_DiZk06VT7jSTDw",
+      "reason": "product"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "supporter-keys",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "test": "bun test",
+    "vectors": "bun scripts/make-test-vectors.ts"
+  },
+  "dependencies": {
+    "nodemailer": "^9.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.1",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "actions" : [
+
+  ],
+  "appInfo" : {
+    "creator" : "CDMO",
+    "minimumMemory" : 1048576,
+    "name" : "BeigeDemo",
+    "preferredMemory" : 2097152
+  },
+  "bindings" : [
+
+  ],
+  "menus" : [
+    {
+      "id" : "appleMenu",
+      "items" : [
+        {
+          "actionId" : "showAbout",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "about",
+          "isSeparator" : false,
+          "title" : "About BeigeDemo..."
+        }
+      ],
+      "menuType" : "apple",
+      "title" : "Apple"
+    },
+    {
+      "id" : "fileMenu",
+      "items" : [
+        {
+          "actionId" : "newDocument",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "new",
+          "isSeparator" : false,
+          "shortcut" : "N",
+          "title" : "New"
+        },
+        {
+          "actionId" : "openDocument",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "open",
+          "isSeparator" : false,
+          "shortcut" : "O",
+          "title" : "Open..."
+        },
+        {
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "sep1",
+          "isSeparator" : true,
+          "title" : "-"
+        },
+        {
+          "actionId" : "quit",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "quit",
+          "isSeparator" : false,
+          "shortcut" : "Q",
+          "title" : "Quit"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "File"
+    },
+    {
+      "id" : "editMenu",
+      "items" : [
+        {
+          "actionId" : "undo",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "undo",
+          "isSeparator" : false,
+          "shortcut" : "Z",
+          "title" : "Undo"
+        },
+        {
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "sep2",
+          "isSeparator" : true,
+          "title" : "-"
+        },
+        {
+          "actionId" : "cut",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "cut",
+          "isSeparator" : false,
+          "shortcut" : "X",
+          "title" : "Cut"
+        },
+        {
+          "actionId" : "copy",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "copy",
+          "isSeparator" : false,
+          "shortcut" : "C",
+          "title" : "Copy"
+        },
+        {
+          "actionId" : "paste",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "paste",
+          "isSeparator" : false,
+          "shortcut" : "V",
+          "title" : "Paste"
+        },
+        {
+          "actionId" : "clear",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "clear",
+          "isSeparator" : false,
+          "title" : "Clear"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "Edit"
+    }
+  ],
+  "version" : 2,
+  "windows" : [
+    {
+      "height" : 300,
+      "id" : "mainWindow",
+      "title" : "Hello World!",
+      "views" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+
+                  ],
+                  "id" : "titleLabel",
+                  "layout" : {
+                    "alignSelf" : "center"
+                  },
+                  "name" : "Title",
+                  "properties" : {
+                    "bold" : true,
+                    "fontSize" : 20,
+                    "title" : "BeigeDemo"
+                  },
+                  "type" : "text"
+                },
+                {
+                  "children" : [
+
+                  ],
+                  "id" : "F439130D-C5D3-4C1E-978D-0B038D28B13A",
+                  "layout" : {
+
+                  },
+                  "name" : "Subtitle",
+                  "properties" : {
+                    "title" : "Designed in Code Beige"
+                  },
+                  "type" : "text"
+                }
+              ],
+              "id" : "8FCB5EF2-9E11-4ABD-B94E-FCF3631663EE",
+              "layout" : {
+
+              },
+              "name" : "VStack",
+              "properties" : {
+
+              },
+              "type" : "vStack"
+            },
+            {
+              "children" : [
+
+              ],
+              "id" : "divider1",
+              "layout" : {
+
+              },
+              "name" : "Divider",
+              "properties" : {
+
+              },
+              "type" : "separator"
+            },
+            {
+              "children" : [
+
+              ],
+              "id" : "nameField",
+              "layout" : {
+
+              },
+              "name" : "Name Field",
+              "properties" : {
+                "placeholder" : "Enter your name..."
+              },
+              "type" : "textField"
+            },
+            {
+              "children" : [
+
+              ],
+              "id" : "spacer1",
+              "layout" : {
+
+              },
+              "name" : "Spacer",
+              "properties" : {
+
+              },
+              "type" : "spacer"
+            },
+            {
+              "children" : [
+
+              ],
+              "id" : "CDEC1FE4-35B0-44B6-AD44-56C5EDEBE555",
+              "layout" : {
+
+              },
+              "name" : "Email Field",
+              "properties" : {
+                "placeholder" : "Enter your email..."
+              },
+              "type" : "textField"
+            },
+            {
+              "children" : [
+
+              ],
+              "id" : "okButton",
+              "layout" : {
+                "alignSelf" : "flexEnd"
+              },
+              "name" : "OK Button",
+              "properties" : {
+                "isDefault" : true,
+                "title" : "OK"
+              },
+              "type" : "button"
+            }
+          ],
+          "id" : "root",
+          "layout" : {
+            "flexGrow" : 1,
+            "paddingBottom" : {
+              "points" : 8
+            },
+            "paddingLeft" : {
+              "points" : 8
+            },
+            "paddingRight" : {
+              "points" : 8
+            },
+            "paddingTop" : {
+              "points" : 8
+            }
+          },
+          "name" : "Root",
+          "properties" : {
+            "spacing" : 8
+          },
+          "type" : "vStack"
+        }
+      ],
+      "width" : 400
+    }
+  ]
+}

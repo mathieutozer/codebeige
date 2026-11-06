@@ -1,0 +1,1 @@
+fragment Film on Film { id title episodeID director producers releaseDate openingCrawl characterConnection { totalCount } planetConnection { totalCount } starshipConnection { totalCount } }

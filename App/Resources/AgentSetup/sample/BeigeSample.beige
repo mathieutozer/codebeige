@@ -1,0 +1,176 @@
+{
+  "actions": [],
+  "appInfo": {
+    "creator": "Chgo",
+    "minimumMemory": 4194304,
+    "name": "BeigeSample",
+    "preferredMemory": 8388608
+  },
+  "bindings": [],
+  "menus": [
+    {
+      "id": "appleMenu",
+      "items": [
+        {
+          "actionId": "showAbout",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "A3923922-CCF5-4BD4-BBA5-4AFFF5C0B912",
+          "isSeparator": false,
+          "title": "About Welcome to Code Beige..."
+        }
+      ],
+      "menuType": "apple",
+      "title": "Apple"
+    },
+    {
+      "id": "fileMenu",
+      "items": [
+        {
+          "actionId": "newDocument",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "new",
+          "isSeparator": false,
+          "shortcut": "N",
+          "title": "New"
+        },
+        {
+          "actionId": "openDocument",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "open",
+          "isSeparator": false,
+          "shortcut": "O",
+          "title": "Open..."
+        },
+        {
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "8880D7DA-7456-43B8-B1FD-9D062C8727AC",
+          "isSeparator": true,
+          "title": "-"
+        },
+        {
+          "actionId": "quit",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "quit",
+          "isSeparator": false,
+          "shortcut": "Q",
+          "title": "Quit"
+        }
+      ],
+      "menuType": "standard",
+      "title": "File"
+    },
+    {
+      "id": "editMenu",
+      "items": [
+        {
+          "actionId": "undo",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "undo",
+          "isSeparator": false,
+          "shortcut": "Z",
+          "title": "Undo"
+        },
+        {
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "21821BA5-F081-474A-9FAE-1BB5E80CC346",
+          "isSeparator": true,
+          "title": "-"
+        },
+        {
+          "actionId": "cut",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "cut",
+          "isSeparator": false,
+          "shortcut": "X",
+          "title": "Cut"
+        },
+        {
+          "actionId": "copy",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "copy",
+          "isSeparator": false,
+          "shortcut": "C",
+          "title": "Copy"
+        },
+        {
+          "actionId": "paste",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "paste",
+          "isSeparator": false,
+          "shortcut": "V",
+          "title": "Paste"
+        },
+        {
+          "actionId": "clear",
+          "enabled": true,
+          "hasCheckMark": false,
+          "id": "clear",
+          "isSeparator": false,
+          "title": "Clear"
+        }
+      ],
+      "menuType": "standard",
+      "title": "Edit"
+    }
+  ],
+  "version": 2,
+  "windows": [
+    {
+      "height": 300,
+      "id": "mainWindow",
+      "title": "Welcome to Code Beige",
+      "views": [
+        {
+          "children": [
+            {
+              "children": [],
+              "id": "titleLabel",
+              "layout": {
+                "alignSelf": "center"
+              },
+              "name": "Title",
+              "properties": {
+                "bold": true,
+                "fontSize": 20,
+                "title": "Welcome to Code Beige"
+              },
+              "type": "text"
+            }
+          ],
+          "id": "root",
+          "layout": {
+            "flexGrow": 1,
+            "paddingBottom": {
+              "points": 8
+            },
+            "paddingLeft": {
+              "points": 8
+            },
+            "paddingRight": {
+              "points": 8
+            },
+            "paddingTop": {
+              "points": 8
+            }
+          },
+          "name": "Root",
+          "properties": {
+            "spacing": 8
+          },
+          "type": "vStack"
+        }
+      ],
+      "width": 400
+    }
+  ]
+}

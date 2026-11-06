@@ -1,0 +1,1 @@
+mutation NewThread { newThread { ...ThreadDetail } }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "codebeige-68k-preview-1",
+  "retro68": "0cbd3cb918a127a0d30a675b337f8f8e15062786",
+  "macemu": "4642f2f51f0455abd202fb2367458ff3c970fcd7",
+  "brewPackages": ["cmake", "boost", "gmp", "mpfr", "libmpc", "bison", "texinfo", "autoconf", "automake", "pkgconf", "sdl2"],
+  "sdkArchiveSHA256": "filled-by-bundle-builder"
+}

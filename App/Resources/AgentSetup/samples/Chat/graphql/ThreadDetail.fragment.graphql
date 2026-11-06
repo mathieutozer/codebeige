@@ -1,0 +1,1 @@
+fragment ThreadDetail on Thread { id title replying error messages(last: 30) { ...ChatMessage } }

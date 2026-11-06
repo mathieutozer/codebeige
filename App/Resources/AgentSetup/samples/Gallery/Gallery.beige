@@ -1,0 +1,624 @@
+{
+  "actions" : [
+
+  ],
+  "appInfo" : {
+    "creator" : "CSMK",
+    "minimumMemory" : 4194304,
+    "name" : "Gallery",
+    "preferredMemory" : 8388608
+  },
+  "bindings" : [
+
+  ],
+  "graphql" : {
+    "namespace" : "Generated",
+    "serverURL" : "http:\/\/localhost:4000\/graphql"
+  },
+  "icons" : [
+    {
+      "fileType" : "APPL",
+      "id" : "718BED97-4833-4E87-8BB9-9900E9E1941B",
+      "large" : {
+        "activeLayerID" : "4E7C235C-F0C5-43B2-A98B-BDEFE0FFE267",
+        "layers" : [
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAHd3d\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/u7u7\/wAAAP8AAAAAAAAAAAAAAAAAAAAAd3d3\/wAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/\/\/\/\/\/\/\/\/\/\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/\/\/\/\/\/+7u7v\/AAAA\/wAAAAAAAAAAAAAAAAAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/8AAAD\/AAAAAAAAAAAAAAAAAAAAAHd3d\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/5mZ\/\/+Zmf\/\/mZn\/\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/mZn\/\/zMzmf8zM5n\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/\/\/\/\/\/\/\/\/\/\/8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/\/\/\/\/\/wAAAP8AAAD\/AAAAAHd3d\/93d3f\/d3d3\/3d3d\/93d3f\/AAAAAAAAAAAAAAAAAAAAAHd3d\/8AAAAAd3d3\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/\/\/\/8AAAD\/\/\/\/\/\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAd3d3\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHd3d\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAd3d3\/wAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "4E7C235C-F0C5-43B2-A98B-BDEFE0FFE267",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Controls"
+          },
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/d3d3\/mZmZ\/93d3f8AAAD\/AAAA\/wAAAP\/d3d3\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf\/d3d3\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/93d3f\/d3d3\/3d3d\/wAAAP\/\/\/\/\/\/AAAA\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/3d3d\/5mZmf\/d3d3\/AAAA\/wAAAP8AAAD\/3d3d\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/3d3d\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFVVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "E1CE1AC6-C651-4474-9EB7-AD2F264FFA8A",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Window"
+          },
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/d3d3\/mZmZ\/93d3f8AAAD\/AAAA\/wAAAP\/d3d3\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/3d3d\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/93d3f\/d3d3\/3d3d\/wAAAP\/\/\/\/\/\/AAAA\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/3d3d\/93d3f\/d3d3\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/3d3d\/5mZmf\/d3d3\/AAAA\/wAAAP8AAAD\/3d3d\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/93d3f8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/8zM\/\/\/MzP\/\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/5mZ\/\/+Zmf\/\/mZn\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFVVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "47AD5E2D-222E-47E2-93C7-3164F4D67C50",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Back Window"
+          }
+        ]
+      },
+      "name" : "Gallery",
+      "resourceID" : 128,
+      "small" : {
+        "activeLayerID" : "79FD2D4C-4819-490F-82F7-D4B770814E02",
+        "layers" : [
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAd3d3\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/wAAAP8AAAAAAAAAAHd3d\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAGZmzP9mZsz\/ZmbM\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmZsz\/ZmbM\/2ZmzP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAHd3d\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/\/\/\/8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAB3d3f\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAd3d3\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 16
+            },
+            "id" : "79FD2D4C-4819-490F-82F7-D4B770814E02",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Controls"
+          },
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAD\/mZmZ\/\/\/\/\/\/+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf8AAAD\/AAAAAAAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP8AAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/AAAAAAAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/wAAAAAAAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP8AAAAAAAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/VVVV\/wAAAAAAAAAAAAAA\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/AAAA\/1VVVf8AAAAAAAAAAAAAAP\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/wAAAP9VVVX\/AAAAAAAAAAAAAAD\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v\/u7u7\/7u7u\/+7u7v8AAAD\/VVVV\/wAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/1VVVf8AAAAAAAAAAA==",
+              "width" : 16
+            },
+            "id" : "0B4B6F7F-0582-4B66-8E99-2966963A528C",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Window"
+          },
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/5mZmf+ZmZn\/mZmZ\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/\/MzP\/\/zMz\/\/8zM\/\/8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFVVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 16
+            },
+            "id" : "A0ECD9E0-64F8-43B6-8EFF-EF8F8578E982",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Back Window"
+          }
+        ]
+      }
+    }
+  ],
+  "menus" : [
+    {
+      "id" : "appleMenu",
+      "items" : [
+        {
+          "actionId" : "showAbout",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "62C5E7C5-A1D0-4918-A2F8-AD8C886F23BA",
+          "isSeparator" : false,
+          "title" : "About Gallery..."
+        }
+      ],
+      "menuType" : "apple",
+      "title" : "Apple"
+    },
+    {
+      "id" : "fileMenu",
+      "items" : [
+        {
+          "actionId" : "newDocument",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "new",
+          "isSeparator" : false,
+          "shortcut" : "N",
+          "title" : "New"
+        },
+        {
+          "actionId" : "openDocument",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "open",
+          "isSeparator" : false,
+          "shortcut" : "O",
+          "title" : "Open..."
+        },
+        {
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "679A8FF8-D988-45F6-8FCA-A805E96D5B09",
+          "isSeparator" : true,
+          "title" : "-"
+        },
+        {
+          "actionId" : "quit",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "quit",
+          "isSeparator" : false,
+          "shortcut" : "Q",
+          "title" : "Quit"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "File"
+    },
+    {
+      "id" : "editMenu",
+      "items" : [
+        {
+          "actionId" : "undo",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "undo",
+          "isSeparator" : false,
+          "shortcut" : "Z",
+          "title" : "Undo"
+        },
+        {
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "6FCADEC2-FCCB-4905-B4DB-678488FB470E",
+          "isSeparator" : true,
+          "title" : "-"
+        },
+        {
+          "actionId" : "cut",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "cut",
+          "isSeparator" : false,
+          "shortcut" : "X",
+          "title" : "Cut"
+        },
+        {
+          "actionId" : "copy",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "copy",
+          "isSeparator" : false,
+          "shortcut" : "C",
+          "title" : "Copy"
+        },
+        {
+          "actionId" : "paste",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "paste",
+          "isSeparator" : false,
+          "shortcut" : "V",
+          "title" : "Paste"
+        },
+        {
+          "actionId" : "clear",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "clear",
+          "isSeparator" : false,
+          "title" : "Clear"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "Edit"
+    }
+  ],
+  "sdk" : "0.3.0",
+  "version" : 2,
+  "windows" : [
+    {
+      "height" : 290,
+      "id" : "mainWindow",
+      "title" : "ClassicUI Gallery",
+      "views" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "pushButton",
+                      "layout" : {
+
+                      },
+                      "name" : "pushButton",
+                      "properties" : {
+                        "title" : "Push Button"
+                      },
+                      "type" : "button"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "defaultButton",
+                      "layout" : {
+
+                      },
+                      "name" : "defaultButton",
+                      "properties" : {
+                        "isDefault" : true,
+                        "title" : "Default"
+                      },
+                      "type" : "button"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "checkbox",
+                      "layout" : {
+
+                      },
+                      "name" : "checkbox",
+                      "properties" : {
+                        "isChecked" : true,
+                        "title" : "Checkbox"
+                      },
+                      "type" : "checkbox"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "radioOne",
+                      "layout" : {
+
+                      },
+                      "name" : "radioOne",
+                      "properties" : {
+                        "isChecked" : true,
+                        "title" : "Radio one"
+                      },
+                      "type" : "radioButton"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "radioTwo",
+                      "layout" : {
+
+                      },
+                      "name" : "radioTwo",
+                      "properties" : {
+                        "title" : "Radio two"
+                      },
+                      "type" : "radioButton"
+                    },
+                    {
+                      "actionId" : "popup",
+                      "children" : [
+
+                      ],
+                      "id" : "popup",
+                      "layout" : {
+
+                      },
+                      "name" : "popup",
+                      "properties" : {
+                        "options" : [
+                          "Chicago",
+                          "Geneva",
+                          "Monaco"
+                        ]
+                      },
+                      "type" : "popupMenu"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "textField",
+                      "layout" : {
+
+                      },
+                      "name" : "textField",
+                      "properties" : {
+                        "placeholder" : "Text field"
+                      },
+                      "type" : "textField"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "progress",
+                      "layout" : {
+
+                      },
+                      "name" : "progress",
+                      "properties" : {
+                        "progress" : 0.6
+                      },
+                      "type" : "progressBar"
+                    },
+                    {
+                      "children" : [
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "indeterminate",
+                          "layout" : {
+                            "flexGrow" : 1
+                          },
+                          "name" : "indeterminate",
+                          "properties" : {
+                            "isIndeterminate" : true
+                          },
+                          "type" : "progressBar"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "arrows",
+                          "layout" : {
+
+                          },
+                          "name" : "arrows",
+                          "properties" : {
+
+                          },
+                          "type" : "chasingArrows"
+                        }
+                      ],
+                      "id" : "busy",
+                      "layout" : {
+
+                      },
+                      "name" : "busy",
+                      "properties" : {
+                        "spacing" : 8
+                      },
+                      "type" : "hStack"
+                    }
+                  ],
+                  "id" : "controls",
+                  "layout" : {
+                    "flexGrow" : 1,
+                    "flexShrink" : 1
+                  },
+                  "name" : "controls",
+                  "properties" : {
+                    "groupTitle" : "Controls",
+                    "spacing" : 6
+                  },
+                  "type" : "groupBox"
+                },
+                {
+                  "children" : [
+                    {
+                      "children" : [
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "plainText",
+                          "layout" : {
+
+                          },
+                          "name" : "plainText",
+                          "properties" : {
+                            "title" : "Plain text"
+                          },
+                          "type" : "text"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "boldText",
+                          "layout" : {
+
+                          },
+                          "name" : "boldText",
+                          "properties" : {
+                            "bold" : true,
+                            "title" : "Bold text"
+                          },
+                          "type" : "text"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "largeText",
+                          "layout" : {
+
+                          },
+                          "name" : "largeText",
+                          "properties" : {
+                            "fontSize" : 18,
+                            "title" : "Large text"
+                          },
+                          "type" : "text"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "divider",
+                          "layout" : {
+
+                          },
+                          "name" : "divider",
+                          "properties" : {
+
+                          },
+                          "type" : "separator"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "editor",
+                          "layout" : {
+                            "height" : {
+                              "points" : 40
+                            },
+                            "width" : {
+                              "percent" : 100
+                            }
+                          },
+                          "name" : "editor",
+                          "properties" : {
+                            "showsBorder" : true,
+                            "title" : "A text editor. Type here in the emulator."
+                          },
+                          "type" : "textEditor"
+                        }
+                      ],
+                      "id" : "text",
+                      "layout" : {
+                        "flexShrink" : 1
+                      },
+                      "name" : "text",
+                      "properties" : {
+                        "groupTitle" : "Text",
+                        "spacing" : 6
+                      },
+                      "type" : "groupBox"
+                    },
+                    {
+                      "children" : [
+                        {
+                          "actionId" : "columns",
+                          "children" : [
+
+                          ],
+                          "id" : "columns",
+                          "layout" : {
+                            "flexGrow" : 1,
+                            "width" : {
+                              "percent" : 100
+                            }
+                          },
+                          "name" : "columns",
+                          "properties" : {
+                            "columns" : [
+                              {
+                                "alignment" : 0,
+                                "cellType" : "text",
+                                "flexGrow" : 1,
+                                "id" : "name",
+                                "isEditable" : false,
+                                "sampleText" : "Button",
+                                "title" : "Name",
+                                "width" : 90
+                              },
+                              {
+                                "alignment" : 0,
+                                "cellType" : "text",
+                                "id" : "kind",
+                                "isEditable" : false,
+                                "sampleText" : "Control",
+                                "title" : "Kind",
+                                "width" : 70
+                              }
+                            ],
+                            "rowHeight" : 20,
+                            "selectionMode" : 1,
+                            "showsHeaders" : true
+                          },
+                          "type" : "columnListView"
+                        }
+                      ],
+                      "id" : "lists",
+                      "layout" : {
+                        "flexGrow" : 1,
+                        "flexShrink" : 1
+                      },
+                      "name" : "lists",
+                      "properties" : {
+                        "groupTitle" : "Lists",
+                        "spacing" : 6
+                      },
+                      "type" : "groupBox"
+                    }
+                  ],
+                  "id" : "rightColumn",
+                  "layout" : {
+                    "flexGrow" : 1,
+                    "flexShrink" : 1,
+                    "gap" : 6
+                  },
+                  "name" : "Right Column",
+                  "properties" : {
+
+                  },
+                  "type" : "vStack"
+                }
+              ],
+              "id" : "sections",
+              "layout" : {
+                "flexGrow" : 1,
+                "gap" : 8
+              },
+              "name" : "sections",
+              "properties" : {
+                "spacing" : 10
+              },
+              "type" : "hStack"
+            },
+            {
+              "actionId" : "status",
+              "children" : [
+
+              ],
+              "id" : "status",
+              "layout" : {
+
+              },
+              "name" : "Status",
+              "properties" : {
+                "title" : "Every ClassicUI view, built from the Classic SDK checkout."
+              },
+              "type" : "text"
+            }
+          ],
+          "id" : "root",
+          "layout" : {
+            "flexGrow" : 1,
+            "gap" : 6,
+            "paddingBottom" : {
+              "points" : 8
+            },
+            "paddingLeft" : {
+              "points" : 10
+            },
+            "paddingRight" : {
+              "points" : 10
+            },
+            "paddingTop" : {
+              "points" : 8
+            }
+          },
+          "name" : "Root",
+          "properties" : {
+            "spacing" : 10
+          },
+          "type" : "vStack"
+        }
+      ],
+      "width" : 488
+    }
+  ]
+}

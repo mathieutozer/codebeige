@@ -1,0 +1,3 @@
+[submodule "ClassicSDK"]
+	path = ClassicSDK
+	url = https://github.com/mathieutozer/classic-sdk.git

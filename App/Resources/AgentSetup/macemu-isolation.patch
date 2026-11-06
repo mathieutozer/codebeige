@@ -1,0 +1,72 @@
+--- a/BasiliskII/src/Unix/main_unix.cpp
++++ b/BasiliskII/src/Unix/main_unix.cpp
+@@ -456,6 +456,14 @@
+ 			if (i < argc)
+ 				mon_load_break_point(argv[i]);
+ #endif
++		} else if (strcmp(argv[i], "--vmdir") == 0) {
++			argv[i++] = NULL;
++			if (i >= argc) {
++				fprintf(stderr, "--vmdir requires a directory\n");
++				return 1;
++			}
++			vmdir = argv[i];
++			argv[i] = NULL;
+ 		} else if (strcmp(argv[i], "--config") == 0) {
+ 			argv[i++] = NULL;
+ 			if (i < argc) {
+--- a/BasiliskII/src/Unix/xpram_unix.cpp
++++ b/BasiliskII/src/Unix/xpram_unix.cpp
+@@ -86,6 +86,12 @@
+ 
+ void ZapPRAM(void)
+ {
++	// Use the active machine's PRAM file after LoadXPRAM has selected it.
++	if (xpram_path[0]) {
++		unlink(xpram_path);
++		return;
++	}
++
+ 	// Construct PRAM path
+ 	xpram_path[0] = 0;
+ 	char *home = getenv("HOME");
+--- a/BasiliskII/src/SDL/video_sdl2.cpp
++++ b/BasiliskII/src/SDL/video_sdl2.cpp
+@@ -2786,6 +2786,16 @@
+  *  Automation support - accessor functions for framebuffer
+  */
+ 
++// Screenshot wire metadata: 0 = guest ARGB, 1 = native little-endian BGRA.
++uint32 AutomationGetFrameBufferFormat(void)
++{
++#if !REAL_ADDRESSING && !DIRECT_ADDRESSING && SDL_BYTEORDER == SDL_LIL_ENDIAN
++    if (MacFrameLayout == FLAYOUT_HOST_888)
++        return 1;
++#endif
++    return 0;
++}
++
+ uint8 *AutomationGetFrameBuffer(void)
+ {
+ 	return the_buffer;
+--- a/BasiliskII/src/Unix/automation.cpp
++++ b/BasiliskII/src/Unix/automation.cpp
+@@ -65,6 +65,7 @@
+ extern uint32 AutomationGetScreenHeight(void);
+ extern uint32 AutomationGetScreenDepth(void);
+ extern uint32 AutomationGetBytesPerRow(void);
++extern uint32 AutomationGetFrameBufferFormat(void);
+ extern void AutomationLockFrameBuffer(void);
+ extern void AutomationUnlockFrameBuffer(void);
+ 
+@@ -533,6 +534,10 @@
+                 D(bug("Screenshot: sent %u/%u bytes\n", sent, size));
+             }
+ 
++            // Optional trailing metadata; existing clients keep the first five fields.
++            send_int32(sock, TYPE_UINT32);
++            send_uint32(sock, AutomationGetFrameBufferFormat());
++
+             // AutomationUnlockFrameBuffer();
+ 
+             send_int32(sock, RPC_END);

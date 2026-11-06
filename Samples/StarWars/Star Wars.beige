@@ -1,0 +1,772 @@
+{
+  "actions" : [
+
+  ],
+  "appInfo" : {
+    "creator" : "SWAR",
+    "minimumMemory" : 4194304,
+    "name" : "Star Wars",
+    "preferredMemory" : 8388608
+  },
+  "bindings" : [
+
+  ],
+  "graphql" : {
+    "namespace" : "StarWars",
+    "serverURL" : "http:\/\/127.0.0.1:7341\/starwars\/graphql"
+  },
+  "icons" : [
+    {
+      "fileType" : "APPL",
+      "id" : "D72EBDD1-2020-46C8-ACA6-1DC5832DE2F8",
+      "large" : {
+        "activeLayerID" : "32669509-8328-454C-8F53-1E7C6127B83B",
+        "layers" : [
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/Mmf\/\/zJn\/\/8yZ\/\/\/Mmf\/\/zJn\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/\/zJn\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/\/zJn\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/\/8yZ\/\/\/Mmf\/\/zJn\/\/8yZ\/\/\/Mmf\/\/zJn\/\/8yZ\/\/\/Mmf\/\/zJn\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/\/zJn\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/8xmM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/\/8yZ\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/\/\/Mmf8AAAD\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAAAAAAD\/\/8yZ\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/\/mWb\/\/5lm\/\/+ZZv\/MZjP\/AAAA\/1VVVf8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP\/\/\/8z\/\/\/\/M\/\/\/\/zP\/\/\/8z\/\/\/\/M\/\/\/\/zP\/\/\/8z\/\/\/\/M\/\/\/\/zP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/\/zJn\/\/\/\/M\/\/\/\/zP\/\/\/8z\/\/\/\/M\/\/\/\/zP\/MZjP\/AAAA\/1VVVf9VVVX\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/\/zJn\/zGYz\/8xmM\/\/MZjP\/zGYz\/wAAAP9VVVX\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAFVVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "32669509-8328-454C-8F53-1E7C6127B83B",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Planet"
+          },
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYzM\/8AAAAAZjMz\/2YzM\/9mMzP\/ZjMz\/2YzM\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJlmM\/+ZZjP\/mWYz\/5lmM\/+ZZjP\/AAAAAJlmM\/+ZZjP\/mWYz\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMyZM\/\/MmTP\/AAAAAMyZM\/\/MmTP\/zJkz\/8yZM\/\/MmTP\/zJkz\/wAAAADMmTP\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMyZM\/\/MmTP\/zJkz\/8yZM\/\/MmTP\/zJkz\/wAAAADMmTP\/zJkz\/8yZM\/\/MmTP\/zJkz\/8yZM\/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MAP\/\/zAD\/\/8wA\/wAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8wA\/wAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAP\/MAP\/\/zAD\/\/8wA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAP\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAP\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/wAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8wA\/\/\/MAP8AAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/AAAAAP\/MAP\/\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/wAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "BD1863A4-CA27-49F2-AC65-7E89E7B61A49",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Crawl"
+          },
+          {
+            "bitmap" : {
+              "height" : 32,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/zMzZv8zM2b\/MzNm\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAz\/wAAM\/+Zmcz\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/\/\/\/\/\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/mZnM\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/+Zmcz\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/5mZzP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/\/\/\/\/\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/5mZzP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/mZnM\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8AADP\/mZnM\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/MzNm\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8zM2b\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/zMzZv8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/1VVVf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/1VVVf9VVVX\/VVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 32
+            },
+            "id" : "0A21C368-7A97-4064-9424-99D0E87915FE",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Space"
+          }
+        ]
+      },
+      "name" : "Star Wars",
+      "resourceID" : 128,
+      "small" : {
+        "activeLayerID" : "5CD2ECE1-7564-4D7A-91FF-B3CD7F136B5E",
+        "layers" : [
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/Mmf\/\/zJn\/\/8yZ\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/Mmf\/\/mWb\/\/5lm\/\/+ZZv\/\/zJn\/AAAA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP\/\/zJn\/\/5lm\/\/+ZZv\/\/mWb\/zGYz\/wAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/\/\/Mmf\/MZjP\/zGYz\/wAAAP9VVVX\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD\/AAAA\/wAAAP8AAAAAVVVV\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 16
+            },
+            "id" : "5CD2ECE1-7564-4D7A-91FF-B3CD7F136B5E",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Planet"
+          },
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmWYz\/5lmM\/+ZZjP\/mWYz\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMyZM\/\/MmTP\/zJkz\/8yZM\/\/MmTP\/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/\/\/MAP8AAAAA\/8wA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/8wA\/wAAAAD\/zAD\/\/8wA\/\/\/MAP\/\/zAD\/\/8wA\/wAAAAD\/zAD\/\/8wA\/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "width" : 16
+            },
+            "id" : "4ED94D11-DC44-4449-AD79-711DD564E196",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Crawl"
+          },
+          {
+            "bitmap" : {
+              "height" : 16,
+              "rgba" : "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAAAAAAAAAAAAP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAD\/AAAz\/\/\/\/\/\/8AADP\/AAAz\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAA\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAD\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAA\/1VVVf8AAAAAAAAA\/wAAM\/\/\/\/\/\/\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAD\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/\/\/\/\/\/8AADP\/AAAA\/1VVVf8AAAAAAAAA\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAAP9VVVX\/AAAAAAAAAP8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AAAD\/VVVV\/wAAAAAAAAD\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAz\/wAAM\/8AADP\/AAAA\/1VVVf8AAAAAAAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP8AAAD\/AAAA\/wAAAP9VVVX\/AAAAAA==",
+              "width" : 16
+            },
+            "id" : "D3364634-0159-41B2-9EA4-6C2EE9D0A1D8",
+            "isLocked" : false,
+            "isVisible" : true,
+            "name" : "Space"
+          }
+        ]
+      }
+    }
+  ],
+  "menus" : [
+    {
+      "id" : "appleMenu",
+      "items" : [
+        {
+          "actionId" : "showAbout",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "4B0C2525-1A44-492F-8401-9FADAD48BDBB",
+          "isSeparator" : false,
+          "title" : "About Star Wars..."
+        }
+      ],
+      "menuType" : "apple",
+      "title" : "Apple"
+    },
+    {
+      "id" : "fileMenu",
+      "items" : [
+        {
+          "actionId" : "reload",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "reload",
+          "isSeparator" : false,
+          "shortcut" : "R",
+          "title" : "Reload"
+        },
+        {
+          "actionId" : "quit",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "quit",
+          "isSeparator" : false,
+          "shortcut" : "Q",
+          "title" : "Quit"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "File"
+    },
+    {
+      "id" : "editMenu",
+      "items" : [
+        {
+          "actionId" : "undo",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "undo",
+          "isSeparator" : false,
+          "shortcut" : "Z",
+          "title" : "Undo"
+        },
+        {
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "49BFE4A6-33A9-4078-852C-AD65D4C40B3B",
+          "isSeparator" : true,
+          "title" : "-"
+        },
+        {
+          "actionId" : "cut",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "cut",
+          "isSeparator" : false,
+          "shortcut" : "X",
+          "title" : "Cut"
+        },
+        {
+          "actionId" : "copy",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "copy",
+          "isSeparator" : false,
+          "shortcut" : "C",
+          "title" : "Copy"
+        },
+        {
+          "actionId" : "paste",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "paste",
+          "isSeparator" : false,
+          "shortcut" : "V",
+          "title" : "Paste"
+        },
+        {
+          "actionId" : "clear",
+          "enabled" : true,
+          "hasCheckMark" : false,
+          "id" : "clear",
+          "isSeparator" : false,
+          "title" : "Clear"
+        }
+      ],
+      "menuType" : "standard",
+      "title" : "Edit"
+    }
+  ],
+  "sdk" : "0.3.0",
+  "version" : 2,
+  "windows" : [
+    {
+      "height" : 400,
+      "id" : "mainWindow",
+      "title" : "Star Wars",
+      "views" : [
+        {
+          "actionId" : "root",
+          "children" : [
+            {
+              "actionId" : "header",
+              "children" : [
+                {
+                  "actionId" : "loading",
+                  "children" : [
+
+                  ],
+                  "id" : "loading",
+                  "layout" : {
+                    "height" : {
+                      "points" : 12
+                    },
+                    "width" : {
+                      "points" : 14
+                    }
+                  },
+                  "name" : "loading",
+                  "properties" : {
+
+                  },
+                  "type" : "chasingArrows"
+                },
+                {
+                  "actionId" : "status",
+                  "children" : [
+
+                  ],
+                  "id" : "status",
+                  "layout" : {
+                    "flexGrow" : 1
+                  },
+                  "name" : "status",
+                  "properties" : {
+                    "fontSize" : 10,
+                    "title" : "Loading films through Code Beige..."
+                  },
+                  "type" : "text"
+                },
+                {
+                  "actionId" : "order",
+                  "children" : [
+
+                  ],
+                  "id" : "order",
+                  "layout" : {
+                    "height" : {
+                      "points" : 20
+                    },
+                    "width" : {
+                      "points" : 130
+                    }
+                  },
+                  "name" : "order",
+                  "properties" : {
+                    "options" : [
+                      "Episode Order",
+                      "Release Order"
+                    ]
+                  },
+                  "type" : "popupMenu"
+                },
+                {
+                  "actionId" : "reload",
+                  "children" : [
+
+                  ],
+                  "id" : "reload",
+                  "layout" : {
+                    "height" : {
+                      "points" : 20
+                    },
+                    "width" : {
+                      "points" : 70
+                    }
+                  },
+                  "name" : "reload",
+                  "properties" : {
+                    "title" : "Reload"
+                  },
+                  "type" : "button"
+                }
+              ],
+              "id" : "header",
+              "layout" : {
+                "alignItems" : "center",
+                "height" : {
+                  "points" : 23
+                },
+                "paddingLeft" : {
+                  "points" : 8
+                },
+                "paddingRight" : {
+                  "points" : 6
+                }
+              },
+              "name" : "header",
+              "properties" : {
+                "spacing" : 8
+              },
+              "type" : "hStack"
+            },
+            {
+              "actionId" : "body",
+              "children" : [
+                {
+                  "actionId" : "films",
+                  "children" : [
+
+                  ],
+                  "id" : "films",
+                  "layout" : {
+                    "flexShrink" : 0,
+                    "width" : {
+                      "points" : 180
+                    }
+                  },
+                  "name" : "films",
+                  "properties" : {
+                    "columns" : [
+                      {
+                        "alignment" : 0,
+                        "cellType" : "text",
+                        "flexGrow" : 1,
+                        "id" : "film",
+                        "isEditable" : false,
+                        "sampleText" : "A New Hope",
+                        "title" : "Film",
+                        "width" : 120
+                      },
+                      {
+                        "alignment" : 2,
+                        "cellType" : "text",
+                        "id" : "year",
+                        "isEditable" : false,
+                        "sampleText" : "1977",
+                        "title" : "Year",
+                        "width" : 40
+                      }
+                    ],
+                    "rowHeight" : 34,
+                    "selectionMode" : 1,
+                    "showsHeaders" : false
+                  },
+                  "type" : "columnListView"
+                },
+                {
+                  "actionId" : "detail",
+                  "children" : [
+                    {
+                      "actionId" : "episode",
+                      "children" : [
+
+                      ],
+                      "id" : "episode",
+                      "layout" : {
+
+                      },
+                      "name" : "episode",
+                      "properties" : {
+                        "fontSize" : 10,
+                        "title" : "EPISODE IV"
+                      },
+                      "type" : "text"
+                    },
+                    {
+                      "actionId" : "filmTitle",
+                      "children" : [
+
+                      ],
+                      "id" : "filmTitle",
+                      "layout" : {
+
+                      },
+                      "name" : "filmTitle",
+                      "properties" : {
+                        "title" : "A New Hope"
+                      },
+                      "type" : "text"
+                    },
+                    {
+                      "children" : [
+                        {
+                          "children" : [
+                            {
+                              "actionId" : "directorLabel",
+                              "children" : [
+
+                              ],
+                              "id" : "directorLabel",
+                              "layout" : {
+                                "width" : {
+                                  "points" : 78
+                                }
+                              },
+                              "name" : "directorLabel",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "Directed by"
+                              },
+                              "type" : "text"
+                            },
+                            {
+                              "actionId" : "director",
+                              "children" : [
+
+                              ],
+                              "id" : "director",
+                              "layout" : {
+                                "flexGrow" : 1
+                              },
+                              "name" : "director",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "George Lucas"
+                              },
+                              "type" : "text"
+                            }
+                          ],
+                          "id" : "directorRow",
+                          "layout" : {
+
+                          },
+                          "name" : "directorRow",
+                          "properties" : {
+                            "spacing" : 8
+                          },
+                          "type" : "hStack"
+                        },
+                        {
+                          "children" : [
+                            {
+                              "actionId" : "producersLabel",
+                              "children" : [
+
+                              ],
+                              "id" : "producersLabel",
+                              "layout" : {
+                                "width" : {
+                                  "points" : 78
+                                }
+                              },
+                              "name" : "producersLabel",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "Produced by"
+                              },
+                              "type" : "text"
+                            },
+                            {
+                              "actionId" : "producers",
+                              "children" : [
+
+                              ],
+                              "id" : "producers",
+                              "layout" : {
+                                "flexGrow" : 1
+                              },
+                              "name" : "producers",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "Gary Kurtz, Rick McCallum"
+                              },
+                              "type" : "text"
+                            }
+                          ],
+                          "id" : "producersRow",
+                          "layout" : {
+
+                          },
+                          "name" : "producersRow",
+                          "properties" : {
+                            "spacing" : 8
+                          },
+                          "type" : "hStack"
+                        },
+                        {
+                          "children" : [
+                            {
+                              "actionId" : "releasedLabel",
+                              "children" : [
+
+                              ],
+                              "id" : "releasedLabel",
+                              "layout" : {
+                                "width" : {
+                                  "points" : 78
+                                }
+                              },
+                              "name" : "releasedLabel",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "Released"
+                              },
+                              "type" : "text"
+                            },
+                            {
+                              "actionId" : "released",
+                              "children" : [
+
+                              ],
+                              "id" : "released",
+                              "layout" : {
+                                "flexGrow" : 1
+                              },
+                              "name" : "released",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "Wednesday, May 25, 1977"
+                              },
+                              "type" : "text"
+                            }
+                          ],
+                          "id" : "releasedRow",
+                          "layout" : {
+
+                          },
+                          "name" : "releasedRow",
+                          "properties" : {
+                            "spacing" : 8
+                          },
+                          "type" : "hStack"
+                        },
+                        {
+                          "children" : [
+                            {
+                              "actionId" : "castLabel",
+                              "children" : [
+
+                              ],
+                              "id" : "castLabel",
+                              "layout" : {
+                                "width" : {
+                                  "points" : 78
+                                }
+                              },
+                              "name" : "castLabel",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "In the film"
+                              },
+                              "type" : "text"
+                            },
+                            {
+                              "actionId" : "cast",
+                              "children" : [
+
+                              ],
+                              "id" : "cast",
+                              "layout" : {
+                                "flexGrow" : 1
+                              },
+                              "name" : "cast",
+                              "properties" : {
+                                "fontSize" : 10,
+                                "title" : "18 characters · 3 planets · 8 starships"
+                              },
+                              "type" : "text"
+                            }
+                          ],
+                          "id" : "castRow",
+                          "layout" : {
+
+                          },
+                          "name" : "castRow",
+                          "properties" : {
+                            "spacing" : 8
+                          },
+                          "type" : "hStack"
+                        }
+                      ],
+                      "id" : "facts",
+                      "layout" : {
+                        "marginTop" : {
+                          "points" : 4
+                        }
+                      },
+                      "name" : "facts",
+                      "properties" : {
+                        "spacing" : 3
+                      },
+                      "type" : "vStack"
+                    },
+                    {
+                      "children" : [
+
+                      ],
+                      "id" : "divider",
+                      "layout" : {
+                        "marginBottom" : {
+                          "points" : 2
+                        },
+                        "marginTop" : {
+                          "points" : 6
+                        }
+                      },
+                      "name" : "divider",
+                      "properties" : {
+
+                      },
+                      "type" : "separator"
+                    },
+                    {
+                      "actionId" : "crawlLabel",
+                      "children" : [
+
+                      ],
+                      "id" : "crawlLabel",
+                      "layout" : {
+
+                      },
+                      "name" : "crawlLabel",
+                      "properties" : {
+                        "fontSize" : 10,
+                        "title" : "OPENING CRAWL"
+                      },
+                      "type" : "text"
+                    },
+                    {
+                      "actionId" : "crawl",
+                      "children" : [
+
+                      ],
+                      "id" : "crawl",
+                      "layout" : {
+                        "flexGrow" : 1
+                      },
+                      "name" : "crawl",
+                      "properties" : {
+
+                      },
+                      "type" : "rectangle"
+                    }
+                  ],
+                  "id" : "detail",
+                  "layout" : {
+                    "flexGrow" : 1
+                  },
+                  "name" : "detail",
+                  "properties" : {
+                    "spacing" : 4
+                  },
+                  "type" : "vStack"
+                },
+                {
+                  "actionId" : "offline",
+                  "children" : [
+                    {
+                      "actionId" : "offlineTitle",
+                      "children" : [
+
+                      ],
+                      "id" : "offlineTitle",
+                      "layout" : {
+
+                      },
+                      "name" : "offlineTitle",
+                      "properties" : {
+                        "title" : "Code Beige's Star Wars service didn't answer."
+                      },
+                      "type" : "text"
+                    },
+                    {
+                      "actionId" : "offlineDetail",
+                      "children" : [
+
+                      ],
+                      "id" : "offlineDetail",
+                      "layout" : {
+                        "width" : {
+                          "points" : 300
+                        }
+                      },
+                      "name" : "offlineDetail",
+                      "properties" : {
+                        "fontSize" : 10,
+                        "title" : "The films come from SWAPI through Code Beige's proxy on this Mac's host. Keep Code Beige open, then choose Reload or press Command-R."
+                      },
+                      "type" : "text"
+                    },
+                    {
+                      "actionId" : "retry",
+                      "children" : [
+
+                      ],
+                      "id" : "retry",
+                      "layout" : {
+                        "height" : {
+                          "points" : 20
+                        },
+                        "marginTop" : {
+                          "points" : 6
+                        },
+                        "width" : {
+                          "points" : 80
+                        }
+                      },
+                      "name" : "retry",
+                      "properties" : {
+                        "isDefault" : true,
+                        "title" : "Reload"
+                      },
+                      "type" : "button"
+                    }
+                  ],
+                  "id" : "offline",
+                  "layout" : {
+                    "flexGrow" : 1,
+                    "paddingLeft" : {
+                      "points" : 8
+                    },
+                    "paddingTop" : {
+                      "points" : 16
+                    }
+                  },
+                  "name" : "offline",
+                  "properties" : {
+                    "spacing" : 8
+                  },
+                  "type" : "vStack"
+                }
+              ],
+              "id" : "body",
+              "layout" : {
+                "flexGrow" : 1,
+                "paddingBottom" : {
+                  "points" : 8
+                },
+                "paddingLeft" : {
+                  "points" : 8
+                },
+                "paddingRight" : {
+                  "points" : 8
+                },
+                "paddingTop" : {
+                  "points" : 8
+                }
+              },
+              "name" : "body",
+              "properties" : {
+                "spacing" : 12
+              },
+              "type" : "hStack"
+            }
+          ],
+          "id" : "root",
+          "layout" : {
+            "flexGrow" : 1
+          },
+          "name" : "root",
+          "properties" : {
+            "spacing" : 0
+          },
+          "type" : "vStack"
+        }
+      ],
+      "width" : 600
+    }
+  ]
+}

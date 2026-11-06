@@ -1,0 +1,63 @@
+Set up Code Beige on this Mac and prove a sample application runs in BasiliskII.
+
+Use the attached codebeige-agent-setup bundle. Read its README.md and setup.py,
+then check SHA256SUMS from inside the extracted directory. Keep the bundle in
+a stable location, such as ~/Developer/codebeige-agent-setup. Do not invent a
+release URL or substitute another macemu fork.
+
+Install missing Apple Command Line Tools and Homebrew using their official
+instructions (https://brew.sh). If macOS requires an interactive system dialog
+or administrator authentication, tell me exactly what I need to complete,
+then resume. Never ask me to paste a password into this chat.
+
+A fresh Mac with no BasiliskII installation or preferences is the normal case.
+Do not require ~/.basilisk_ii_prefs, and do not ask me to create a preferences file.
+Use the ROM/disk paths selected in Code Beige, or ask me to choose a 32-bit-clean
+Macintosh ROM (512 KB or 1 MB) and a bootable System 7 or 8 disk. Do not download
+replacement Apple system software or ROMs. Only if I already use BasiliskII may
+you optionally read ~/.basilisk_ii_prefs as a hint for existing ROM/disk paths;
+a missing file is expected and must not block setup.
+
+The installer creates its own machine directory and preferences file at
+<installation-root>/machine/prefs after making private ROM/disk copies. It fills
+in the ROM, system disk, shared folder, display, memory and CPU settings, then
+launches the bundled fork with that explicit configuration. No preconfigured
+emulator or global preferences file is needed or modified.
+
+Run this from the bundle directory, substituting the actual input paths:
+  bash setup.sh --rom '/absolute/path/Mac.ROM' --disk '/absolute/path/system.dsk'
+
+Use the bundled, checksummed SDK by default. If I explicitly want SDK development,
+add --sdk '/absolute/path/classic-sdk'; never reset, overwrite or commit that
+checkout. Do not use --toolchain for the first validation: build the pinned tools.
+Use --headless if this environment cannot open a window. Limit parallelism with
+--jobs if needed. The default installation is ~/.codebeige; --root must not contain
+spaces. Downloads and source builds can take a while; follow logs and keep going.
+
+If a step fails, inspect ~/.codebeige/report.json and the relevant log. Diagnose
+the actual error, make the smallest necessary recipe fix, and rerun the same
+command to resume. Do not delete SDK edits or global emulator preferences,
+and never kill another emulator session. Close only the window this setup opened
+before rerunning. If a ROM/disk cannot boot, show me launch-failure.png and ask
+for a compatible pair instead of reporting success.
+
+Success requires report.json status "passed", native-preview passing its load,
+render, input and resize checks, and a fresh nonce with at least two
+advancing sample event-loop heartbeats, and sample-running.png showing the app.
+A compiler exit code, emulator ping or stale ready file alone is not success.
+Inspect the screenshot and report any dialogs or rendering problems. Tell me
+where the sample project, toolchain, manifest and logs are, with the build/run
+command I can use again. If blocked, name the exact missing input or failing step.
+
+Logs: each attempt has a runID and logDirectory in report.json. Read events.jsonl
+for timestamps, commands, exit codes, and durations; individual command logs
+contain full output. Preserve these when diagnosing a failed run. In Code Beige,
+Workspace Setup → Setup help & details → Export diagnostics collects a bounded
+archive of reports, versions and recent logs without ROMs, disks or SDK sources.
+
+To reset/remove an installation, first run `python3 uninstall.py --root ROOT`
+from this bundle for a read-only plan. After the user reviews it, run
+`python3 uninstall.py --root ROOT --confirm-root ROOT`, replacing ROOT with the
+exact absolute installation path. Add --remove-dependencies only if requested;
+shared and pre-existing Homebrew packages are preserved. Do not uninstall
+Homebrew itself or Apple developer tools, and do not delete external SDKs.

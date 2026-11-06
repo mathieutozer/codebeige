@@ -1,0 +1,1 @@
+query Threads { ready threads { ...ThreadSummary } }

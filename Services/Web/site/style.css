@@ -98,7 +98,7 @@ figure img {
 
 figure.narrow img { max-width: 620px; margin: 0 auto; }
 
-figcaption { color: var(--mute); font-size: 16px; margin-top: 14px; max-width: 720px; }
+figcaption { color: var(--mute); font-size: 16px; margin: 14px auto 0; max-width: 720px; text-align: center; }
 
 footer {
   border-top: 1px solid var(--line);

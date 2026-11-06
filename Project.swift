@@ -7,7 +7,7 @@ let appName = "Code Beige"
 let bundleId = "com.tozer.codebeige"
 let macOSVersion = "26.0"
 // Sparkle's EdDSA public key (`generate_keys --account codebeige -p`).
-let sparklePublicKey = "SPARKLE_PUBLIC_KEY_PENDING"
+let sparklePublicKey = "2TlTOCq5Td4hFFW8bGUGph4d9AFVoJCto3LUQQMB5ZY="
 let swiftVersion = "6.0"
 
 // MARK: - Embed the Git SHA into Info.plist

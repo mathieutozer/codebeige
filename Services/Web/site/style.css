@@ -7,7 +7,10 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #dddddd;
+  --bg: #d6d6d6;
+  /* The desktop pattern's two greys: System 7's 50% dither, softened. */
+  --check-a: #cfcfcf;
+  --check-b: #dedede;
   --ink: #000;
   --mute: #4d4d4d;
   --line: #999;
@@ -22,6 +25,8 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #262626;
+    --check-a: #222;
+    --check-b: #2c2c2c;
     --ink: #eee;
     --mute: #ababab;
     --line: #555;
@@ -36,9 +41,12 @@
 
 * { box-sizing: border-box; }
 
+/* A classic desktop pattern: one-pixel checks, drawn two CSS pixels square. */
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: conic-gradient(var(--check-a) 25%, var(--check-b) 0 50%, var(--check-a) 0 75%, var(--check-b) 0);
+  background-size: 4px 4px;
   color: var(--ink);
   font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;

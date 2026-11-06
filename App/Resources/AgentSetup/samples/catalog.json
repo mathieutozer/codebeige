@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 7,
+  "revision": 8,
   "samples": [
     {
       "id": "star-wars",
@@ -22,7 +22,7 @@
       "source": {
         "repository": "https://github.com/mathieutozer/codebeige.git",
         "path": "Samples/StarWars",
-        "commit": "d9952fdfd1b8ff34f0534bead97702c2923bc98f",
+        "commit": "893caac2fc1a51e3e5d954033fa578d976a2810a",
         "bundled": "StarWars"
       }
     },
@@ -45,7 +45,7 @@
       "source": {
         "repository": "https://github.com/mathieutozer/codebeige.git",
         "path": "Samples/Gallery",
-        "commit": "d9952fdfd1b8ff34f0534bead97702c2923bc98f",
+        "commit": "893caac2fc1a51e3e5d954033fa578d976a2810a",
         "bundled": "Gallery"
       }
     },
@@ -68,7 +68,7 @@
       "source": {
         "repository": "https://github.com/mathieutozer/codebeige.git",
         "path": "Samples/Chat",
-        "commit": "d9952fdfd1b8ff34f0534bead97702c2923bc98f",
+        "commit": "893caac2fc1a51e3e5d954033fa578d976a2810a",
         "bundled": "Chat"
       }
     },
@@ -91,7 +91,7 @@
       "source": {
         "repository": "https://github.com/mathieutozer/codebeige.git",
         "path": "Samples/SecureFetch",
-        "commit": "d9952fdfd1b8ff34f0534bead97702c2923bc98f",
+        "commit": "893caac2fc1a51e3e5d954033fa578d976a2810a",
         "bundled": "SecureFetch"
       }
     },

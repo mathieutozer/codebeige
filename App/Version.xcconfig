@@ -1,0 +1,5 @@
+// Code Beige's marketing version: the single source of truth. Read by every Xcode build (dev or
+// release) and by scripts/release.sh, which also edits it: `scripts/release.sh bump
+// patch|minor|major`. The build number isn't here: it's the commit count, set by the release
+// script (dev builds are 1).
+MARKETING_VERSION = 0.1.0

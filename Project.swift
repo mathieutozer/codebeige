@@ -8,6 +8,38 @@ let bundleId = "com.tozer.codebeige"
 let macOSVersion = "26.0"
 let swiftVersion = "6.0"
 
+// MARK: - Embed the Git SHA into Info.plist
+/// Puts `GitCommitSHA` into the app's Info.plist, marked `-dirty` when the tracked tree has
+/// uncommitted changes, so a dev build can't pass for a clean commit (the release script refuses
+/// to publish a dirty tree). A pre-build phase that edits the plist Xcode processes (Tuist's
+/// generated `Derived/InfoPlists/CodeBeige-Info.plist`, declared as its output), never the copy in
+/// the built app: editing that one after the fact breaks its signature on incremental builds.
+/// It writes nothing when the SHA hasn't changed, so a no-change build does no work.
+let embedGitSHAScript = TargetScript.pre(
+  script: """
+    set -e
+    GIT_SHA=$(git -C "${SRCROOT}" rev-parse --short=9 HEAD 2>/dev/null || echo "unknown")
+    if [ "$GIT_SHA" != "unknown" ] && ! git -C "${SRCROOT}" diff --quiet HEAD -- 2>/dev/null; then
+      GIT_SHA="${GIT_SHA}-dirty"
+    fi
+    case "$INFOPLIST_FILE" in
+      /*) PLIST="$INFOPLIST_FILE" ;;
+      *) PLIST="${SRCROOT}/${INFOPLIST_FILE}" ;;
+    esac
+    CURRENT=$(/usr/libexec/PlistBuddy -c "Print :GitCommitSHA" "$PLIST" 2>/dev/null || true)
+    if [ "$CURRENT" = "$GIT_SHA" ]; then
+      echo "Git SHA already $GIT_SHA; Info.plist input untouched"
+      exit 0
+    fi
+    /usr/libexec/PlistBuddy -c "Set :GitCommitSHA $GIT_SHA" "$PLIST" 2>/dev/null || \
+    /usr/libexec/PlistBuddy -c "Add :GitCommitSHA string $GIT_SHA" "$PLIST"
+    echo "Embedded Git SHA: $GIT_SHA"
+    """,
+  name: "Embed Git SHA",
+  outputPaths: ["$(SRCROOT)/$(INFOPLIST_FILE)"],
+  basedOnDependencyAnalysis: false
+)
+
 let codeEditLinkerFlags = ["$(inherited)"] + ["CodeEditSourceEditor", "CodeEditTextView"].flatMap {
   ["-Wl,-force_load,$(BUILT_PRODUCTS_DIR)/\($0).framework/\($0)"]
 }
@@ -28,8 +60,11 @@ let appSettings = Settings.settings(
         // that hold only Objective-C categories. The CodeEdit editor
         // overrides loadView, mouse and key handling in extensions.
         "OTHER_LDFLAGS": .array(codeEditLinkerFlags),
+        // The release script sets the commit count; MARKETING_VERSION is App/Version.xcconfig's.
+        "CURRENT_PROJECT_VERSION": "1",
       ]
-      .automaticCodeSigning(devTeam: developmentTeam)
+      .automaticCodeSigning(devTeam: developmentTeam),
+      xcconfig: "App/Version.xcconfig"
     ),
     .release(
       name: "Release",
@@ -42,8 +77,11 @@ let appSettings = Settings.settings(
         // that hold only Objective-C categories. The CodeEdit editor
         // overrides loadView, mouse and key handling in extensions.
         "OTHER_LDFLAGS": .array(codeEditLinkerFlags),
+        // The release script sets the commit count; MARKETING_VERSION is App/Version.xcconfig's.
+        "CURRENT_PROJECT_VERSION": "1",
       ]
-      .automaticCodeSigning(devTeam: developmentTeam)
+      .automaticCodeSigning(devTeam: developmentTeam),
+      xcconfig: "App/Version.xcconfig"
     ),
   ]
 )
@@ -59,6 +97,8 @@ let project = Project(
       bundleId: bundleId,
       deploymentTargets: .macOS(macOSVersion),
       infoPlist: .extendingDefault(with: [
+        "CFBundleShortVersionString": .string("$(MARKETING_VERSION)"),
+        "CFBundleVersion": .string("$(CURRENT_PROJECT_VERSION)"),
         // Supporter links; the scheme must match AppBrand.urlScheme.
         "CFBundleURLTypes": .array([
           .dictionary([
@@ -101,6 +141,7 @@ let project = Project(
         "App/Resources/Assets.xcassets",
       ],
       entitlements: "App/macOS/MacApp.entitlements",
+      scripts: [embedGitSHAScript],
       dependencies: [
         .external(name: "BeigeKit"),
         .external(name: "BeigeEnvironment"),

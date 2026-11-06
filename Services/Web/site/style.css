@@ -1,0 +1,127 @@
+/* Code Beige's website: Mac OS 8 Platinum, light and dark (it follows the visitor's Mac). */
+@font-face {
+  font-family: "ChicagoFLF";
+  src: url("fonts/ChicagoFLF.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #dddddd;
+  --ink: #000;
+  --mute: #4d4d4d;
+  --line: #999;
+  --frame: #000;
+  --button: #fff;
+  --button-ink: #000;
+  --bevel-light: rgba(255, 255, 255, 0.9);
+  --bevel-dark: rgba(0, 0, 0, 0.3);
+  --link: #0000c8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #262626;
+    --ink: #eee;
+    --mute: #ababab;
+    --line: #555;
+    --frame: #ddd;
+    --button: #3a3a3a;
+    --button-ink: #fff;
+    --bevel-light: rgba(255, 255, 255, 0.15);
+    --bevel-dark: rgba(0, 0, 0, 0.5);
+    --link: #9db4ff;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.text { max-width: 720px; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 0;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  font: 22px/1 ChicagoFLF, -apple-system, sans-serif;
+}
+
+.name img { width: 32px; height: 32px; image-rendering: pixelated; }
+
+/* A Platinum push button. */
+.button {
+  display: inline-block;
+  font: 15px/1 ChicagoFLF, -apple-system, sans-serif;
+  color: var(--button-ink);
+  background: var(--button);
+  border: 2px solid var(--frame);
+  border-radius: 8px;
+  padding: 9px 18px 8px;
+  text-decoration: none;
+  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark);
+}
+
+.button:active { box-shadow: inset -2px -2px 0 var(--bevel-light), inset 2px 2px 0 var(--bevel-dark); }
+
+h1 {
+  font: 32px/1.2 ChicagoFLF, -apple-system, sans-serif;
+  margin: 40px 0 10px;
+}
+
+.facts { color: var(--mute); font-size: 15px; margin: 0 0 44px; }
+
+figure { margin: 0 0 56px; }
+
+/* The screenshots carry the Mac's own window shadow. */
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figure.narrow img { max-width: 620px; margin: 0 auto; }
+
+figcaption { color: var(--mute); font-size: 16px; margin-top: 14px; max-width: 720px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding: 18px 0 40px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+footer p { margin: 4px 0; }
+
+a { color: var(--link); }
+footer a { color: inherit; }
+
+/* The privacy and terms pages. */
+.prose h1 { font-size: 26px; margin-top: 24px; }
+.prose h2 { font: 18px/1.3 ChicagoFLF, -apple-system, sans-serif; margin: 32px 0 6px; }
+.prose p { margin: 0 0 12px; }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 25px; margin-top: 24px; }
+  .name { font-size: 19px; }
+  .button { font-size: 13px; padding: 8px 13px 7px; }
+  figure { margin-bottom: 40px; }
+}

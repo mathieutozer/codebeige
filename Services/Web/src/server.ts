@@ -1,6 +1,7 @@
-// Code Beige's service. Supporter keys: start a Checkout, show the key after paying, send it
-// again, and take Stripe's webhook (no database: Stripe holds the purchases, and a purchase's key
-// is the same every time it's made). Releases: downloads and the update feed (releases.ts).
+// Code Beige's website and service at codebeige.mathieutozer.com. The site: the page and its files
+// (site.ts). Releases: downloads and the update feed (releases.ts). Supporter keys: start a
+// Checkout, show the key after paying, send it again, and take Stripe's webhook (no database:
+// Stripe holds the purchases, and a purchase's key is the same every time it's made).
 
 import { createPrivateKey, type KeyObject } from "node:crypto";
 import { publicUrl } from "./brand";
@@ -9,6 +10,7 @@ import { encodeKey, isSupporterPurchase, payloadForSession } from "./key";
 import { createMailer, type Mailer } from "./mailer";
 import { ResendLimiter } from "./limits";
 import { releaseRoute, ReleaseStore } from "./releases";
+import { siteRoute } from "./site";
 import { cancelledPage, errorPage, processingPage, resendDone, resendForm, thanksPage } from "./pages";
 import { handleEvent, keyMail, StripeSignatureError, verifyStripeEvent } from "./stripe";
 
@@ -28,6 +30,8 @@ export interface HandlerDeps {
   background?: (task: Promise<unknown>) => void;
   /** Where releases are kept; without it the release routes aren't there. */
   releases?: ReleaseStore;
+  /** The website's folder; without it there's no site. */
+  site?: string;
 }
 
 const html = (body: string, status = 200) =>
@@ -128,7 +132,8 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       case "GET /resend": return html(resendForm());
       case "POST /resend": return sendAgain(req);
       case "POST /stripe/webhook": return webhook(req);
-      default: return html(errorPage("Not found", "There's nothing here."), 404);
+      default:
+        return (deps.site && siteRoute(req, deps.site)) || html(errorPage("Not found", "There's nothing here."), 404);
     }
   };
 }
@@ -141,6 +146,7 @@ if (import.meta.main) {
     privateKey: signing ? createPrivateKey(signing) : null,
     env: process.env,
     releases: new ReleaseStore(process.env.RELEASES_DIR || "./data/releases", Number(process.env.KEEP_RELEASES || 10)),
+    site: process.env.SITE_DIR || new URL("../site", import.meta.url).pathname,
   });
   const server = Bun.serve({ port: Number(process.env.PORT || 8080), fetch: handler });
   console.info(`Code Beige's service on :${server.port}`);

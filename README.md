@@ -81,7 +81,7 @@ dependency deployment targets to macOS 12 for Xcode 27 compatibility.
 | `ClassicSDK/` | The [Classic SDK](https://github.com/mathieutozer/classic-sdk) (submodule) that projects build against. |
 | `Classic/` | The older in-tree runtime and `BeigeDemo`, kept for legacy projects. |
 | `Samples/` | The sample apps the Projects window offers (Star Wars, Gallery, Chat, Secure Fetch) and their catalog. |
-| `Services/SupporterKeys/` | The small service that sells supporter keys. |
+| `Services/Web/` | The website at codebeige.mathieutozer.com, with its downloads, the update feed and supporter keys. |
 | `setup/` | The agent setup bundle: installer, pinned toolchain recipe and sample. |
 | `scripts/` | Generation, packaging and verification scripts. |
 
@@ -183,7 +183,7 @@ more extras may follow, and none of them will be features you need.
 The check is ordinary open-source code (`Package/BeigeKit/Sources/BeigeKit/Supporter/`), so a
 build you compile yourself can skip it, and debug builds turn the extras on for contributors.
 That is intended. Buying a key is a way to say thanks, and the service that sells them is in
-[`Services/SupporterKeys/`](Services/SupporterKeys/).
+[`Services/Web/`](Services/Web/).
 
 ## License
 

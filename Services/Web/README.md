@@ -1,7 +1,10 @@
-# Code Beige's service
+# Code Beige's website and service
 
-The small service at `codebeige.mathieutozer.com`. It does two things:
+Code Beige's website and the small service behind it, at `codebeige.mathieutozer.com`:
 
+- **The site** (`site/`, served by `src/site.ts`): the page at `/` and its pictures, style and
+  font, and the privacy and terms pages. Plain HTML and CSS, Platinum-styled, light and dark.
+  `scripts/screenshots.py` retakes the screenshots in `site/img` (light and dark) when the app changes.
 - **Supporter keys**, behind "Support Code Beige…": a one-time Stripe purchase that gives a
   supporter key, which the app checks offline on every Mac the supporter uses. It has no database
   and no accounts. Stripe holds the purchases, and a purchase's key is the same every time it's

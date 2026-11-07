@@ -41,6 +41,7 @@
 #   scripts/release.sh --no-notarize           # sign only: a quick local check, NOT shareable
 #   scripts/release.sh --skip-build            # reuse the last build
 #   scripts/release.sh --upload-only           # publish the last build's zip (with THAT build's facts)
+#   scripts/release.sh --upload-only --channel stable   # promote the beta you tested: the same zip
 #   scripts/release.sh --check                 # check the one-time setup and stop
 #   scripts/release.sh bump minor              # 0.1.0 → 0.2.0
 # Environment: CODEBEIGE_SERVICE_URL (default https://codebeige.mathieutozer.com),
@@ -79,6 +80,7 @@ VERSION="$(read_version)"
 [ -n "$VERSION" ] || fail "no 'MARKETING_VERSION = N.N.N' line in $VERSION_FILE"
 BUILD_NUMBER="$(git -C "$REPO" rev-list --count HEAD)"
 CHANNEL=stable
+CHANNEL_SET=false
 NOTES="$(git -C "$REPO" log -1 --format=%s)"
 NOTES_SET=false
 SKIP_BUILD=false
@@ -110,7 +112,7 @@ while [[ $# -gt 0 ]]; do
   esac
   case "$1" in
     --channel)
-      case "$2" in stable|beta) CHANNEL="$2" ;; *) fail "--channel is stable or beta (got '$2')" ;; esac
+      case "$2" in stable|beta) CHANNEL="$2"; CHANNEL_SET=true ;; *) fail "--channel is stable or beta (got '$2')" ;; esac
       shift 2 ;;
     --notes) NOTES="$2"; NOTES_SET=true; shift 2 ;;
     --notes-file) [ -f "$2" ] || fail "--notes-file: no such file $2"; NOTES="$(cat "$2")"; NOTES_SET=true; shift 2 ;;
@@ -210,6 +212,7 @@ mkdir -p "$OUT"
 
 if [ "$UPLOAD_ONLY" = true ]; then
   [ -f "$BUILD_INFO" ] || fail "--upload-only, but there's no $BUILD_INFO: build first"
+  REQUESTED_CHANNEL="$CHANNEL"
   eval "$(python3 - "$BUILD_INFO" <<'PY'
 import json, shlex, sys
 info = json.load(open(sys.argv[1]))
@@ -219,15 +222,18 @@ for key, var in [("version", "VERSION"), ("build", "BUILD_NUMBER"), ("sha", "GIT
 PY
 )"
   [ "$NOTES_SET" = true ] || NOTES="$STORED_NOTES"
+  # --channel stable promotes the tested beta: the same zip, now offered to everyone.
+  [ "$CHANNEL_SET" = false ] || CHANNEL="$REQUESTED_CHANNEL"
   [ "$DIRTY" = "False" ] || fail "the last build was made from a dirty tree: refusing to publish it"
   echo "  Publishing the last build: $VERSION ($BUILD_NUMBER) @ $SHORT_SHA, $CHANNEL"
 else
   GIT_SHA="$(git -C "$REPO" rev-parse HEAD)"
   SHORT_SHA="$(git -C "$REPO" rev-parse --short=9 HEAD)"
   DIRTY=False
-  if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then
+  # Services/ (the website and the service) isn't in the app, so edits there don't make it dirty.
+  if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no -- . ':(exclude)Services')" ]; then
     DIRTY=True
-    [ "$UPLOAD" = false ] || { git -C "$REPO" status --short --untracked-files=no >&2; fail "uncommitted changes: a release is one exact commit. Commit first (or use --no-upload)."; }
+    [ "$UPLOAD" = false ] || { git -C "$REPO" status --short --untracked-files=no -- . ':(exclude)Services' >&2; fail "uncommitted changes: a release is one exact commit. Commit first (or use --no-upload)."; }
     echo "  ⚠ uncommitted changes: this build is ${SHORT_SHA}-dirty and can't be published"
   fi
   # Untracked files where the app is built from would be in the build but not in the commit.
@@ -236,13 +242,13 @@ else
     echo "$untracked" >&2
     fail "untracked files in the app's sources: commit or remove them (or use --no-upload)"
   fi
-  if [ "$UPLOAD" = true ]; then
-    GIT_TERMINAL_PROMPT=0 git -C "$REPO" fetch --quiet origin || fail "couldn't fetch origin, so can't tell whether $SHORT_SHA is pushed"
-    if [ "$CHANNEL" = stable ]; then
-      git -C "$REPO" merge-base --is-ancestor HEAD origin/main || fail "$SHORT_SHA isn't on origin/main: a stable release must be. Push it, or release it as --channel beta."
-    else
-      [ -n "$(git -C "$REPO" branch -r --contains HEAD)" ] || fail "$SHORT_SHA isn't on any pushed branch: push it first, so the release's commit can be found"
-    fi
+fi
+if [ "$UPLOAD" = true ]; then
+  GIT_TERMINAL_PROMPT=0 git -C "$REPO" fetch --quiet origin || fail "couldn't fetch origin, so can't tell whether $SHORT_SHA is pushed"
+  if [ "$CHANNEL" = stable ]; then
+    git -C "$REPO" merge-base --is-ancestor "$GIT_SHA" origin/main || fail "$SHORT_SHA isn't on origin/main: a stable release must be. Push it, or release it as --channel beta."
+  else
+    [ -n "$(git -C "$REPO" branch -r --contains "$GIT_SHA")" ] || fail "$SHORT_SHA isn't on any pushed branch: push it first, so the release's commit can be found"
   fi
 fi
 EXPECTED_SHA="$SHORT_SHA"

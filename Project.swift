@@ -12,7 +12,8 @@ let swiftVersion = "6.0"
 
 // MARK: - Embed the Git SHA into Info.plist
 /// Puts `GitCommitSHA` into the app's Info.plist, marked `-dirty` when the tracked tree has
-/// uncommitted changes, so a dev build can't pass for a clean commit (the release script refuses
+/// uncommitted changes outside Services/ (the website and service, which aren't in the app), so a
+/// dev build can't pass for a clean commit (the release script refuses
 /// to publish a dirty tree). A pre-build phase that edits the plist Xcode processes (Tuist's
 /// generated `Derived/InfoPlists/CodeBeige-Info.plist`, declared as its output), never the copy in
 /// the built app: editing that one after the fact breaks its signature on incremental builds.
@@ -21,7 +22,7 @@ let embedGitSHAScript = TargetScript.pre(
   script: """
     set -e
     GIT_SHA=$(git -C "${SRCROOT}" rev-parse --short=9 HEAD 2>/dev/null || echo "unknown")
-    if [ "$GIT_SHA" != "unknown" ] && ! git -C "${SRCROOT}" diff --quiet HEAD -- 2>/dev/null; then
+    if [ "$GIT_SHA" != "unknown" ] && ! git -C "${SRCROOT}" diff --quiet HEAD -- . ':(exclude)Services' 2>/dev/null; then
       GIT_SHA="${GIT_SHA}-dirty"
     fi
     case "$INFOPLIST_FILE" in

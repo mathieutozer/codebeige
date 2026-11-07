@@ -94,6 +94,17 @@ test("the appcast offers the newest stable release, and a newer beta on the beta
   expect(xml.match(/\]\]>/g)).toHaveLength(2);  // only the two CDATA ends
 });
 
+test("a beta is labelled beta where Sparkle shows its version, and a stable release isn't", async () => {
+  const { handler } = setup();
+  await upload(handler, "CodeBeige-0.1.0-5.zip", "stable", { build: "5" });
+  await upload(handler, "CodeBeige-0.2.0-9.zip", "beta", { version: "0.2.0", build: "9", channel: "beta" });
+  const [beta, stable] = (await (await get(handler, "/appcast.xml")).text()).split("<item>").slice(1);
+  expect(beta).toContain("<title>Code Beige 0.2.0 beta</title>");
+  expect(beta).toContain("<sparkle:shortVersionString>0.2.0 beta</sparkle:shortVersionString>");
+  expect(stable).toContain("<title>Code Beige 0.1.0</title>");
+  expect(stable).toContain("<sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>");
+});
+
 test("a beta older than the newest stable release isn't offered", async () => {
   const { handler } = setup();
   await upload(handler, "CodeBeige-0.2.0-3.zip", "beta", { version: "0.2.0", build: "3", channel: "beta" });

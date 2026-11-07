@@ -134,11 +134,14 @@ export function notesHtml(notes: string): string {
 }
 
 function item(r: Release, base: string): string {
+  // "0.2.0 beta" in Sparkle's update prompt. Sparkle compares sparkle:version (the build), so the
+  // label is display only, and the app itself stays unlabelled: a promoted beta is the same zip.
+  const shown = r.channel === "beta" ? `${r.version} beta` : r.version;
   return `    <item>
-      <title>${escape(`${APP_NAME} ${r.version}`)}</title>
+      <title>${escape(`${APP_NAME} ${shown}`)}</title>
       <pubDate>${new Date(r.publishedAt).toUTCString()}</pubDate>
       <sparkle:version>${r.build}</sparkle:version>
-      <sparkle:shortVersionString>${escape(r.version)}</sparkle:shortVersionString>
+      <sparkle:shortVersionString>${escape(shown)}</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>${escape(r.minimumSystemVersion)}</sparkle:minimumSystemVersion>${r.channel === "beta" ? `
       <sparkle:channel>beta</sparkle:channel>` : ""}
       <description><![CDATA[${notesHtml(r.notes)}]]></description>

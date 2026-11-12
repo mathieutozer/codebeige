@@ -215,7 +215,7 @@
       "title" : "Edit"
     }
   ],
-  "sdk" : "0.3.0",
+  "sdk" : "0.3.1",
   "version" : 2,
   "windows" : [
     {

@@ -1,7 +1,8 @@
 // Code Beige's website and service at codebeige.mathieutozer.com. The site: the page and its files
 // (site.ts). Releases: downloads and the update feed (releases.ts). Supporter keys: start a
 // Checkout, show the key after paying, send it again, and take Stripe's webhook (no database:
-// Stripe holds the purchases, and a purchase's key is the same every time it's made).
+// Stripe holds the purchases, and a purchase's key is the same every time it's made). Feedback
+// from the app, filed in Notion (feedback.ts).
 
 import { createPrivateKey, type KeyObject } from "node:crypto";
 import { publicUrl } from "./brand";
@@ -9,6 +10,7 @@ import { CheckoutError, createCheckout, paidSessionsFor, retrieveSession, type S
 import { encodeKey, isSupporterPurchase, payloadForSession } from "./key";
 import { createMailer, type Mailer } from "./mailer";
 import { ResendLimiter } from "./limits";
+import { feedbackRoute, WindowLimiter } from "./feedback";
 import { releaseRoute, ReleaseStore } from "./releases";
 import { siteRoute } from "./site";
 import { cancelledPage, errorPage, processingPage, resendDone, resendForm, thanksPage } from "./pages";
@@ -44,6 +46,7 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
   const now = deps.now ?? (() => new Date());
   const background = deps.background ?? ((task) => { task.catch((e) => console.error(`background: ${(e as Error).message}`)); });
   const limiter = new ResendLimiter(RESEND_INTERVAL_MS);
+  const feedbackLimiter = new WindowLimiter(5, 10 * 60 * 1000);
 
   async function support(): Promise<Response> {
     try {
@@ -119,6 +122,8 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
   }
 
   return async (req) => {
+    const feedback = await feedbackRoute(req, fetch, env, feedbackLimiter, now().getTime());
+    if (feedback) return feedback;
     if (deps.releases) {
       const response = await releaseRoute(req, deps.releases, env);
       if (response) return response;

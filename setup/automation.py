@@ -105,3 +105,32 @@ def read_heartbeat(path, nonce):
         return value if token == nonce and value > 0 else None
     except (OSError, ValueError, UnicodeError):
         return None
+
+
+def main(argv=None):
+    """`python3 automation.py screenshot ROOT OUT.png`: the screen of the emulator setup has
+    open (the installer, or the sample), so an agent can see what the person sees."""
+    import json
+    import pathlib
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 3 or argv[0] != 'screenshot':
+        print('Usage: python3 automation.py screenshot INSTALLATION_ROOT OUT.png', file=sys.stderr)
+        return 2
+    receipt = pathlib.Path(argv[1]).expanduser() / 'machine/process.json'
+    try:
+        name = json.loads(receipt.read_text())['socket']
+    except (OSError, ValueError, KeyError):
+        print('No emulator from setup is open (no ' + str(receipt) + ')', file=sys.stderr)
+        return 1
+    client = Client(name)
+    try:
+        client.screenshot(pathlib.Path(argv[2]).expanduser())
+    finally:
+        client.close()
+    print(argv[2])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

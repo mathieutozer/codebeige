@@ -123,7 +123,7 @@ def build(sdk, output):
     if any(p.is_symlink() for p in files):
         raise SystemExit('SDK source snapshot must not contain symlinks')
     pack(output / 'classic-sdk.tar.gz', [('sdk/' + str(p.relative_to(sdk)), p) for p in files])
-    for name in ['setup.py', 'setup.sh', 'build-tools.sh', 'macemu-isolation.patch', 'automation.py', 'uninstall.py', 'project.py', 'sdk_versions.py', 'brand.py', 'project.sh', 'AGENT-PROMPT.txt', 'README.md']:
+    for name in ['setup.py', 'setup.sh', 'build-tools.sh', 'macemu-isolation.patch', 'automation.py', 'hfs.py', 'uninstall.py', 'project.py', 'sdk_versions.py', 'brand.py', 'project.sh', 'AGENT-PROMPT.txt', 'README.md']:
         shutil.copy2(HERE / name, output / name)
     shutil.copytree(HERE / 'sample', output / 'sample')
     copy_samples(HERE.parent, output / 'samples')

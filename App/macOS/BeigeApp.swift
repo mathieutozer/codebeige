@@ -14,6 +14,10 @@ struct BeigeApp: App {
     // through AppUpdates.
     AppUpdates.shared.engine = AppUpdater()
     MCPServer.shared.start()
+    // So the setup_window tool can drive Workspace Setup.
+    SetupWindowHook.driver = { SetupWindowController.shared }
+    // Reports that couldn't be sent last time go now.
+    FeedbackStore.shared.send(.retryPending)
   }
 
   var body: some Scene {
@@ -77,6 +81,12 @@ struct BeigeApp: App {
       }
 
       CommandGroup(after: .help) {
+        Button("Send Feedback…") {
+          FeedbackStore.shared.send(.show)
+          openWindow(id: "feedback")
+        }
+        .keyboardShortcut("f", modifiers: [.command, .option, .control])
+
         Button("Copy Agent Setup Command") {
           NSPasteboard.general.clearContents()
           NSPasteboard.general.setString(
@@ -131,6 +141,13 @@ struct BeigeApp: App {
     .defaultSize(width: 1180, height: 760)
     // For trying device changes without clicking: -CodeBeige.openDevices YES
     .defaultLaunchBehavior(UserDefaults.standard.bool(forKey: "CodeBeige.openDevices") ? .presented : .automatic)
+
+    Window("Send Feedback", id: "feedback") {
+      FeedbackFormView(store: FeedbackStore.shared)
+    }
+    .defaultSize(width: 520, height: 640)
+    .restorationBehavior(.disabled)
+    .defaultPosition(.center)
 
     Window("Projects", id: "projects") {
       ProjectsView()

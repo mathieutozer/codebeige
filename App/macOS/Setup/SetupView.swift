@@ -62,9 +62,9 @@ struct SetupView: View {
       }.padding(.top, 28)
       VStack(spacing: 5) {
         nav("Welcome", icon: "hand.wave", page: .welcome)
+        nav("Mac system", icon: "externaldrive", page: .system)
         nav("Agent setup", icon: "sparkles", page: .prompt)
         nav("Check setup", icon: "checkmark.circle", page: .check)
-        nav("Finish setup", icon: "externaldrive", page: .files)
         nav("Ready", icon: "flag.checkered", page: .ready)
         if model.updateCount > 0 || model.page == .updates {
           nav("Updates", icon: "arrow.triangle.2.circlepath", page: .updates, badge: model.updateCount)
@@ -101,7 +101,7 @@ struct SetupView: View {
         .background(selected ? ds.colors.accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 7))
         .contentShape(Rectangle())
     }.buttonStyle(.plain)
-      .disabled((page == .ready && !model.verified) || (page == .files && model.report?.passed("sample-build") != true))
+      .disabled(page == .ready && !model.verified)
       .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
@@ -110,7 +110,7 @@ struct SetupView: View {
     case .welcome: welcome
     case .prompt: prompt
     case .check: checks
-    case .files: files
+    case .system: system
     case .ready: ready
     case .sdk: sdk
     case .updates: updatesPage
@@ -174,7 +174,7 @@ struct SetupView: View {
         SetupRow("Build your first app", detail: "Your agent prepares Retro68 and the development tools.", icon: "hammer")
         SetupRow("Run it in a Classic Mac", detail: "Launch the sample in your own BasiliskII workspace.", icon: "desktopcomputer")
       }
-      SetupMessage("You’ll need an AI coding agent, a compatible Macintosh ROM, and a bootable System 7 or 8 disk.", icon: "info.circle")
+      SetupMessage("You’ll need an AI coding agent. To run apps in the emulator, add a Macintosh ROM and a System disk or installer, now or later.", icon: "info.circle")
       HStack {
         Text("Already set up?").foregroundStyle(ds.colors.textSecondary)
         Button("Check this Mac") { Task { await model.refresh(navigate: true) } }.buttonStyle(.link)
@@ -213,6 +213,11 @@ struct SetupView: View {
       SetupHeading(model.failure == nil ? "Preparing your workspace" : "Let’s finish your setup",
                    detail: model.failure == nil ? "Keep working with your agent. \(AppBrand.name) checks the results as they become available." : "One step needs attention. Give your agent the diagnostic, then check again.")
       environmentRows
+      if model.report?.steps["system-install"]?.status == "running" {
+        SetupMessage(
+          "The emulator is open, starting up from \(model.installerVolume ?? "the installer") with a blank Macintosh HD. In it: open the installer, choose Macintosh HD and click Install. When it’s done, choose Shut Down from the Special menu. Setup carries on when the emulator closes. Stuck? Ask your agent: it can see the emulator’s screen.",
+          icon: "play.display")
+      }
       if let failure = model.failure {
         SetupMessage(failure, icon: "exclamationmark.triangle", warning: true)
         Button("View diagnostic details") { model.showingDetails = true }.buttonStyle(.link)
@@ -235,32 +240,155 @@ struct SetupView: View {
       statusRow("Retro68 compiler", detail: "Build your app for a 68k Macintosh", icon: "hammer", step: "retro68")
       statusRow("Native preview", detail: "Compile, load, render, and test the preview", icon: "macwindow", step: "native-preview")
       statusRow("BasiliskII", detail: "Build the \(AppBrand.name) macemu fork", icon: "desktopcomputer", step: "macemu")
+      if model.installerVolume != nil || model.report?.steps["system-install"] != nil || model.machineReceipt?.installerName != nil {
+        statusRow("Install the System", detail: "From \(model.installerVolume ?? model.machineReceipt?.installerName ?? "the installer") onto Macintosh HD, in the emulator",
+                  icon: "opticaldisc", status: model.systemInstallStatus)
+      }
       statusRow("Sample app", detail: "Build and verify the app’s event loop", icon: "play.rectangle", step: "sample-launch")
+      if let steps = model.report?.steps, steps["link-build"] != nil || steps["beige-link"] != nil {
+        linkRow(steps["beige-link"]?.status ?? (steps["link-build"]?.status == "running" ? "running" : nil))
+      }
     }
   }
 
+  /// Setup passes without Beige Link (Run types at the Finder instead), so it's never a failure here.
+  private func linkRow(_ status: String?) -> some View {
+    SetupRow(AppBrand.linkName,
+             detail: status == "failed" ? "Not set up: Run types at the Finder instead. Set it up from Devices" : "Opens in the emulator at startup, so Run sends apps through it",
+             icon: "link",
+             status: status == "passed" ? "Passed" : status == "failed" ? "Not set up" : status == "running" ? "Working" : "Waiting",
+             state: status == "passed" ? .passed : status == "running" ? .running : .waiting)
+  }
+
   private func statusRow(_ title: String, detail: String, icon: String, step: String) -> some View {
-    let status = model.report?.steps[step]?.status
-    return SetupRow(title, detail: detail, icon: icon,
+    statusRow(title, detail: detail, icon: icon, status: model.report?.steps[step]?.status)
+  }
+
+  private func statusRow(_ title: String, detail: String, icon: String, status: String?) -> some View {
+    SetupRow(title, detail: detail, icon: icon,
                     status: status == "passed" ? "Passed" : status == "failed" ? "Needs attention" : status == "running" ? "Working" : "Waiting",
                     state: status == "passed" ? .passed : status == "failed" ? .failed : status == "running" ? .running : .waiting)
   }
 
-  private var files: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      SetupHeading("Add your Classic Mac system", detail: "The sample build is complete. Your agent needs a compatible ROM and bootable system disk to finish Run setup.")
-      SetupFileRow("Macintosh ROM", path: model.romPath, placeholder: "32-bit-clean · 512 KB or 1 MB", icon: "cpu") { model.choose("rom") }
-      SetupFileRow("System disk", path: model.diskPath, placeholder: "Bootable System 7 or 8 disk image", icon: "externaldrive") { model.choose("disk") }
-      SetupMessage("Setup makes private copies in your \(AppBrand.name) workspace. Your original files and global emulator preferences stay intact.", icon: "doc.on.doc")
-      SetupRow("Build", detail: "The sample compiled successfully", icon: "hammer", status: "Passed", state: .passed)
-      SetupRow("Native preview", detail: "Independent load and rendering check", icon: "macwindow", status: model.report?.passed("native-preview") == true ? "Passed" : "Waiting", state: model.report?.passed("native-preview") == true ? .passed : .waiting)
-      Text("After selecting files, copy the updated prompt to your agent to resume setup.").foregroundStyle(ds.colors.textSecondary)
+  private var system: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      SetupHeading("Add your Mac’s ROM and System disk",
+                   detail: "The emulator needs both to start up. Drop them here and they’re checked straight away, so setup won’t stop at the end.")
+      HStack(alignment: .top, spacing: 16) {
+        SetupDropWell(
+          title: "Macintosh ROM", icon: "cpu", path: model.romPath,
+          emptyDetail: "Drop a ROM file here\n512 KB or 1 MB, from a IIci or later",
+          state: {
+            switch model.romCheck {
+            case .ok(let summary): .checked("✓ " + summary + "\nReady for the emulator")
+            case .problem(let message): .problem(message)
+            case nil: .empty
+            }
+          }(),
+          drop: model.setROM, choose: { model.choose("rom") })
+        SetupDropWell(
+          title: "Startup disk or installer", icon: "externaldrive", path: model.diskPath,
+          emptyDetail: "Drop a hard disk that starts up,\nor an install CD or floppy image",
+          state: {
+            switch model.diskCheck {
+            case .startup(let volume, let bytes):
+              .checked("✓ Starts up: \(volume), \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .binary))\nUsed as it is, nothing to install")
+            case .installer(let volume, let medium):
+              .checked("✓ \(medium == .cd ? "Install CD" : "Installer"): \(volume)\nInstalls onto a new hard disk")
+            case .problem(let message): .problem(message)
+            case nil: .empty
+            }
+          }(),
+          checkedIcon: model.installerVolume != nil ? "opticaldisc" : nil,
+          drop: model.setDisk, choose: { model.choose("disk") })
+      }
+      if model.installerVolume != nil {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack(spacing: 10) {
+            Image(systemName: "internaldrive").font(.system(size: 18)).foregroundStyle(ds.colors.textSecondary)
+            VStack(alignment: .leading, spacing: 3) {
+              Text("New hard disk").fontWeight(.semibold)
+              Text("Macintosh HD · HFS · empty").font(.system(size: 11)).foregroundStyle(ds.colors.textSecondary)
+            }
+            Spacer()
+            Picker("Size", selection: $model.diskSizeMB) {
+              Text("250 MB").tag(250)
+              Text("500 MB").tag(500)
+              Text("1 GB").tag(1024)
+              Text("2 GB").tag(2048)
+            }.pickerStyle(.segmented).labelsHidden().frame(width: 300)
+              .onChange(of: model.diskSizeMB) { model.saveChoices() }
+          }
+          Text("500 MB holds the System and plenty of apps. Bigger disks use bigger blocks, so small files take more room.")
+            .font(.system(size: 11)).foregroundStyle(ds.colors.textSecondary).fixedSize(horizontal: false, vertical: true)
+        }.padding(.vertical, 14).padding(.horizontal, 16)
+          .background(ds.colors.backgroundSecondary, in: RoundedRectangle(cornerRadius: 8))
+          .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(ds.colors.textPrimary.opacity(0.1)))
+      }
+      if let volume = model.installerVolume {
+        SetupMessage("After the build, the emulator starts up from \(volume) with Macintosh HD attached, and you run the installer. Your agent can see the screen if you get stuck.", icon: "play.display")
+        if model.romReady { installNow }
+      } else if case .startup = model.diskCheck {
+        SetupMessage("No install needed. Once the build is done, the emulator starts up from a private copy of this disk. Your original stays where it is.", icon: "checkmark.circle")
+      } else {
+        SetupMessage("Setup works from private copies. Your original files stay where they are.", icon: "doc.on.doc")
+      }
+      DisclosureGroup {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("ROM: copy it from a Mac you own, a IIci or later (LC, Quadra, Centris, Performa). There’s no legal download.")
+          Text("System disk: a disk that already starts up, or an install CD or floppy image you own. If it’s an installer, \(AppBrand.name) makes the hard disk to install onto.")
+          Text("Without them you can still design, build and preview. Running in the emulator waits until you add them.")
+        }.font(.system(size: 12)).foregroundStyle(ds.colors.textSecondary).fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 6)
+      } label: {
+        HStack(spacing: 8) {
+          Text("Don’t have them?").fontWeight(.medium)
+          Text("Both are optional").font(.system(size: 11)).foregroundStyle(ds.colors.textSecondary)
+        }
+      }
+    }
+  }
+
+  /// Install Now: the emulator part of setup straight away, without the agent.
+  private var installNow: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 3) {
+          Text("Or install it now, without your agent").fontWeight(.medium)
+          Text("Builds the emulator if it isn’t built yet, makes Macintosh HD and opens the installer.")
+            .font(.system(size: 11)).foregroundStyle(ds.colors.textSecondary).fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer()
+        if model.installing { ProgressView().controlSize(.small) }
+        SetupAction(model.installDone ? "Install Again" : "Install Now") {
+          if model.machineExists { model.showingReplaceMachine = true } else { Task { await model.installNow(replace: false) } }
+        }.disabled(model.installing || model.bundleURL == nil)
+      }
+      if let error = model.installError {
+        Label(error, systemImage: "exclamationmark.triangle").font(.system(size: 12)).foregroundStyle(ds.colors.error)
+          .fixedSize(horizontal: false, vertical: true)
+        Button("View setup’s output") { model.showingDetails = true }.buttonStyle(.link).font(.system(size: 12))
+      } else if !model.installProgress.isEmpty {
+        Label(model.installProgress, systemImage: model.installDone ? "checkmark.circle" : "hourglass")
+          .font(.system(size: 12)).foregroundStyle(model.installDone ? ds.colors.success : ds.colors.textPrimary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+    .alert("Replace this workspace’s Mac?", isPresented: $model.showingReplaceMachine) {
+      Button("Cancel", role: .cancel) {}
+      Button("Replace") { Task { await model.installNow(replace: true) } }
+    } message: {
+      Text("Install Now makes a new Mac from the installer. Your current one, with its ROM and disk, is moved to a machine folder with today’s date in \(model.root.path), not deleted.")
     }
   }
 
   private var ready: some View {
     VStack(alignment: .leading, spacing: 16) {
-      SetupHeading("Your first app is ready", detail: "The sample built, rendered in native preview, and responded in BasiliskII. Start from one of \(AppBrand.name)'s sample apps, or open the one setup just built.")
+      let withoutEmulator = model.report?.emulatorSkipped == true
+      SetupHeading(withoutEmulator ? "Your workspace is ready" : "Your first app is ready",
+                   detail: withoutEmulator
+                     ? "The sample built and rendered in native preview. Add a ROM and System disk whenever you like to run apps in the emulator."
+                     : "The sample built, rendered in native preview, and responded in BasiliskII. Start from one of \(AppBrand.name)'s sample apps, or open the one setup just built.")
       if let path = model.report?.launchProof?.screenshot, let image = NSImage(contentsOfFile: path) {
         Image(nsImage: image).resizable().interpolation(.none).scaledToFit().frame(maxWidth: .infinity, maxHeight: 190)
           .padding(10).background(ds.colors.backgroundSecondary, in: RoundedRectangle(cornerRadius: 8))
@@ -269,7 +397,15 @@ struct SetupView: View {
       VStack(spacing: 0) {
         SetupRow("Build", detail: "Classic SDK + Retro68 sample compiled", icon: "hammer", status: "Verified", state: .passed)
         SetupRow("Preview", detail: "Loaded, rendered, accepted input, and resized", icon: "macwindow", status: "Verified", state: .passed)
-        SetupRow("Run", detail: "Two advancing sample event-loop heartbeats", icon: "desktopcomputer", status: "Verified", state: .passed)
+        if withoutEmulator {
+          SetupRow("Run", detail: "Add a ROM and System disk to run apps in the emulator", icon: "desktopcomputer", status: "Not set up", state: .waiting)
+        } else {
+          SetupRow("Run", detail: "Two advancing sample event-loop heartbeats", icon: "desktopcomputer", status: "Verified", state: .passed)
+          if let status = model.report?.steps["beige-link"]?.status { linkRow(status) }
+        }
+      }
+      if withoutEmulator {
+        Button("Add a ROM and System disk…") { model.page = .system }.buttonStyle(.link)
       }
     }
   }
@@ -305,17 +441,18 @@ struct SetupView: View {
       case .welcome:
         SetupAction("Not now") { SetupWindowController.shared.finish() }
         SetupAction("Set up with agent", prominent: true) {
-          Task { if model.bundleURL == nil { await model.prepare() }; model.page = .prompt }
+          Task { if model.bundleURL == nil { await model.prepare() }; model.page = .system }
         }
       case .prompt:
-        SetupAction("Back") { model.page = .welcome }
+        SetupAction("Back") { model.page = .system }
         SetupAction("Copy setup prompt", prominent: true) { model.copyPrompt() }.disabled(model.bundleURL == nil)
       case .check:
         SetupAction("Check again") { Task { await model.refresh(navigate: true) } }
         SetupAction(model.failure == nil ? "Copy prompt again" : "Copy diagnostic", prominent: true) { model.copyPrompt(diagnostic: model.failure != nil) }
-      case .files:
-        SetupAction("Continue without Run") { SetupWindowController.shared.finish() }
-        SetupAction("Copy updated prompt", prominent: true) { model.copyPrompt() }.disabled(model.romPath.isEmpty || model.diskPath.isEmpty)
+      case .system:
+        SetupAction("Skip for now") { model.skipSystem = true; model.page = .prompt }
+        SetupAction("Continue", prominent: true) { model.skipSystem = false; model.saveChoices(); model.page = .prompt }
+          .disabled(!model.romReady || !model.diskReady)
       case .ready:
         SetupAction("View setup details") { model.showingDetails = true }
         SetupAction("Open setup sample") { model.openSample() }
@@ -450,6 +587,67 @@ struct SetupFileRow: View {
   }
 }
 
+/// A file well: drop a file on it or choose one, and it shows at once whether the file will
+/// do (green), or what's wrong with it, said plainly (red). "Setup / Drop well" in Pen.
+struct SetupDropWell: View {
+  enum State: Equatable {
+    case empty
+    case checked(String)
+    case problem(String)
+  }
+  let title: String
+  let icon: String
+  let path: String
+  let emptyDetail: String
+  let state: State
+  var checkedIcon: String? = nil
+  let drop: (URL) -> Void
+  let choose: () -> Void
+  @SwiftUI.State private var targeted = false
+  @Environment(\.design) private var ds
+
+  private var tint: Color {
+    if targeted { return ds.colors.accent }
+    switch state {
+    case .empty: return ds.colors.textSecondary
+    case .checked: return ds.colors.success
+    case .problem: return ds.colors.error
+    }
+  }
+
+  var body: some View {
+    VStack(spacing: 6) {
+      Image(systemName: targeted ? "arrow.down.to.line" : state == .empty ? icon : checkedIcon ?? icon)
+        .font(.system(size: 26)).foregroundStyle(tint).frame(height: 32)
+      Text(targeted ? "Release to add" : path.isEmpty ? title : URL(fileURLWithPath: path).lastPathComponent)
+        .fontWeight(.semibold).lineLimit(1).truncationMode(.middle).help(path)
+      Group {
+        switch state {
+        case .empty: Text(emptyDetail).foregroundStyle(ds.colors.textSecondary)
+        case .checked(let text), .problem(let text): Text(text).foregroundStyle(tint).fontWeight(.medium)
+        }
+      }.font(.system(size: 11)).multilineTextAlignment(.center).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+      SetupAction(path.isEmpty ? "Choose…" : state == .empty || !isProblem ? "Change…" : "Choose another…", action: choose)
+        .padding(.top, 4)
+    }
+    .padding(16).frame(maxWidth: .infinity, minHeight: 184)
+    .background(targeted ? ds.colors.accent.opacity(0.12) : isProblem ? ds.colors.error.opacity(0.08) : ds.colors.backgroundSecondary,
+                in: RoundedRectangle(cornerRadius: 8))
+    .overlay(
+      RoundedRectangle(cornerRadius: 8).strokeBorder(
+        state == .empty && !targeted ? ds.colors.textSecondary.opacity(0.5) : tint,
+        style: StrokeStyle(lineWidth: targeted ? 2 : 1.5, dash: state == .empty && !targeted ? [5, 4] : [])))
+    .dropDestination(for: URL.self) { urls, _ in
+      guard let url = urls.first, url.isFileURL else { return false }
+      drop(url)
+      return true
+    } isTargeted: { targeted = $0 }
+    .accessibilityElement(children: .combine)
+  }
+
+  private var isProblem: Bool { if case .problem = state { true } else { false } }
+}
+
 struct SetupTextSheet: View {
   let title: String
   let text: String
@@ -468,3 +666,27 @@ struct SetupTextSheet: View {
 }
 
 #Preview("Welcome") { SetupView(model: SetupModel()) }
+
+#Preview("Mac system · empty") {
+  let model = SetupModel()
+  model.page = .system
+  model.romPath = ""; model.diskPath = ""
+  return SetupView(model: model)
+}
+
+#Preview("Mac system · install CD") {
+  let model = SetupModel()
+  model.page = .system
+  model.romPath = "/Users/me/PERFORMA.ROM"; model.romCheck = .ok("1 MB, 32-bit clean")
+  model.diskPath = "/Users/me/Mac OS 8.1 CD.iso"; model.diskCheck = .installer(volume: "Mac OS 8.1", medium: .cd)
+  return SetupView(model: model)
+}
+
+#Preview("Mac system · problems") {
+  let model = SetupModel()
+  model.page = .system
+  model.romPath = "/Users/me/MacII.ROM"
+  model.romCheck = .problem("This ROM isn't 32-bit clean. The emulator needs one from a IIci or later (LC, Quadra, Centris, Performa).")
+  model.diskPath = "/Users/me/Macintosh HD.dsk"; model.diskCheck = .startup(volume: "Macintosh HD", bytes: 1 << 30)
+  return SetupView(model: model)
+}

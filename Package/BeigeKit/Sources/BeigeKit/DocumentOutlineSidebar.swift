@@ -346,6 +346,8 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
   let selection: DocumentSelection?
   var scope: OutlineScope = .all
   var filterText = ""
+  /// The document's path, for the folders collapsed when it was last open. Nil until it's saved.
+  var document: String?
   let onSelectionChanged: (_ selection: DocumentSelection?) -> Void
   let onRenamed: (_ selection: DocumentSelection, _ name: String) -> Void
   let onMoved:
@@ -383,6 +385,9 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
       text: filterText
     )
     let signature = outlineSignature(nodes)
+    if let document, coordinator.open(document: document) {
+      coordinator.signature = []  // Reload, with the document's remembered folders collapsed.
+    }
 
     guard coordinator.editingItemId == nil, let outlineView = vc.outlineView else {
       coordinator.rootNodes = nodes
@@ -521,6 +526,29 @@ final class OutlineViewController: NSViewController {
   }
 }
 
+// MARK: - Collapsed folders between openings
+
+/// The folders collapsed in each document's outline, by the document's path. They're kept in
+/// the app's defaults rather than the document, so collapsing a folder never changes the file.
+/// Only the most recently changed documents are kept.
+struct OutlineCollapseMemory {
+  static let limit = 100
+  private static let key = "documentOutlineCollapsed"
+  var defaults: UserDefaults = .standard
+
+  func collapsed(in document: String) -> Set<String>? {
+    entries.first { $0["document"] as? String == document }.flatMap { ($0["collapsed"] as? [String]).map(Set.init) }
+  }
+
+  func remember(_ collapsed: Set<String>, in document: String) {
+    var entries = entries.filter { $0["document"] as? String != document }
+    if !collapsed.isEmpty { entries.insert(["document": document, "collapsed": collapsed.sorted()], at: 0) }
+    defaults.set(Array(entries.prefix(Self.limit)), forKey: Self.key)
+  }
+
+  private var entries: [[String: Any]] { defaults.array(forKey: Self.key) as? [[String: Any]] ?? [] }
+}
+
 // MARK: - Coordinator
 
 @MainActor
@@ -533,6 +561,24 @@ final class OutlineCoordinator: NSObject,
   var signature: [String] = []
   /// Folders the user collapsed; everything else starts expanded.
   var collapsedIds: Set<String> = []
+  /// Where the collapsed folders are kept between openings of the document.
+  var memory = OutlineCollapseMemory()
+  private(set) var document: String?
+
+  /// The document's path, once it has one: the folders collapsed when it was last open start
+  /// collapsed. A document saved for the first time, or as another, keeps what's collapsed now.
+  /// Returns whether the document changed.
+  @discardableResult
+  func open(document path: String) -> Bool {
+    guard path != document else { return false }
+    document = path
+    if let remembered = memory.collapsed(in: path) {
+      collapsedIds = remembered
+    } else {
+      memory.remember(collapsedIds, in: path)
+    }
+    return true
+  }
   var selection: DocumentSelection?
   var isUpdatingFromSwiftUI = false
   var onSelectionChanged: ((_ selection: DocumentSelection?) -> Void)?
@@ -637,11 +683,16 @@ final class OutlineCoordinator: NSObject,
   func outlineViewItemDidExpand(_ notification: Notification) {
     guard !isUpdatingFromSwiftUI, let node = notification.userInfo?["NSObject"] as? OutlineTreeNode else { return }
     collapsedIds.remove(node.item.id)
+    if let document { memory.remember(collapsedIds, in: document) }
   }
 
   func outlineViewItemDidCollapse(_ notification: Notification) {
     guard !isUpdatingFromSwiftUI, let node = notification.userInfo?["NSObject"] as? OutlineTreeNode else { return }
+    // Collapsing a folder collapses the folders open inside it too, after it; AppKit opens them
+    // again with it, so they aren't ones the user collapsed.
+    if let parent = node.parent, outlineView?.isItemExpanded(parent) == false { return }
     collapsedIds.insert(node.item.id)
+    if let document { memory.remember(collapsedIds, in: document) }
   }
 
   // MARK: - Delegate: Cell Views
@@ -1111,6 +1162,7 @@ struct DocumentOutlineSidebarContainer: View {
         selection: store.selection,
         scope: scope,
         filterText: filterText,
+        document: store.documentURL?.standardizedFileURL.path,
         onSelectionChanged: { selection in
           store.send(.selectionChanged(selection))
         },

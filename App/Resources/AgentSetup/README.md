@@ -4,6 +4,10 @@ This bundle installs a pinned Retro68 toolchain with open Multiversal interfaces
 builds `mathieutozer/macemu`, compiles the bundled ClassicUI sample, and launches
 it in an isolated BasiliskII machine. It reports success only after the sample's
 event loop writes two advancing heartbeats with a new build-specific nonce.
+Then it builds Beige Link into the shared folder (the Unix volume), opens it once
+and sets it to open at every startup, so Code Beige's Run sends apps through it.
+Setup passes without Beige Link (report steps `link-build` and `beige-link`), and
+Run types at the Finder until it's set up from Devices › Code Beige Emulator.
 
 Give `AGENT-PROMPT.txt` and the bundle to an agent with terminal access to your Mac.
 The installer needs Apple Command Line Tools, Homebrew, network access, and a
@@ -20,6 +24,14 @@ cd /path/to/codebeige-agent-setup
 shasum -a 256 -c SHA256SUMS
 bash setup.sh --rom /path/to/Mac.ROM --disk /path/to/system.dsk
 ```
+
+No disk that starts up? Give an install CD or floppy image instead:
+`--installer /path/to/install.iso --disk-size 500`. Setup makes a blank, 500 MB
+HFS Macintosh HD (hfs.py), opens the emulator starting up from the installer, and
+waits while you install the System and shut down; it carries on once Macintosh HD
+has a System Folder. `python3 automation.py screenshot ROOT screen.png` captures
+the emulator's screen meanwhile. With no ROM or disk at all, setup prepares
+everything except the emulator and passes with `"emulatorSkipped": true`.
 
 All setup state lives in `~/.codebeige` by default. Use `--root /another/path` to
 isolate a different installation. The upstream Retro68 build requires this root

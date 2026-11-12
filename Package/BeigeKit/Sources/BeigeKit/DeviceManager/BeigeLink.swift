@@ -65,6 +65,15 @@ public struct LinkProcess: Equatable, Sendable {
   public var isFront: Bool
 }
 
+struct LinkUploadProgress: Sendable {
+  var name: String
+  var processedBytes: Int
+  var totalBytes: Int
+  var phase: String
+  var acknowledged: Bool
+  var error: String?
+}
+
 /// One connection to Beige Link, shared by everything talking to that Mac.
 public actor LinkSession {
   public let host: String
@@ -77,6 +86,8 @@ public actor LinkSession {
   private var requestInFlight = false
   private var requestQueue: [CheckedContinuation<Void, Never>] = []
   private var replyWaiter: CheckedContinuation<(String, Data), Error>?
+  private var sendWaiters: [UUID: CheckedContinuation<Void, Error>] = [:]
+  private let transferTimeout: Duration
 
   /// Recent log lines, for agents that ask after the fact.
   private(set) var recentLog: [String] = []
@@ -86,6 +97,7 @@ public actor LinkSession {
   private var exitListeners: [UUID: AsyncStream<Void>.Continuation] = [:]
   private var screen = LinkScreen()
   public private(set) var info: LinkInfo?
+  private(set) var uploadProgress: LinkUploadProgress?
   /// A frame or screenshot partly arrived: bytes so far and in all. Slow
   /// links take a minute over a whole screen, so the Devices window shows this.
   private(set) var incomingFrame: (received: Int, total: Int)?
@@ -93,9 +105,10 @@ public actor LinkSession {
   private var heldMouse: Data?
   private var mouseRepeat: Task<Void, Never>?
 
-  init(host: String, port: UInt16) {
+  init(host: String, port: UInt16, transferTimeout: Duration = .seconds(120)) {
     self.host = host
     self.port = port
+    self.transferTimeout = transferTimeout
   }
 
   var isConnected: Bool { connection != nil }
@@ -183,6 +196,10 @@ public actor LinkSession {
     connection = nil
     replyWaiter?.resume(throwing: LinkError.closed)
     replyWaiter = nil
+    let pendingSends = sendWaiters
+    sendWaiters = [:]
+    for waiter in pendingSends.values { waiter.resume(throwing: LinkError.closed) }
+    buffer = Data()
     for listener in screenListeners.values { listener.finish() }
     for listener in logListeners.values { listener.finish() }
     for listener in exitListeners.values { listener.finish() }
@@ -199,14 +216,19 @@ public actor LinkSession {
   private nonisolated func receiveMore(_ connection: NWConnection) {
     connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, isComplete, error in
       guard let self else { return }
-      Task {
-        if let data, !data.isEmpty { await self.received(data) }
-        if isComplete || error != nil {
-          await self.disconnected()
-        } else {
-          self.receiveMore(connection)
-        }
-      }
+      Task { await self.receiveResult(data, complete: isComplete, error: error, from: connection) }
+    }
+  }
+
+  private func receiveResult(_ data: Data?, complete: Bool, error: NWError?, from source: NWConnection) {
+    // A cancelled connection may still finish a receive after its replacement opened.
+    guard connection === source else { return }
+    if let data, !data.isEmpty { received(data) }
+    if complete || error != nil {
+      source.cancel()
+      disconnected()
+    } else {
+      receiveMore(source)
     }
   }
 
@@ -268,18 +290,37 @@ public actor LinkSession {
     connection.send(content: message, completion: .contentProcessed { _ in })
   }
 
-  /// Sends a message and waits until the network has taken it, so progress
-  /// follows what has left this Mac rather than what's been queued.
+  /// A bounded network send. Cancellation closes the connection and wakes it,
+  /// rather than leaving a put() suspended behind a full TCP send buffer.
   private func sendAndWait(_ type: String, _ payload: Data) async throws {
     guard let connection else { throw LinkError.closed }
     var message = Data(type.utf8.prefix(4))
     message.appendBigEndian(UInt32(payload.count))
     message.append(payload)
-    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-      connection.send(content: message, completion: .contentProcessed { error in
-        if let error { continuation.resume(throwing: LinkError.unreachable(error.localizedDescription)) } else { continuation.resume() }
+    let id = UUID()
+    let timer = Task { [weak self, transferTimeout] in
+      try await Task.sleep(for: transferTimeout)
+      await self?.sendTimedOut(id, type: type)
+    }
+    defer { timer.cancel() }
+    try await withCheckedThrowingContinuation { continuation in
+      sendWaiters[id] = continuation
+      connection.send(content: message, completion: .contentProcessed { [weak self] error in
+        Task { await self?.sendFinished(id, error: error) }
       })
     }
+  }
+
+  private func sendFinished(_ id: UUID, error: NWError?) {
+    guard let waiter = sendWaiters.removeValue(forKey: id) else { return }
+    if let error { waiter.resume(throwing: LinkError.unreachable(error.localizedDescription)) }
+    else { waiter.resume() }
+  }
+
+  private func sendTimedOut(_ id: UUID, type: String) {
+    guard let waiter = sendWaiters.removeValue(forKey: id) else { return }
+    waiter.resume(throwing: LinkError.timedOut("sending \(type)"))
+    disconnect()
   }
 
   /// Sends a message and waits for its reply. Requests take turns. The
@@ -366,29 +407,56 @@ public actor LinkSession {
 
     await takeTurn()
     defer { giveTurn() }
-    try send("FILE", header)
-    try expectOkay(try await awaitReply("FILE", timeout: .seconds(120)), "FILE")
-    let chunk = 16 * 1024
-    let total = forks.data.count + forks.resource.count
-    var sent = 0
-    var lastReport = 0
-    for (type, fork) in [("DATA", forks.data), ("RSRC", forks.resource)] {
-      var offset = 0
-      while offset < fork.count {
-        let end = min(offset + chunk, fork.count)
-        try await sendAndWait(type, Data(fork[fork.startIndex + offset..<fork.startIndex + end]))
-        sent += end - offset
-        offset = end
-        if sent - lastReport >= 16 * 1024 || sent == total {
-          lastReport = sent
-          await progress(sent, total)
+    try Task.checkCancellation()
+    try await withTaskCancellationHandler {
+      do {
+        let paced = info?.architecture != "PPC"
+        uploadProgress = LinkUploadProgress(name: name, processedBytes: 0,
+          totalBytes: forks.data.count + forks.resource.count, phase: "uploading", acknowledged: paced)
+        try send("FILE", header)
+        try expectOkay(try await awaitReply("FILE", timeout: transferTimeout), "FILE")
+        // DATA/RSRC have no acknowledgements. On a 68k Mac, use the existing
+        // HELO/INFO exchange as an ordered barrier after each small chunk.
+        // This bounds outstanding work and progress reflects the receiver,
+        // rather than hundreds of KB queued by the modern TCP stack.
+        let chunk = paced ? 4096 : 16 * 1024
+        let total = forks.data.count + forks.resource.count
+        var sent = 0
+        var lastReport = 0
+        for (type, fork) in [("DATA", forks.data), ("RSRC", forks.resource)] {
+          var offset = 0
+          while offset < fork.count {
+            try Task.checkCancellation()
+            let end = min(offset + chunk, fork.count)
+            try await sendAndWait(type, Data(fork[fork.startIndex + offset..<fork.startIndex + end]))
+            if paced {
+              try send("HELO", Data([0, 1]))
+              let reply = try await awaitReply("HELO during upload", timeout: transferTimeout)
+              guard reply.0 == "INFO" else { throw LinkError.badReply("upload acknowledgement") }
+            }
+            try Task.checkCancellation()
+            sent += end - offset
+            uploadProgress?.processedBytes = sent
+            offset = end
+            if sent - lastReport >= 16 * 1024 || sent == total {
+              lastReport = sent
+              await progress(sent, total)
+            }
+          }
         }
+        try send("DONE", Data())
+        try expectOkay(try await awaitReply("DONE", timeout: transferTimeout), "DONE")
+        uploadProgress?.phase = "completed"
+      } catch {
+        uploadProgress?.phase = Task.isCancelled ? "cancelled" : "failed"
+        uploadProgress?.error = error.localizedDescription
+        disconnect() // Don't reuse a partially written protocol stream.
+        if Task.isCancelled { throw CancellationError() }
+        throw error
       }
+    } onCancel: {
+      Task { await self.disconnect() }
     }
-    try send("DONE", Data())
-    // The reply comes once every chunk is on disk. Allow for 1 KB a second:
-    // an LC III on BlueSCSI Wi-Fi manages about 4.
-    try expectOkay(try await awaitReply("DONE", timeout: .seconds(max(300, total / 1024))), "DONE")
   }
 
   private func expectOkay(_ reply: (String, Data), _ what: String) throws {
@@ -1061,16 +1129,24 @@ enum LinkUpdater {
     await progress(.sending(sent: 0, total: forks.data.count + forks.resource.count))
     try await session.replaceLink(with: forks) { sent, total in await progress(.sending(sent: sent, total: total)) }
     await progress(.swapping)
-    // The old copy quits a second after it answers; the new one listens once
+    // The old copy allows three seconds before quitting; don't mistake its
+    // reply during that handoff for a failed update. The new one listens once
     // the port is free. Beige Link 7 and later put themselves back if the
     // new copy doesn't start, so the old version may answer instead.
+    var olderVersion: Int?
+    try await Task.sleep(for: .seconds(4))
     for _ in 0..<30 {
       try await Task.sleep(for: .seconds(2))
       guard (try? await session.connect()) != nil, let version = await session.info?.version else { continue }
       if let expected, version < expected {
-        throw LinkError.refused("\(AppBrand.linkName) \(expected) didn’t start on the Mac, so it kept version \(version).")
+        olderVersion = version
+        await session.disconnect()
+        continue
       }
       return version
+    }
+    if let olderVersion {
+      throw LinkError.refused("\(AppBrand.linkName) still reports version \(olderVersion) after waiting for the update to start.")
     }
     throw LinkError.unreachable("The new \(AppBrand.linkName) didn’t answer within a minute. If the Mac shows no \(AppBrand.linkName), open it there.")
   }

@@ -27,6 +27,7 @@ Code Beige's website and the small service behind it, at `codebeige.mathieutozer
 | `GET /download/beta` | Redirects to the newest release, beta or stable. |
 | `GET /downloads/<name>` | A release's zip. |
 | `GET`, `PUT`, `DELETE /api/releases[/<name>]` | List, upload or remove releases (`Authorization: Bearer $UPLOAD_TOKEN`); an upload's version, build, commit, channel, Sparkle signature, minimum macOS and notes come in the query. |
+| `POST /api/feedback` | Help ▸ Send Feedback… in the app: files the report (and up to four screenshots) as a page in the Notion Feedback database Merrimo and Trips use, with App = Code Beige. Only the owner (`Authorization: Bearer $UPLOAD_TOKEN`) can file with a Status other than New; others get five reports per ten minutes per address. |
 
 ## Keys
 
@@ -57,6 +58,7 @@ Without `SMTP_HOST`, mail is logged instead of sent (locally only; on Fly a send
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | Outbound mail (Resend: `smtp.resend.com`, `resend`, the API key). |
 | `MAIL_FROM` | Who the key email is from (fly.toml sets a default). |
 | `UPLOAD_TOKEN` | What `scripts/release.sh` sends to upload a release (a long random string; the release Mac keeps the same value in `~/.config/codebeige/upload-token`). |
+| `NOTION_API_KEY` | The Notion integration key that can write to the Feedback database (the one Merrimo's feedback uses). Without it, /api/feedback answers 503 and the app keeps reports to send later. |
 | `STRIPE_MANAGED_PAYMENTS=0` | Optional: sell as Tozer LLC instead of through Managed Payments, e.g. before approval. |
 
 ## Setting it up (Mathieu)

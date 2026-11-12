@@ -121,6 +121,19 @@ extension MCPServer {
       },
 
       MCPTool(
+        name: "device_files_checksum",
+        description: "Checks a file fork's byte length and CRC32. Beige Link 20 computes it on the Mac and returns eight bytes; older versions use bounded read-back. Useful for verifying uploads without downloading large assets.",
+        properties: ["path": Schema.string("The file's full Classic path."), "resource_fork": Schema.boolean("Checksum the resource fork instead of data."), "device": device],
+        required: ["path"],
+        projectScoped: false
+      ) { arguments in
+        let (_, session) = try await Self.linkSession(arguments)
+        let value = try await session.checksum(try arguments.requireString("path"), resourceFork: arguments.bool("resource_fork") ?? false)
+        let onDevice = await (session.info?.version ?? 0) >= 20
+        return .json(["bytes": value.length, "crc32": value.crc32, "onDevice": onDevice])
+      },
+
+      MCPTool(
         name: "device_files_read",
         description: "Reads a file on a Mac through \(AppBrand.linkName) 12: text files (type TEXT, or ones that look like text) come back as text, with returns turned into newlines; anything else as a hex dump. Reads up to 32 KB from offset; the reply says the fork's whole length.",
         properties: [

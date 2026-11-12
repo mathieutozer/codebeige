@@ -189,3 +189,40 @@ That is intended. Buying a key is a way to say thanks, and the service that sell
 
 MIT — see [LICENSE](LICENSE). Third-party components are listed in
 [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## Transfers to slow Classic Macs
+
+Beige Link 19 already supports companion-file installation. Code Beige now paces
+68k uploads in 4 KiB pieces and uses the existing HELO/INFO exchange as an ordered
+barrier before sending the next piece. Progress counts receiver-processed bytes,
+rather than the modern machine's TCP queue. PPC retains its streaming path.
+Both network sends and replies have bounded waits; cancelling Run closes the
+connection so an incomplete transfer cannot hold subsequent operations indefinitely.
+Late callbacks from an old connection cannot feed a replacement session.
+
+MCP provides `device_transfer_status` for byte counts/phase without queueing behind
+the upload, and `device_disconnect` to abort a stuck connection without restarting
+the Mac. The next operation reconnects. These require the updated modern app;
+pacing works with Link 19. Link 20 adds on-device CRC32 verification and caps
+file-read replies at 4 KiB. Five local TCP regression tests cover uploads of both
+forks, lost acknowledgements, cancellation/reconnect, bounded legacy read-back
+and checksum capability negotiation (`LinkUploadTests` in `DeviceManagerTests.swift`). Real-hardware
+results must be measured independently of these tests.
+
+`device_files_checksum` returns a fork's byte count and CRC32. With Link 20 the
+file stays on the Classic Mac; older Links fall back to small read-back requests.
+The updater waits through the old copy's handoff before judging its version.
+
+`device_startup` reads whether Beige Link opens at startup. Pass `enabled: true`
+to create an alias to the running copy in Startup Items, or `false` to remove it.
+The tool reads the setting back to verify it, and does not restart the Mac.
+This uses the existing Link 10+ protocol; no Classic update is needed.
+
+`device_launch` opens a named application already installed in Beige Builds,
+without rebuilding or uploading it. Use `device_quit` before a fresh-process
+measurement, and inspect the application after launch: its first frame may still
+be rendering when the launch is acknowledged.
+
+An ad-hoc-signed development rebuild may need Code Beige's Local Network permission
+toggled off and back on in macOS System Settings. A denied network path is a
+permission error and is reported before file transfer; it is not a slow Classic Mac.

@@ -188,3 +188,80 @@ enum ProjectsWindow {
     blank.forEach { $0.close() }
   }
 }
+
+// MARK: - Driven by an agent (the setup_window MCP tool)
+
+extension SetupWindowController: SetupWindowDriving {
+  var setupState: [String: Any] {
+    func describe(_ value: Any?) -> Any { value.map { String(describing: $0) } ?? NSNull() }
+    return [
+      "windowVisible": window?.isVisible ?? false,
+      "page": String(describing: model.page),
+      "rom": model.romPath, "romCheck": describe(model.romCheck),
+      "disk": model.diskPath, "diskCheck": describe(model.diskCheck),
+      "diskSizeMB": model.diskSizeMB, "machineExists": model.machineExists,
+      "canContinue": model.romReady && model.diskReady,
+      "installing": model.installing, "installProgress": model.installProgress,
+      "installDone": model.installDone, "installError": model.installError ?? NSNull(),
+      "issue": model.issue ?? NSNull(), "bundleReady": model.bundleURL != nil,
+      "verified": model.verified, "reportStatus": model.report?.status ?? NSNull(),
+    ]
+  }
+
+  func setupPerform(_ action: String, arguments: [String: Any]) throws -> String {
+    func page(_ name: String?) throws -> SetupModel.Page? {
+      guard let name else { return nil }
+      guard let page = SetupModel.Page.allCases.first(where: { String(describing: $0) == name }) else {
+        throw SetupFailure("No page called \(name).")
+      }
+      return page
+    }
+    switch action {
+    case "open":
+      if let page = try page(arguments["page"] as? String) { model.page = page }
+      show()
+      if model.bundleURL == nil { Task { await model.prepare() } }
+      return "Opened Workspace Setup on \(model.page)."
+    case "page":
+      guard let page = try page(arguments["page"] as? String) else { throw SetupFailure("Give a page.") }
+      model.page = page
+      return "On \(page)."
+    case "set":
+      var done: [String] = []
+      if let rom = arguments["rom"] as? String { model.setROM(URL(fileURLWithPath: rom)); done.append("ROM") }
+      if let disk = arguments["disk"] as? String { model.setDisk(URL(fileURLWithPath: disk)); done.append("disk") }
+      if let size = (arguments["disk_size"] as? NSNumber)?.intValue {
+        guard [250, 500, 1024, 2048].contains(size) else { throw SetupFailure("disk_size is 250, 500, 1024 or 2048.") }
+        model.diskSizeMB = size
+        model.saveChoices()
+        done.append("size")
+      }
+      guard !done.isEmpty else { throw SetupFailure("Give rom, disk or disk_size.") }
+      return "Set " + done.joined(separator: ", ") + "."
+    case "install-now":
+      guard model.romReady, model.installerVolume != nil else { throw SetupFailure("Install Now needs a ROM and an installer that check out.") }
+      guard !model.installing else { throw SetupFailure("Install Now is already running.") }
+      let replace = (arguments["replace"] as? NSNumber)?.boolValue ?? false
+      if model.machineExists && !replace {
+        throw SetupFailure("The workspace already has a machine: pass replace: true to move it aside, as the confirmation does.")
+      }
+      Task { await model.installNow(replace: replace) }
+      return "Install Now started. Poll state for its progress."
+    case "continue":
+      guard model.romReady, model.diskReady else { throw SetupFailure("Continue needs a ROM and a disk that check out.") }
+      model.skipSystem = false
+      model.saveChoices()
+      model.page = .prompt
+      return "Continued to Agent setup."
+    case "skip":
+      model.skipSystem = true
+      model.page = .prompt
+      return "Skipped to Agent setup without the emulator."
+    case "refresh":
+      Task { await model.refresh(navigate: true) }
+      return "Checking the workspace again."
+    default:
+      throw SetupFailure("Unknown action \(action).")
+    }
+  }
+}

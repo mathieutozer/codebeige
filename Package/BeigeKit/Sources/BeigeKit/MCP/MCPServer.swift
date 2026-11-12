@@ -28,7 +28,7 @@ public final class MCPServer {
 
   private var listener: NWListener?
   private var projects: [ObjectIdentifier: OpenProject] = [:]
-  lazy var tools: [MCPTool] = projectTools + iconTools + iconDrawingTools + sourceTools + buildTools + graphQLTools + sampleServiceTools + emulatorTools + deviceTools + deviceFileTools + windowTools
+  lazy var tools: [MCPTool] = projectTools + iconTools + iconDrawingTools + sourceTools + buildTools + graphQLTools + sampleServiceTools + emulatorTools + deviceTools + deviceFileTools + windowTools + setupTools
 
   private struct OpenProject {
     weak var store: StoreOf<BeigeFeature>?

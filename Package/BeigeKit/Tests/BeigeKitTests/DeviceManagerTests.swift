@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import Network
 import Testing
 
 @testable import BeigeKit
@@ -156,5 +157,222 @@ struct SharedDiskTests {
     #expect(EmulatorProcess.diskConflict(starting: copy, among: [quadra], prefs: prefs, running: ["A": 42]) == nil)
     let oneWrites = ["A": EmulatorPrefs(text: "disk /disks/Tools.dsk\n"), "B": EmulatorPrefs(text: "disk */disks/Tools.dsk\n")]
     #expect(EmulatorProcess.diskConflict(starting: copy, among: [quadra], prefs: oneWrites, running: ["A": 42]) != nil)
+  }
+}
+
+// Exercise the real LinkSession over TCP, including a receiver that stops
+// acknowledging file chunks. No Classic Mac is needed for these regressions.
+private final class UploadTestPeer: @unchecked Sendable {
+  enum Mode: Equatable { case acknowledge, holdAfterData }
+  private let listener: NWListener
+  private let queue = DispatchQueue(label: "beige.upload-tests")
+  private let lock = NSLock()
+  private var sizes: [Int] = []
+  private var overrun = false
+  private var readCounts: [Int] = []
+  private var checksumCount = 0
+  private var connections: [NWConnection] = []
+  let mode: Mode
+  let version: Int
+
+  init(_ mode: Mode, version: Int = 19) throws {
+    self.mode = mode
+    self.version = version
+    listener = try NWListener(using: .tcp, on: .any)
+    listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
+    listener.start(queue: queue)
+  }
+
+  func port() async throws -> UInt16 {
+    for _ in 0..<100 {
+      if let port = listener.port, port.rawValue != 0 { return port.rawValue }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    throw NSError(domain: "UploadTestPeer", code: 1)
+  }
+
+  func waitForData() async throws {
+    for _ in 0..<100 {
+      if lock.withLock({ !sizes.isEmpty }) { return }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    throw NSError(domain: "UploadTestPeer", code: 2)
+  }
+
+  var chunks: [Int] { lock.withLock { sizes } }
+  var reads: [Int] { lock.withLock { readCounts } }
+  var checksums: Int { lock.withLock { checksumCount } }
+  var sentAheadOfAcknowledgement: Bool { lock.withLock { overrun } }
+
+  func stop() {
+    listener.cancel()
+    queue.sync { for connection in connections { connection.cancel() } }
+  }
+
+  private func accept(_ connection: NWConnection) {
+    connections.append(connection)
+    connection.start(queue: queue)
+    let state = ConnectionState()
+    receive(connection, state)
+  }
+
+  private final class ConnectionState: @unchecked Sendable {
+    var buffer = Data()
+    var awaitingAcknowledgement = false
+  }
+
+  private func receive(_ connection: NWConnection, _ state: ConnectionState) {
+    connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, complete, error in
+      guard let self else { return }
+      if let data { state.buffer.append(data) }
+      while state.buffer.count >= 8 {
+        let start = state.buffer.startIndex
+        let bytes = state.buffer
+        var count = 0
+        for offset in 4..<8 { count = count * 256 + Int(bytes[start+offset]) }
+        guard count <= 2*1024*1024, state.buffer.count >= 8+count else { break }
+        let type = String(decoding: state.buffer.prefix(4), as: UTF8.self)
+        let payload = Data(state.buffer.dropFirst(8).prefix(count))
+        state.buffer.removeFirst(8+count)
+        switch type {
+        case "HELO":
+          if state.awaitingAcknowledgement && self.mode == .holdAfterData { break }
+          state.awaitingAcknowledgement = false
+          self.reply(connection, "INFO", "agent=Beige Link\nversion=\(self.version)\narch=68k\n")
+        case "FILE", "DONE": self.reply(connection, "OKAY")
+        case "DATA", "RSRC":
+          self.lock.withLock {
+            if state.awaitingAcknowledgement { self.overrun = true }
+            self.sizes.append(count)
+          }
+          state.awaitingAcknowledgement = true
+        case "READ":
+          let p = [UInt8](payload)
+          guard p.count >= 9 else { self.reply(connection,"FAIL"); continue }
+          let offset = p[1..<5].reduce(0) { $0*256+Int($1) }
+          let wanted = p[5..<9].reduce(0) { $0*256+Int($1) }
+          self.lock.withLock { self.readCounts.append(wanted) }
+          let n = max(0,min(wanted,20000-offset))
+          var body = Data([0,0,0x4e,0x20])
+          body.append(Data(repeating: 97,count:n))
+          self.replyData(connection,"BYTE",body)
+        case "CSUM":
+          self.lock.withLock { self.checksumCount += 1 }
+          self.replyData(connection,"CSUM",Data([0,0,0x4e,0x20,0xca,0xbd,0x87,0x31]))
+        default: self.reply(connection, "FAIL", "Unexpected request")
+        }
+      }
+      if complete || error != nil { connection.cancel() }
+      else { self.receive(connection, state) }
+    }
+  }
+
+  private func reply(_ connection: NWConnection, _ type: String, _ text: String = "") {
+    replyData(connection,type,Data(text.utf8))
+  }
+
+  private func replyData(_ connection: NWConnection, _ type: String, _ payload: Data) {
+    var bytes = Data(type.utf8)
+    let n = UInt32(payload.count)
+    bytes.append(contentsOf: [UInt8(n>>24), UInt8((n>>16)&255), UInt8((n>>8)&255), UInt8(n&255)])
+    bytes.append(payload)
+    connection.send(content: bytes, completion: .contentProcessed { _ in })
+  }
+}
+
+private actor UploadProgress {
+  var values: [(Int, Int)] = []
+  func record(_ sent: Int, _ total: Int) { values.append((sent,total)) }
+}
+
+struct LinkUploadTests {
+  @Test func legacyFileDownloadsUseSmallRepliesAndChecksumFallback() async throws {
+    let peer = try UploadTestPeer(.acknowledge)
+    defer { peer.stop() }
+    let session = LinkSession(host: "127.0.0.1",port: try await peer.port())
+    try await session.connect()
+    let data = try await session.readAll("Disk:File")
+    #expect(data == Data(repeating:97,count:20000))
+    let value = try await session.checksum("Disk:File")
+    #expect(value.length == 20000)
+    #expect(value.crc32 == 0xcabd8731)
+    #expect(peer.reads.allSatisfy { $0 <= 4096 })
+    #expect(peer.checksums == 0)
+    await session.disconnect()
+  }
+
+  @Test func modernFileVerificationDoesNotDownloadThePayload() async throws {
+    let peer = try UploadTestPeer(.acknowledge,version:20)
+    defer { peer.stop() }
+    let session = LinkSession(host:"127.0.0.1",port:try await peer.port())
+    try await session.connect()
+    let value = try await session.checksum("Disk:File")
+    #expect(value.length == 20000 && value.crc32 == 0xcabd8731)
+    #expect(peer.reads.isEmpty)
+    #expect(peer.checksums == 1)
+    await session.disconnect()
+  }
+
+  private func forks() throws -> ClassicFileForks {
+    let file = FileManager.default.temporaryDirectory.appending(path: "upload-"+UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: file) }
+    try Data(repeating: 42, count: 80001).write(to: file)
+    var result = try ClassicFileForks(contentsOf: file)
+    result.resource = Data(repeating: 13, count: 9003)
+    return result
+  }
+
+  @Test func smallChunksWaitForTheReceiverAndPreserveBothForks() async throws {
+    let peer = try UploadTestPeer(.acknowledge)
+    defer { peer.stop() }
+    let session = LinkSession(host: "127.0.0.1", port: try await peer.port())
+    try await session.connect()
+    let progress = UploadProgress()
+    let file = try forks()
+    try await session.put(name: "Test", forks: file) { await progress.record($0,$1) }
+    #expect(peer.chunks.allSatisfy { $0 > 0 && $0 <= 4096 })
+    #expect(peer.chunks.reduce(0,+) == file.data.count+file.resource.count)
+    #expect(!peer.sentAheadOfAcknowledgement)
+    let values = await progress.values
+    #expect(values.last?.0 == file.data.count+file.resource.count)
+    #expect(values.last?.1 == file.data.count+file.resource.count)
+    await session.disconnect()
+  }
+
+  @Test func cancellationClosesAStalledUploadAndAllowsReconnect() async throws {
+    let peer = try UploadTestPeer(.holdAfterData)
+    defer { peer.stop() }
+    let session = LinkSession(host: "127.0.0.1", port: try await peer.port())
+    try await session.connect()
+    let progress = UploadProgress()
+    let file = try forks()
+    let task = Task { try await session.put(name: "Test", forks: file) { await progress.record($0,$1) } }
+    try await peer.waitForData()
+    task.cancel()
+    do { try await task.value; Issue.record("Cancelled upload completed") }
+    catch { #expect(error is CancellationError) }
+    #expect(await progress.values.isEmpty)
+    #expect(!(await session.isConnected))
+    #expect(await session.uploadProgress?.phase == "cancelled")
+    try await session.connect()
+    #expect(await session.isConnected)
+    await session.disconnect()
+  }
+
+  @Test func aLostAcknowledgementTimesOutWithoutReportingQueuedBytesAsProgress() async throws {
+    let peer = try UploadTestPeer(.holdAfterData)
+    defer { peer.stop() }
+    let session = LinkSession(host: "127.0.0.1", port: try await peer.port(), transferTimeout: .milliseconds(250))
+    try await session.connect()
+    let progress = UploadProgress()
+    do {
+      try await session.put(name: "Test", forks: try forks()) { await progress.record($0,$1) }
+      Issue.record("Unacknowledged upload completed")
+    } catch let error as LinkError {
+      #expect(error == .timedOut("HELO during upload"))
+    }
+    #expect(await progress.values.isEmpty)
+    #expect(peer.chunks.count == 1)
+    #expect(!(await session.isConnected))
   }
 }

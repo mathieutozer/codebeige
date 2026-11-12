@@ -42,6 +42,55 @@ extension MCPServer {
       },
 
       MCPTool(
+        name: "device_disconnect",
+        description: "Closes this Mac's Code Beige connection, aborting a stuck transfer without restarting the Mac. The next device operation reconnects. Does not delete files.",
+        properties: ["device": device],
+        projectScoped: false
+      ) { arguments in
+        let device = try Self.linkDevice(named: arguments.string("device"))
+        await LinkSessions.forget(device)
+        return .text("Disconnected from \(device.name). The next operation reconnects.")
+      },
+
+      MCPTool(
+        name: "device_transfer_status",
+        description: "Returns the current or last file upload's byte progress and phase without waiting behind it. On 68k Macs progress is acknowledged by the receiver; on PPC it reflects network sends. No screenshot is requested.",
+        properties: ["device": device],
+        projectScoped: false
+      ) { arguments in
+        let (device, session) = try await Self.linkSession(arguments)
+        guard let value = await session.uploadProgress else {
+          return .json(["device": device.name, "phase": "idle"])
+        }
+        var result: [String: Any] = ["device": device.name, "name": value.name,
+          "processedBytes": value.processedBytes, "totalBytes": value.totalBytes,
+          "phase": value.phase, "receiverAcknowledged": value.acknowledged]
+        if let error = value.error { result["error"] = error }
+        return .json(result)
+      },
+
+      MCPTool(
+        name: "device_startup",
+        description: "Reads whether Beige Link opens at startup. Set enabled to create or remove the alias to this running copy in the Mac's Startup Items folder, then verify the setting. Requires Beige Link 10 or later. Does not restart the Mac.",
+        properties: ["device": device, "enabled": Schema.boolean("Open Beige Link automatically after startup or restart. Omit to read the current setting.")],
+        projectScoped: false
+      ) { arguments in
+        let (device, session) = try await Self.linkSession(arguments)
+        guard await (session.info?.version ?? 0) >= 10 else {
+          throw MCPError("Update Beige Link to version 10 or later to manage startup.")
+        }
+        let enabled = arguments.bool("enabled")
+        if let enabled { try await session.command("STRT", Data([enabled ? 1 : 0])) }
+        let reply = try await session.request("HELO")
+        guard reply.type == "INFO", let text = String(data: reply.payload, encoding: .macOSRoman),
+          let value = LinkInfo(text: text).fields["startsAtBoot"], value == "0" || value == "1"
+        else { throw MCPError("Beige Link did not report its startup setting.") }
+        let actual = value == "1"
+        if let enabled, enabled != actual { throw MCPError("Beige Link's startup setting did not match the requested value.") }
+        return .json(["device": device.name, "startsAtBoot": actual])
+      },
+
+      MCPTool(
         name: "device_screenshot",
         description: "Captures a real Mac's screen through \(AppBrand.linkName), as a PNG. Pixel coordinates in this image are what device_click takes. Takes a few seconds on old hardware.",
         properties: [
@@ -269,6 +318,22 @@ extension MCPServer {
         case .failed(let message): throw MCPError(message)
         default: return .text("\(AppBrand.linkName) on \(device.name) is up to date.")
         }
+      },
+
+      MCPTool(
+        name: "device_launch",
+        description: "Launches an application already installed in Beige Builds, by its HFS filename. Does not build or upload it. Use device_quit first for a fresh process; the launch reply does not mean its first frame has finished.",
+        properties: ["name": Schema.string("Installed application's filename, such as Workbench."), "device": device],
+        required: ["name"],
+        projectScoped: false
+      ) { arguments in
+        let name = try arguments.requireString("name")
+        guard !name.isEmpty, !name.contains(":"),
+          let encoded = name.data(using: .macOSRoman), encoded.count <= 31
+        else { throw MCPError("Give an HFS filename of 1–31 Mac Roman bytes, without colons.") }
+        let (device, session) = try await Self.linkSession(arguments)
+        try await session.launch(name: name)
+        return .text("Launched \(name) on \(device.name). Its first frame may still be drawing.")
       },
 
       MCPTool(

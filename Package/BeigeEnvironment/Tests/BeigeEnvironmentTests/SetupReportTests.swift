@@ -46,6 +46,32 @@ struct SetupReportTests {
     #expect(!pending.verifies(data, at: url, fileExists: { _ in true }))
   }
 
+  @Test func readyWithoutTheEmulatorOnlyWhenSetupLeftItOut() {
+    var skipped = report
+    skipped.steps.removeValue(forKey: "sample-launch")
+    skipped.launchProof = nil
+    skipped.emulatorSkipped = true
+    #expect(skipped.verifies(data, at: url, fileExists: { _ in true }))
+    skipped.emulatorSkipped = nil
+    #expect(!skipped.verifies(data, at: url, fileExists: { _ in true }))
+    skipped.emulatorSkipped = true
+    skipped.steps["native-preview"] = .init(status: "failed")
+    #expect(!skipped.verifies(data, at: url, fileExists: { _ in true }))
+  }
+
+  @Test func beigeLinkMissingStillPassesWithoutAWarning() {
+    // Setup passes without Beige Link (Run types at the Finder instead), so its failure isn't
+    // the one step that needs attention.
+    var withoutLink = report
+    withoutLink.steps["beige-link"] = .init(status: "failed", error: "Beige Link didn't answer in the emulator.")
+    #expect(withoutLink.verifies(data, at: url, fileExists: { _ in true }))
+    #expect(withoutLink.failure == nil)
+    withoutLink.status = "incomplete"
+    withoutLink.steps["sample-launch"] = .init(status: "failed", error: "Sample did not produce an advancing heartbeat")
+    withoutLink.error = "Sample did not produce an advancing heartbeat"
+    #expect(withoutLink.failure == "Sample did not produce an advancing heartbeat")
+  }
+
   @Test func promptPathsRemainLiteralShellArguments() {
     #expect(SetupLocations.shellQuote("/a path/it's $(private)") == "'/a path/it'\\''s $(private)'")
   }

@@ -24,22 +24,27 @@ public struct SetupReport: Codable, Equatable, Sendable {
   public var environmentSHA256: String?
   public var launchProof: LaunchProof?
   public var sdkRoot: String?
+  /// Setup had no ROM or System disk, so it set up everything but the emulator.
+  public var emulatorSkipped: Bool?
 
   public func passed(_ step: String) -> Bool { steps[step]?.status == "passed" }
   public var needsSystemFiles: Bool {
     passed("sample-build") && steps["emulator-inputs"]?.status == "failed"
   }
+  /// What stopped setup. A passed setup can still report a step it passes without (Beige Link).
   public var failure: String? {
-    error ?? steps.keys.sorted().compactMap { steps[$0]?.error }.first
+    guard status != "passed" else { return nil }
+    return error ?? steps.keys.sorted().compactMap { steps[$0]?.error }.first
   }
 
   /// Old reports, missing artifacts and changed configurations cannot unlock Ready.
   public func verifies(_ manifestData: Data, at url: URL, fileExists: (String) -> Bool) -> Bool {
     guard schemaVersion == 1, status == "passed", environment == url.path,
       environmentSHA256 == Self.sha256(manifestData),
-      ["sdk", "retro68", "macemu", "sample-build", "native-preview", "sample-launch"].allSatisfy(passed),
-      let proof = launchProof, proof.isValid, fileExists(proof.screenshot)
+      ["sdk", "retro68", "macemu", "sample-build", "native-preview"].allSatisfy(passed)
     else { return false }
+    if emulatorSkipped == true { return steps["sample-launch"] == nil }
+    guard passed("sample-launch"), let proof = launchProof, proof.isValid, fileExists(proof.screenshot) else { return false }
     return true
   }
 

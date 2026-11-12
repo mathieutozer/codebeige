@@ -128,7 +128,8 @@ extension LinkSession {
   {
     try requireFiles()
     var payload = Data([resourceFork ? 1 : 0])
-    for value in [UInt32(clamping: offset), UInt32(clamping: count)] {
+    let boundedCount = info?.architecture == "PPC" ? count : min(count, 4096)
+    for value in [UInt32(clamping: offset), UInt32(clamping: boundedCount)] {
       payload.append(contentsOf: [UInt8(value >> 24), UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF)])
     }
     payload.append(macRoman(path))
@@ -140,17 +141,43 @@ extension LinkSession {
     return (length, Data(reply.payload.dropFirst(4)))
   }
 
-  /// A whole fork, in 32 KB reads.
+  /// A whole fork, using small responses on 68k Macs.
   func readAll(_ path: String, resourceFork: Bool = false, limit: Int = 16 * 1024 * 1024) async throws -> Data {
     var data = Data()
     var length = Int.max
     while data.count < length {
       let piece = try await read(path, resourceFork: resourceFork, offset: data.count)
+      guard length == Int.max || length == piece.length else { throw LinkError.refused("The file changed while reading it.") }
       length = piece.length
       guard length <= limit else { throw LinkError.refused("It's \(length / 1024) KB, more than \(AppBrand.name) will fetch.") }
-      if piece.bytes.isEmpty { break }
+      guard piece.bytes.count <= length - data.count else { throw LinkError.badReply("READ length") }
+      if piece.bytes.isEmpty {
+        guard data.count == length else { throw LinkError.refused("The file ended before its declared length.") }
+        break
+      }
       data.append(piece.bytes)
     }
     return data
   }
+  /// Link 20 computes CRC32 on disk; older versions use bounded read-back.
+  func checksum(_ path: String, resourceFork: Bool = false) async throws -> (length: Int, crc32: UInt32) {
+    try requireFiles()
+    if (info?.version ?? 0) >= 20 {
+      let reply = try await request("CSUM", Data([resourceFork ? 1 : 0]) + macRoman(path), timeout: .seconds(120))
+      if reply.type == "FAIL" { throw LinkError.refused(String(data: reply.payload, encoding: .macOSRoman) ?? "") }
+      guard reply.type == "CSUM", reply.payload.count == 8 else { throw LinkError.badReply("CSUM") }
+      let bytes = [UInt8](reply.payload)
+      let size = bytes.prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+      let crc = bytes.suffix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+      return (Int(size), crc)
+    }
+    let data = try await readAll(path, resourceFork: resourceFork)
+    var crc = UInt32.max
+    for byte in data {
+      crc ^= UInt32(byte)
+      for _ in 0..<8 { crc = (crc >> 1) ^ (crc & 1 == 1 ? 0xedb88320 : 0) }
+    }
+    return (data.count, crc ^ UInt32.max)
+  }
+
 }

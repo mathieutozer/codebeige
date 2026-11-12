@@ -6,9 +6,11 @@ import Observation
 
 @MainActor @Observable
 final class SetupModel {
-  enum Page: Int, CaseIterable { case welcome, prompt, check, files, ready, sdk, updates }
+  enum Page: Int, CaseIterable { case welcome, system, prompt, check, ready, sdk, updates }
   var page: Page = .welcome
   var report: SetupReport?
+  /// The machine's receipt: whether its System is installed, which Install Now records there.
+  var machineReceipt: SystemInstall.Receipt?
   var inventory: EnvironmentReport?
   var checkedAt: Date?
   var issue: String?
@@ -20,6 +22,21 @@ final class SetupModel {
   var sdkPath = UserDefaults.standard.string(forKey: "CodeBeige.setupSDK") ?? ""
   var romPath = UserDefaults.standard.string(forKey: "CodeBeige.setupROM") ?? ""
   var diskPath = UserDefaults.standard.string(forKey: "CodeBeige.setupDisk") ?? ""
+  /// What the dropped (or chosen) ROM and disk are, checked as setup and the emulator will.
+  var romCheck: MacROM.Check?
+  var diskCheck: ClassicDisk.Kind?
+  /// Macintosh HD's size when the disk is an installer: setup makes it blank to install onto.
+  var diskSizeMB = UserDefaults.standard.object(forKey: "CodeBeige.setupDiskSize") as? Int ?? 500
+  /// "Skip for now": set up everything but the emulator.
+  var skipSystem = false
+  /// Install Now: the emulator part of setup, run by the app itself.
+  var installing = false
+  var installProgress = ""
+  var installDone = false
+  var installError: String?
+  var showingReplaceMachine = false
+  /// The workspace already has a machine, which Install Now would move aside.
+  var machineExists: Bool { FileManager.default.fileExists(atPath: root.appendingPathComponent("machine/inputs.json").path) }
   var localSDK = UserDefaults.standard.bool(forKey: "CodeBeige.useLocalSDK")
   var uninstallPlan = ""
   var removeDependencies = false
@@ -46,8 +63,75 @@ final class SetupModel {
       ?? root.appendingPathComponent("sample/BeigeSample.beige")
   }
 
+  var romReady: Bool { if case .ok = romCheck { true } else { false } }
+  var diskReady: Bool {
+    switch diskCheck {
+    case .startup, .installer: true
+    default: false
+    }
+  }
+  var installerVolume: String? { if case .installer(let volume, _) = diskCheck { volume } else { nil } }
+
+  func setROM(_ url: URL) {
+    romPath = url.path
+    romCheck = MacROM.check(url)
+    SetupDiagnostics.record("input-selected", detail: "rom=\(url.path) \(String(describing: romCheck!))")
+    saveChoices()
+  }
+
+  func setDisk(_ url: URL) {
+    diskPath = url.path
+    diskCheck = ClassicDisk.inspect(url)
+    SetupDiagnostics.record("input-selected", detail: "disk=\(url.path) \(String(describing: diskCheck!))")
+    saveChoices()
+  }
+
+  /// Builds or reuses the emulator, makes Macintosh HD and opens the installer, without the agent.
+  /// Takes as long as the install does: setup waits for the emulator to be shut down.
+  func installNow(replace: Bool) async {
+    guard let bundleURL, romReady, installerVolume != nil, !installing else { return }
+    installing = true
+    installDone = false
+    installError = nil
+    installProgress = "Starting…"
+    let arguments = SystemInstall.arguments(root: root.path, rom: romPath, installer: diskPath, diskSizeMB: diskSizeMB, replace: replace)
+    SetupDiagnostics.record("install-now", detail: arguments.joined(separator: " "))
+    let result = await SetupIO.stream(script: bundleURL.appendingPathComponent("setup.py"), arguments: arguments) { line in
+      Task { @MainActor in if let progress = SystemInstall.progress(for: line) { self.installProgress = progress } }
+    }
+    installing = false
+    loadMachineReceipt()
+    SetupDiagnostics.record("install-now-finished", detail: "exit=\(result.code)\n\(result.output)")
+    if result.code == 0 {
+      installDone = true
+      installProgress = "Macintosh HD starts up with the System from \(installerVolume ?? "the installer"). Setup will use it."
+    } else {
+      details = result.output
+      let reason = result.output.split(separator: "\n").last { $0.hasPrefix("INCOMPLETE: ") }.map { String($0.dropFirst(12)) }
+      installError = "Install Now didn’t finish: \(reason ?? "see Setup help & details for setup’s output.")"
+      installProgress = ""
+    }
+  }
+
+  func loadMachineReceipt() {
+    machineReceipt = (try? Data(contentsOf: root.appendingPathComponent("machine/inputs.json"))).flatMap(SystemInstall.Receipt.init)
+  }
+
+  /// The Install the System row's status, from Install Now, the agent's report or the machine.
+  var systemInstallStatus: String? {
+    SystemInstall.status(reportStep: report?.steps["system-install"]?.status, installing: installing,
+                         failed: installError != nil, receipt: machineReceipt)
+  }
+
+  /// Checks files chosen in an earlier session; one that's moved or changed says so.
+  func loadChecks() {
+    if romCheck == nil, !romPath.isEmpty { romCheck = MacROM.check(URL(fileURLWithPath: romPath)) }
+    if diskCheck == nil, !diskPath.isEmpty { diskCheck = ClassicDisk.inspect(URL(fileURLWithPath: diskPath)) }
+  }
+
   func prepare() async {
     SetupDiagnostics.record("window-open", detail: "manifest=\(SetupLocations.manifestURL.path)")
+    loadChecks()
     do {
       bundleURL = try await SetupIO.prepareBundle()
       UserDefaults.standard.set(bundleURL?.path, forKey: "CodeBeige.setupBundle")
@@ -63,6 +147,7 @@ final class SetupModel {
     guard !busy else { return }
     let result = await SetupIO.inspect(manifestURL: SetupLocations.manifestURL)
     report = result.report
+    loadMachineReceipt()
     inventory = result.inventory
     verified = result.verified
     details = result.details
@@ -81,9 +166,9 @@ final class SetupModel {
       SetupDiagnostics.record("check-state", detail: summary)
       lastCheckSummary = summary
     }
-    if navigate || [.check, .files, .ready].contains(page) {
+    if navigate || [.check, .ready].contains(page) {
       if verified { page = .ready }
-      else if report?.needsSystemFiles == true { page = .files }
+      else if report?.needsSystemFiles == true { page = .system }
       else { page = .check }
     }
   }
@@ -97,8 +182,11 @@ final class SetupModel {
       guard sdkValid else { throw SetupFailure("Choose a Classic SDK checkout with cmake/ClassicApplications.cmake.") }
       command += ["--sdk", SetupLocations.shellQuote(sdkPath)]
     }
-    if !romPath.isEmpty { command += ["--rom", SetupLocations.shellQuote(romPath)] }
-    if !diskPath.isEmpty { command += ["--disk", SetupLocations.shellQuote(diskPath)] }
+    if !skipSystem, romReady, diskReady {
+      command += SystemInstall.setupArguments(rom: romPath, disk: diskPath, isInstaller: installerVolume != nil,
+                                              diskSizeMB: diskSizeMB, machineExists: machineExists)
+        .map { $0.hasPrefix("--") ? $0 : SetupLocations.shellQuote($0) }
+    }
     return """
     \(instructions)
 
@@ -106,7 +194,11 @@ final class SetupModel {
     \(SetupLocations.shellQuote(bundleURL.path))
     Use it in place; this is the authoritative bundle, not an attachment.
     Selected installation root: \(SetupLocations.shellQuote(root.path))
-    Use this command, adding only missing ROM/disk inputs if needed:
+    Use this command as it is. \(skipSystem || !romReady || !diskReady
+      ? "It has no ROM or System disk: I'll add those later, so set up everything except the emulator."
+      : machineExists ? "The workspace already has its Mac, with its ROM and System, so setup reuses it."
+      : installerVolume.map { "It installs the System from \($0) onto a new Macintosh HD: I'll do the install in the emulator window when setup opens it." }
+        ?? "The disk already starts up, so there's nothing to install.")
     \(command.joined(separator: " "))
     Check the report at \(SetupLocations.shellQuote(root.appendingPathComponent("report.json").path)).
     Native preview must also pass its load/render/input/resize check.
@@ -200,13 +292,13 @@ final class SetupModel {
     panel.prompt = "Choose"
     panel.message = kind == "environment" ? "Choose an existing \(AppBrand.name) installation folder containing report.json and environment.json." :
       kind == "sdk" ? "Choose your Classic SDK checkout. \(AppBrand.name) will preserve your edits." :
-      kind == "rom" ? "Choose a 32-bit-clean 512 KB or 1 MB Macintosh ROM." : "Choose a bootable System 7 or 8 disk image. Setup makes a private copy."
+      kind == "rom" ? "Choose a 32-bit-clean 512 KB or 1 MB Macintosh ROM." : "Choose a System 7 or 8 disk that starts up, or an install CD or floppy image. Setup makes a private copy."
     panel.begin { [weak self] response in
       guard response == .OK, let url = panel.url, let self else { return }
       switch kind {
       case "sdk": self.sdkPath = url.path; self.localSDK = true
-      case "rom": self.romPath = url.path
-      case "disk": self.diskPath = url.path
+      case "rom": self.setROM(url)
+      case "disk": self.setDisk(url)
       default:
         UserDefaults.standard.set(url.appendingPathComponent("environment.json").path, forKey: "CodeBeige.environmentManifest")
         if let manifest = SetupLocations.manifest {
@@ -224,6 +316,7 @@ final class SetupModel {
     for (key, value) in [("CodeBeige.setupSDK", sdkPath), ("CodeBeige.setupROM", romPath), ("CodeBeige.setupDisk", diskPath)] {
       UserDefaults.standard.set(value, forKey: key)
     }
+    UserDefaults.standard.set(diskSizeMB, forKey: "CodeBeige.setupDiskSize")
     UserDefaults.standard.set(localSDK, forKey: "CodeBeige.useLocalSDK")
     copied = false
   }
@@ -260,10 +353,11 @@ final class SetupModel {
     showingUninstall = false
     report = nil; inventory = nil; verified = false; copied = false; page = .welcome
     // Forget onboarding choices, but never delete the chosen external files.
-    for key in ["CodeBeige.environmentManifest", "CodeBeige.setupSDK", "CodeBeige.setupROM", "CodeBeige.setupDisk", "CodeBeige.useLocalSDK", "CodeBeige.setupDismissed"] {
+    for key in ["CodeBeige.environmentManifest", "CodeBeige.setupSDK", "CodeBeige.setupROM", "CodeBeige.setupDisk", "CodeBeige.setupDiskSize", "CodeBeige.useLocalSDK", "CodeBeige.setupDismissed"] {
       UserDefaults.standard.removeObject(forKey: key)
     }
     sdkPath = ""; romPath = ""; diskPath = ""; localSDK = false
+    romCheck = nil; diskCheck = nil; diskSizeMB = 500; skipSystem = false
     issue = nil
     details = result.output
     // Remove this app's exported agent bundle. The embedded copy remains available for a fresh start.
@@ -309,7 +403,8 @@ actor SetupIO {
           let inventory = EnvironmentDoctor.inspect(manifest)
           result.inventory = inventory
           result.verified = result.report?.verifies(data, at: manifestURL, fileExists: { fm.fileExists(atPath: $0) }) == true
-            && inventory.capabilities.allSatisfy { $0.status != .blocked }
+            // A setup that left the emulator out (no ROM or disk yet) can't run apps, and says so.
+            && inventory.capabilities.allSatisfy { $0.status != .blocked || ($0.id == "run" && result.report?.emulatorSkipped == true) }
             && SDKResolver.documentURL(inProject: manifestURL.deletingLastPathComponent().appendingPathComponent("sample")) != nil
           let missing = inventory.checks.filter { !$0.available }.map { "\($0.id): \($0.path ?? $0.detail)" }
           if !missing.isEmpty { result.details += "\n\nMissing files:\n" + missing.joined(separator: "\n") }
@@ -371,6 +466,27 @@ actor SetupIO {
     try FileManager.default.removeItem(at: url)
   }
 
+  /// Like run, but hands each line of output over as it comes, for a long run like Install Now.
+  static func stream(script: URL, arguments: [String], onLine: @escaping @Sendable (String) -> Void) async -> (code: Int32, output: String) {
+    await Task.detached {
+      let process = Process()
+      process.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+      process.arguments = ["-u", script.path] + arguments
+      let pipe = Pipe()
+      process.standardOutput = pipe; process.standardError = pipe
+      let collected = OutputCollector(onLine: onLine)
+      pipe.fileHandleForReading.readabilityHandler = { handle in collected.append(handle.availableData) }
+      do {
+        try process.run()
+        process.waitUntilExit()
+        pipe.fileHandleForReading.readabilityHandler = nil
+        collected.append(pipe.fileHandleForReading.readDataToEndOfFile())
+        collected.flush()
+        return (process.terminationStatus, collected.text)
+      } catch { return (Int32(-1), error.localizedDescription) }
+    }.value
+  }
+
   static func run(script: URL, arguments: [String]) async -> (code: Int32, output: String) {
     await Task.detached {
       let process = Process()
@@ -385,5 +501,41 @@ actor SetupIO {
         return (process.terminationStatus, String(decoding: data, as: UTF8.self))
       } catch { return (Int32(-1), error.localizedDescription) }
     }.value
+  }
+}
+
+/// Gathers a process's output and passes on each complete line.
+private final class OutputCollector: @unchecked Sendable {
+  private let lock = NSLock()
+  private var data = Data()
+  private var pending = Data()
+  private let onLine: @Sendable (String) -> Void
+  init(onLine: @escaping @Sendable (String) -> Void) { self.onLine = onLine }
+
+  func append(_ chunk: Data) {
+    guard !chunk.isEmpty else { return }
+    lock.lock()
+    data.append(chunk)
+    pending.append(chunk)
+    var lines: [String] = []
+    while let newline = pending.firstIndex(of: 0x0A) {
+      lines.append(String(decoding: pending[pending.startIndex..<newline], as: UTF8.self))
+      pending = Data(pending[(newline + 1)...])
+    }
+    lock.unlock()
+    lines.forEach(onLine)
+  }
+
+  func flush() {
+    lock.lock()
+    let rest = pending
+    pending = Data()
+    lock.unlock()
+    if !rest.isEmpty { onLine(String(decoding: rest, as: UTF8.self)) }
+  }
+
+  var text: String {
+    lock.lock(); defer { lock.unlock() }
+    return String(decoding: data, as: UTF8.self)
   }
 }

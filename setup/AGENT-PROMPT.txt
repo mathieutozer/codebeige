@@ -12,10 +12,23 @@ then resume. Never ask me to paste a password into this chat.
 
 A fresh Mac with no BasiliskII installation or preferences is the normal case.
 Do not require ~/.basilisk_ii_prefs, and do not ask me to create a preferences file.
-Use the ROM/disk paths selected in Code Beige, or ask me to choose a 32-bit-clean
-Macintosh ROM (512 KB or 1 MB) and a bootable System 7 or 8 disk. Do not download
-replacement Apple system software or ROMs. Only if I already use BasiliskII may
-you optionally read ~/.basilisk_ii_prefs as a hint for existing ROM/disk paths;
+Use the ROM and System paths selected in Code Beige exactly as the command gives
+them; Code Beige has already checked them. Do not download replacement Apple system
+software or ROMs.
+
+The System comes one of three ways, and the command says which:
+- --disk: a disk that already starts up. Setup copies it; nothing to install.
+- --installer with --disk-size: an install CD or floppy image. Setup makes a blank
+  Macintosh HD, then opens the emulator starting up from the installer and waits
+  while I install the System in it and shut it down (up to 3 hours). Tell me when
+  the window is open. If I ask for help, look at the emulator's screen with
+  `python3 automation.py screenshot ROOT screen.png` from this bundle and read the
+  image; don't click for me unless I ask. If the emulator closes before the install
+  finishes, rerunning the same command opens the installer again.
+- Neither, and no --rom: I'll add them later. Setup prepares everything except the
+  emulator and passes with "emulatorSkipped": true in report.json. That's success.
+
+Only if I already use BasiliskII may you optionally read ~/.basilisk_ii_prefs as a hint for existing ROM/disk paths;
 a missing file is expected and must not block setup.
 
 The installer creates its own machine directory and preferences file at
@@ -26,11 +39,14 @@ emulator or global preferences file is needed or modified.
 
 Run this from the bundle directory, substituting the actual input paths:
   bash setup.sh --rom '/absolute/path/Mac.ROM' --disk '/absolute/path/system.dsk'
+or, to install the System from an installer onto a new 500 MB Macintosh HD:
+  bash setup.sh --rom '/absolute/path/Mac.ROM' --installer '/absolute/path/install.iso' --disk-size 500
 
 Use the bundled, checksummed SDK by default. If I explicitly want SDK development,
 add --sdk '/absolute/path/classic-sdk'; never reset, overwrite or commit that
 checkout. Do not use --toolchain for the first validation: build the pinned tools.
-Use --headless if this environment cannot open a window. Limit parallelism with
+Use --headless if this environment cannot open a window (not with --installer:
+installing needs the window). Limit parallelism with
 --jobs if needed. The default installation is ~/.codebeige; --root must not contain
 spaces. Downloads and source builds can take a while; follow logs and keep going.
 
@@ -42,10 +58,14 @@ before rerunning. If a ROM/disk cannot boot, show me launch-failure.png and ask
 for a compatible pair instead of reporting success.
 
 Success requires report.json status "passed", native-preview passing its load,
-render, input and resize checks, and a fresh nonce with at least two
+render, input and resize checks, and either "emulatorSkipped": true (no ROM or
+disk given) or, with the emulator,
+a fresh nonce with at least two
 advancing sample event-loop heartbeats, and sample-running.png showing the app.
 A compiler exit code, emulator ping or stale ready file alone is not success.
-Inspect the screenshot and report any dialogs or rendering problems. Tell me
+Inspect the screenshot and report any dialogs or rendering problems. Setup then
+puts Beige Link in the emulator; if its "beige-link" step failed, setup still
+passes, but tell me why (from report.json) so I can set it up from Devices. Tell me
 where the sample project, toolchain, manifest and logs are, with the build/run
 command I can use again. If blocked, name the exact missing input or failing step.
 

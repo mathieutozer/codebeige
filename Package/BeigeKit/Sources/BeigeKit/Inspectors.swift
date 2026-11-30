@@ -454,6 +454,18 @@ struct ViewPropertyInspector: View {
           selectionModeRow
           columnsEditor
         }
+        if type == .tabView {
+          InspectorNumberRow(
+            label: "Selected Tab",
+            value: intBinding(\.selectedIndex, default: 0),
+            range: 0...12
+          )
+        }
+        if type == .datePicker {
+          InspectorNumberRow(label: "Year", value: intBinding(\.year, default: 2026), range: 1904...2100)
+          InspectorNumberRow(label: "Month", value: intBinding(\.month, default: 1), range: 1...12)
+          InspectorNumberRow(label: "Day", value: intBinding(\.day, default: 1), range: 1...31)
+        }
 
         if let onBindingChanged, let onActionChanged {
           Divider()

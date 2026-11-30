@@ -12,6 +12,9 @@ Tuist/.build
 # Per-project build output (build-beige-debug, -release, -preview, -index)
 build-beige-*/
 
+# Per-sample 68k / preview builds
+Samples/*/build-*/
+
 # scripts/release.sh output
 /build/
 __pycache__/

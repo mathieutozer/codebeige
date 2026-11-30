@@ -89,7 +89,14 @@ enum FlexLayoutEngine {
     let gap = CGFloat(
       layout.gap ?? Float(view.properties.spacing ?? Int(ClassicViewRenderer.defaultSpacing)))
 
-    let children = isReversed ? view.children.reversed() : view.children
+    // A tab bar lays out only the tab it shows; the other panes take no
+    // space, as the hidden views they are on the Mac.
+    var laidOutChildren = view.children
+    if view.type == .tabView, !view.children.isEmpty {
+      let index = min(max(view.properties.selectedIndex ?? 0, 0), view.children.count - 1)
+      laidOutChildren = [view.children[index]]
+    }
+    let children = isReversed ? laidOutChildren.reversed() : laidOutChildren
 
     layoutChildren(
       Array(children),
@@ -102,7 +109,7 @@ enum FlexLayoutEngine {
     )
 
     // Recurse into container children
-    for child in view.children {
+    for child in laidOutChildren {
       if let frame = frames[child.id], child.type.isContainer {
         layoutNode(child, in: frame, frames: &frames)
       }
@@ -262,8 +269,9 @@ enum FlexLayoutEngine {
         )
       }
 
-      // Spacers default to flexGrow 1
-      let defaultGrow: Float = child.type == .spacer ? 1 : 0
+      // Spacers default to flexGrow 1; so do a tab bar's panes (its SDK
+      // class stretches the tab it shows over the panel).
+      let defaultGrow: Float = (child.type == .spacer || child.type == .tabItem) ? 1 : 0
       let grow = child.layout.flexGrow ?? defaultGrow
       let shrink = child.layout.flexShrink ?? 0
 
@@ -434,6 +442,15 @@ enum FlexLayoutEngine {
         top: 1, left: 1,
         bottom: 1, right: scrollbarWidth + 1
       )
+    case .tabView:
+      // TabBarView pads itself this much in the SDK: the tab strip above
+      // the panel, the panel's edge around the pane it shows.
+      return NSEdgeInsets(
+        top: ClassicViewRenderer.tabStripHeight + ClassicViewRenderer.tabPanelPadding,
+        left: ClassicViewRenderer.tabPanelPadding,
+        bottom: ClassicViewRenderer.tabPanelPadding,
+        right: ClassicViewRenderer.tabPanelPadding
+      )
     default:
       return .zero
     }
@@ -506,6 +523,7 @@ enum FlexLayoutEngine {
   /// Views whose SDK class sets a Yoga width and height in its constructor.
   private static let selfSizingTypes: Set<ViewType> = [
     .button, .checkbox, .radioButton, .popupMenu, .text, .chasingArrows, .icon, .image,
+    .datePicker,
   ]
 
   private static func resolveAlignSelf(

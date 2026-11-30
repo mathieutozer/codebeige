@@ -183,6 +183,18 @@ public struct ViewProperties: Codable, Equatable, Sendable {
   /// Whether the progress bar shows an indeterminate (barber-pole) pattern.
   public var isIndeterminate: Bool?
 
+  /// DatePicker's initial year. Nil or a zero year means today.
+  public var year: Int?
+
+  /// DatePicker's initial month, 1-12. Nil or zero means today.
+  public var month: Int?
+
+  /// DatePicker's initial day, 1-31. Nil or zero means today.
+  public var day: Int?
+
+  /// TabBar's initially selected tab index (the first, by default).
+  public var selectedIndex: Int?
+
   public init(
     title: String? = nil,
     bold: Bool? = nil,
@@ -204,7 +216,11 @@ public struct ViewProperties: Codable, Equatable, Sendable {
     isHierarchical: Bool? = nil,
     showsHeaders: Bool? = nil,
     isFocused: Bool? = nil,
-    isIndeterminate: Bool? = nil
+    isIndeterminate: Bool? = nil,
+    year: Int? = nil,
+    month: Int? = nil,
+    day: Int? = nil,
+    selectedIndex: Int? = nil
   ) {
     self.title = title
     self.bold = bold
@@ -227,5 +243,9 @@ public struct ViewProperties: Codable, Equatable, Sendable {
     self.showsHeaders = showsHeaders
     self.isFocused = isFocused
     self.isIndeterminate = isIndeterminate
+    self.year = year
+    self.month = month
+    self.day = day
+    self.selectedIndex = selectedIndex
   }
 }

@@ -215,11 +215,11 @@
       "title" : "Edit"
     }
   ],
-  "sdk" : "0.3.1",
+  "sdk" : "0.4.0",
   "version" : 2,
   "windows" : [
     {
-      "height" : 290,
+      "height" : 330,
       "id" : "mainWindow",
       "title" : "ClassicUI Gallery",
       "views" : [
@@ -231,177 +231,367 @@
                   "children" : [
                     {
                       "children" : [
-
-                      ],
-                      "id" : "pushButton",
-                      "layout" : {
-
-                      },
-                      "name" : "pushButton",
-                      "properties" : {
-                        "title" : "Push Button"
-                      },
-                      "type" : "button"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "defaultButton",
-                      "layout" : {
-
-                      },
-                      "name" : "defaultButton",
-                      "properties" : {
-                        "isDefault" : true,
-                        "title" : "Default"
-                      },
-                      "type" : "button"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "checkbox",
-                      "layout" : {
-
-                      },
-                      "name" : "checkbox",
-                      "properties" : {
-                        "isChecked" : true,
-                        "title" : "Checkbox"
-                      },
-                      "type" : "checkbox"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "radioOne",
-                      "layout" : {
-
-                      },
-                      "name" : "radioOne",
-                      "properties" : {
-                        "isChecked" : true,
-                        "title" : "Radio one"
-                      },
-                      "type" : "radioButton"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "radioTwo",
-                      "layout" : {
-
-                      },
-                      "name" : "radioTwo",
-                      "properties" : {
-                        "title" : "Radio two"
-                      },
-                      "type" : "radioButton"
-                    },
-                    {
-                      "actionId" : "popup",
-                      "children" : [
-
-                      ],
-                      "id" : "popup",
-                      "layout" : {
-
-                      },
-                      "name" : "popup",
-                      "properties" : {
-                        "options" : [
-                          "Chicago",
-                          "Geneva",
-                          "Monaco"
-                        ]
-                      },
-                      "type" : "popupMenu"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "textField",
-                      "layout" : {
-
-                      },
-                      "name" : "textField",
-                      "properties" : {
-                        "placeholder" : "Text field"
-                      },
-                      "type" : "textField"
-                    },
-                    {
-                      "children" : [
-
-                      ],
-                      "id" : "progress",
-                      "layout" : {
-
-                      },
-                      "name" : "progress",
-                      "properties" : {
-                        "progress" : 0.6
-                      },
-                      "type" : "progressBar"
-                    },
-                    {
-                      "children" : [
                         {
                           "children" : [
+                            {
+                              "children" : [
 
+                              ],
+                              "id" : "pushButton",
+                              "layout" : {
+
+                              },
+                              "name" : "pushButton",
+                              "properties" : {
+                                "title" : "Push Button"
+                              },
+                              "type" : "button"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "defaultButton",
+                              "layout" : {
+
+                              },
+                              "name" : "defaultButton",
+                              "properties" : {
+                                "isDefault" : true,
+                                "title" : "Default"
+                              },
+                              "type" : "button"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "checkbox",
+                              "layout" : {
+
+                              },
+                              "name" : "checkbox",
+                              "properties" : {
+                                "isChecked" : true,
+                                "title" : "Checkbox"
+                              },
+                              "type" : "checkbox"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "radioOne",
+                              "layout" : {
+
+                              },
+                              "name" : "radioOne",
+                              "properties" : {
+                                "isChecked" : true,
+                                "title" : "Radio one"
+                              },
+                              "type" : "radioButton"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "radioTwo",
+                              "layout" : {
+
+                              },
+                              "name" : "radioTwo",
+                              "properties" : {
+                                "title" : "Radio two"
+                              },
+                              "type" : "radioButton"
+                            },
+                            {
+                              "actionId" : "popup",
+                              "children" : [
+
+                              ],
+                              "id" : "popup",
+                              "layout" : {
+
+                              },
+                              "name" : "popup",
+                              "properties" : {
+                                "options" : [
+                                  "Chicago",
+                                  "Geneva",
+                                  "Monaco"
+                                ]
+                              },
+                              "type" : "popupMenu"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "textField",
+                              "layout" : {
+
+                              },
+                              "name" : "textField",
+                              "properties" : {
+                                "placeholder" : "Text field"
+                              },
+                              "type" : "textField"
+                            },
+                            {
+                              "children" : [
+
+                              ],
+                              "id" : "progress",
+                              "layout" : {
+
+                              },
+                              "name" : "progress",
+                              "properties" : {
+                                "progress" : 0.6
+                              },
+                              "type" : "progressBar"
+                            },
+                            {
+                              "children" : [
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "indeterminate",
+                                  "layout" : {
+                                    "flexGrow" : 1
+                                  },
+                                  "name" : "indeterminate",
+                                  "properties" : {
+                                    "isIndeterminate" : true
+                                  },
+                                  "type" : "progressBar"
+                                },
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "arrows",
+                                  "layout" : {
+
+                                  },
+                                  "name" : "arrows",
+                                  "properties" : {
+
+                                  },
+                                  "type" : "chasingArrows"
+                                }
+                              ],
+                              "id" : "busy",
+                              "layout" : {
+
+                              },
+                              "name" : "busy",
+                              "properties" : {
+                                "spacing" : 8
+                              },
+                              "type" : "hStack"
+                            }
                           ],
-                          "id" : "indeterminate",
+                          "id" : "controls",
                           "layout" : {
-                            "flexGrow" : 1
+                            "flexGrow" : 1,
+                            "flexShrink" : 1
                           },
-                          "name" : "indeterminate",
+                          "name" : "controls",
                           "properties" : {
-                            "isIndeterminate" : true
+                            "groupTitle" : "Controls",
+                            "spacing" : 6
                           },
-                          "type" : "progressBar"
+                          "type" : "groupBox"
                         },
                         {
                           "children" : [
+                            {
+                              "children" : [
+                                {
+                                  "children" : [
 
+                                  ],
+                                  "id" : "plainText",
+                                  "layout" : {
+
+                                  },
+                                  "name" : "plainText",
+                                  "properties" : {
+                                    "title" : "Plain text"
+                                  },
+                                  "type" : "text"
+                                },
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "boldText",
+                                  "layout" : {
+
+                                  },
+                                  "name" : "boldText",
+                                  "properties" : {
+                                    "bold" : true,
+                                    "title" : "Bold text"
+                                  },
+                                  "type" : "text"
+                                },
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "largeText",
+                                  "layout" : {
+
+                                  },
+                                  "name" : "largeText",
+                                  "properties" : {
+                                    "fontSize" : 18,
+                                    "title" : "Large text"
+                                  },
+                                  "type" : "text"
+                                },
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "divider",
+                                  "layout" : {
+
+                                  },
+                                  "name" : "divider",
+                                  "properties" : {
+
+                                  },
+                                  "type" : "separator"
+                                },
+                                {
+                                  "children" : [
+
+                                  ],
+                                  "id" : "editor",
+                                  "layout" : {
+                                    "height" : {
+                                      "points" : 40
+                                    },
+                                    "width" : {
+                                      "percent" : 100
+                                    }
+                                  },
+                                  "name" : "editor",
+                                  "properties" : {
+                                    "showsBorder" : true,
+                                    "title" : "A text editor. Type here in the emulator."
+                                  },
+                                  "type" : "textEditor"
+                                }
+                              ],
+                              "id" : "text",
+                              "layout" : {
+                                "flexShrink" : 1
+                              },
+                              "name" : "text",
+                              "properties" : {
+                                "groupTitle" : "Text",
+                                "spacing" : 6
+                              },
+                              "type" : "groupBox"
+                            },
+                            {
+                              "children" : [
+                                {
+                                  "actionId" : "columns",
+                                  "children" : [
+
+                                  ],
+                                  "id" : "columns",
+                                  "layout" : {
+                                    "flexGrow" : 1,
+                                    "width" : {
+                                      "percent" : 100
+                                    }
+                                  },
+                                  "name" : "columns",
+                                  "properties" : {
+                                    "columns" : [
+                                      {
+                                        "alignment" : 0,
+                                        "cellType" : "text",
+                                        "flexGrow" : 1,
+                                        "id" : "name",
+                                        "isEditable" : false,
+                                        "sampleText" : "Button",
+                                        "title" : "Name",
+                                        "width" : 90
+                                      },
+                                      {
+                                        "alignment" : 0,
+                                        "cellType" : "text",
+                                        "id" : "kind",
+                                        "isEditable" : false,
+                                        "sampleText" : "Control",
+                                        "title" : "Kind",
+                                        "width" : 70
+                                      }
+                                    ],
+                                    "rowHeight" : 20,
+                                    "selectionMode" : 1,
+                                    "showsHeaders" : true
+                                  },
+                                  "type" : "columnListView"
+                                }
+                              ],
+                              "id" : "lists",
+                              "layout" : {
+                                "flexGrow" : 1,
+                                "flexShrink" : 1
+                              },
+                              "name" : "lists",
+                              "properties" : {
+                                "groupTitle" : "Lists",
+                                "spacing" : 6
+                              },
+                              "type" : "groupBox"
+                            }
                           ],
-                          "id" : "arrows",
+                          "id" : "rightColumn",
                           "layout" : {
-
+                            "flexGrow" : 1,
+                            "flexShrink" : 1,
+                            "gap" : 6
                           },
-                          "name" : "arrows",
+                          "name" : "Right Column",
                           "properties" : {
 
                           },
-                          "type" : "chasingArrows"
+                          "type" : "vStack"
                         }
                       ],
-                      "id" : "busy",
+                      "id" : "sections",
                       "layout" : {
-
+                        "flexGrow" : 1,
+                        "gap" : 8
                       },
-                      "name" : "busy",
+                      "name" : "sections",
                       "properties" : {
-                        "spacing" : 8
+                        "spacing" : 10
                       },
                       "type" : "hStack"
                     }
                   ],
-                  "id" : "controls",
+                  "id" : "componentsTab",
                   "layout" : {
-                    "flexGrow" : 1,
-                    "flexShrink" : 1
+
                   },
-                  "name" : "controls",
+                  "name" : "componentsTab",
                   "properties" : {
-                    "groupTitle" : "Controls",
-                    "spacing" : 6
+                    "title" : "Components"
                   },
-                  "type" : "groupBox"
+                  "type" : "tabItem"
                 },
                 {
                   "children" : [
@@ -409,174 +599,82 @@
                       "children" : [
                         {
                           "children" : [
+                            {
+                              "actionId" : "datePicker",
+                              "children" : [
 
-                          ],
-                          "id" : "plainText",
-                          "layout" : {
+                              ],
+                              "id" : "datePicker",
+                              "layout" : {
 
-                          },
-                          "name" : "plainText",
-                          "properties" : {
-                            "title" : "Plain text"
-                          },
-                          "type" : "text"
-                        },
-                        {
-                          "children" : [
-
-                          ],
-                          "id" : "boldText",
-                          "layout" : {
-
-                          },
-                          "name" : "boldText",
-                          "properties" : {
-                            "bold" : true,
-                            "title" : "Bold text"
-                          },
-                          "type" : "text"
-                        },
-                        {
-                          "children" : [
-
-                          ],
-                          "id" : "largeText",
-                          "layout" : {
-
-                          },
-                          "name" : "largeText",
-                          "properties" : {
-                            "fontSize" : 18,
-                            "title" : "Large text"
-                          },
-                          "type" : "text"
-                        },
-                        {
-                          "children" : [
-
-                          ],
-                          "id" : "divider",
-                          "layout" : {
-
-                          },
-                          "name" : "divider",
-                          "properties" : {
-
-                          },
-                          "type" : "separator"
-                        },
-                        {
-                          "children" : [
-
-                          ],
-                          "id" : "editor",
-                          "layout" : {
-                            "height" : {
-                              "points" : 40
-                            },
-                            "width" : {
-                              "percent" : 100
-                            }
-                          },
-                          "name" : "editor",
-                          "properties" : {
-                            "showsBorder" : true,
-                            "title" : "A text editor. Type here in the emulator."
-                          },
-                          "type" : "textEditor"
-                        }
-                      ],
-                      "id" : "text",
-                      "layout" : {
-                        "flexShrink" : 1
-                      },
-                      "name" : "text",
-                      "properties" : {
-                        "groupTitle" : "Text",
-                        "spacing" : 6
-                      },
-                      "type" : "groupBox"
-                    },
-                    {
-                      "children" : [
-                        {
-                          "actionId" : "columns",
-                          "children" : [
-
-                          ],
-                          "id" : "columns",
-                          "layout" : {
-                            "flexGrow" : 1,
-                            "width" : {
-                              "percent" : 100
-                            }
-                          },
-                          "name" : "columns",
-                          "properties" : {
-                            "columns" : [
-                              {
-                                "alignment" : 0,
-                                "cellType" : "text",
-                                "flexGrow" : 1,
-                                "id" : "name",
-                                "isEditable" : false,
-                                "sampleText" : "Button",
-                                "title" : "Name",
-                                "width" : 90
                               },
-                              {
-                                "alignment" : 0,
-                                "cellType" : "text",
-                                "id" : "kind",
-                                "isEditable" : false,
-                                "sampleText" : "Control",
-                                "title" : "Kind",
-                                "width" : 70
-                              }
-                            ],
-                            "rowHeight" : 20,
-                            "selectionMode" : 1,
-                            "showsHeaders" : true
+                              "name" : "datePicker",
+                              "properties" : {
+                                "day" : 17,
+                                "month" : 1,
+                                "year" : 1997
+                              },
+                              "type" : "datePicker"
+                            }
+                          ],
+                          "id" : "dateGroup",
+                          "layout" : {
+
                           },
-                          "type" : "columnListView"
+                          "name" : "dateGroup",
+                          "properties" : {
+                            "groupTitle" : "Date",
+                            "spacing" : 6
+                          },
+                          "type" : "groupBox"
+                        },
+                        {
+                          "children" : [
+
+                          ],
+                          "id" : "dateNote",
+                          "layout" : {
+
+                          },
+                          "name" : "dateNote",
+                          "properties" : {
+                            "title" : "A month at a time. Pick a day; the status line reports it."
+                          },
+                          "type" : "text"
                         }
                       ],
-                      "id" : "lists",
+                      "id" : "datePanel",
                       "layout" : {
-                        "flexGrow" : 1,
-                        "flexShrink" : 1
+                        "alignItems" : "center",
+                        "flexGrow" : 1
                       },
-                      "name" : "lists",
+                      "name" : "Date Panel",
                       "properties" : {
-                        "groupTitle" : "Lists",
-                        "spacing" : 6
+                        "spacing" : 10
                       },
-                      "type" : "groupBox"
+                      "type" : "vStack"
                     }
                   ],
-                  "id" : "rightColumn",
+                  "id" : "dateTab",
                   "layout" : {
-                    "flexGrow" : 1,
-                    "flexShrink" : 1,
-                    "gap" : 6
-                  },
-                  "name" : "Right Column",
-                  "properties" : {
 
                   },
-                  "type" : "vStack"
+                  "name" : "dateTab",
+                  "properties" : {
+                    "title" : "Date Picker"
+                  },
+                  "type" : "tabItem"
                 }
               ],
-              "id" : "sections",
+              "id" : "tabs",
               "layout" : {
-                "flexGrow" : 1,
-                "gap" : 8
+                "flexGrow" : 1
               },
-              "name" : "sections",
+              "name" : "tabs",
               "properties" : {
-                "spacing" : 10
+
               },
-              "type" : "hStack"
+              "type" : "tabView"
             },
             {
               "actionId" : "status",

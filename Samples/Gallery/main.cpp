@@ -70,6 +70,17 @@ static int galleryMain() {
     auto report = [status](const std::string& message) {
         if (status) status->setTextContent(message);
     };
+    if (auto* tabs = FindView<TabBarView>(content, "tabs", "TabBar")) {
+        tabs->setOnTabChange([report](int, const std::string& title) {
+            report("Showing the " + title + " tab.");
+        });
+    }
+    if (auto* picker = FindView<DatePickerView>(content, "datePicker", "DatePicker")) {
+        picker->setOnChange([report](int year, int month, int day) {
+            report("Picked " + std::to_string(day) + "/" + std::to_string(month) + "/" +
+                   std::to_string(year) + ".");
+        });
+    }
     if (auto* list = FindView<ColumnListViewImpl>(content, "columns", "ColumnListView")) {
         static const char* const kViews[][2] = {
             {"Push Button", "Button"}, {"Default", "Button"},
@@ -79,6 +90,7 @@ static int galleryMain() {
             {"Busy", "Chasing arrows"}, {"Plain text", "Text"},
             {"Separator", "Separator"}, {"Text editor", "Text editor"},
             {"This list", "Column list"}, {"Groups", "Group box"},
+            {"These tabs", "Tab bar"}, {"Date picker", "Date picker"},
         };
         std::vector<ColumnListRow> rows;
         for (const auto& entry : kViews) {

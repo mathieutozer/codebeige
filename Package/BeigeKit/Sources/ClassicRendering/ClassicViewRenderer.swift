@@ -112,6 +112,22 @@ public enum ClassicViewRenderer {
   private static let rectangleHeight: CGFloat = 40
   private static let imageSize: CGFloat = 64
 
+  // TabBarView's chrome, as the SDK class draws it (TabBar.h).
+  static let tabStripHeight: CGFloat = 20
+  static let tabPanelPadding: CGFloat = 8
+  private static let tabHPad: CGFloat = 14
+  private static let tabSpacing: CGFloat = 6
+  private static let tabInset: CGFloat = 2
+  private static let tabChamfer: CGFloat = 3
+
+  // DatePickerView's grid, as the SDK class draws it (DatePickerView.h).
+  private static let dateCellWidth: CGFloat = 26
+  private static let dateCellHeight: CGFloat = 20
+  private static let dateHeaderHeight: CGFloat = 24
+  private static let dateWeekdayHeight: CGFloat = 16
+  private static let datePaddingX: CGFloat = 8
+  private static let datePaddingY: CGFloat = 6
+
   private static var systemFont: NSFont {
     ClassicFontProvider.systemFont(ofSize: 11)
   }
@@ -221,6 +237,14 @@ public enum ClassicViewRenderer {
       return NSSize(width: 16, height: 16)
     case .columnListView:
       return NSSize(width: maxWidth, height: 120)
+    case .tabView:
+      return measureTabView(view, maxWidth: maxWidth)
+    case .tabItem:
+      return measureVStack(view, maxWidth: maxWidth)
+    case .datePicker:
+      // DatePickerView's own size: 7 columns of 26 with 8 of padding each
+      // side, a 24-point header and a 16-point weekday row over 6 rows of 20.
+      return NSSize(width: 198, height: 172)
     }
   }
 
@@ -272,6 +296,20 @@ public enum ClassicViewRenderer {
     return NSSize(
       width: maxWidth,
       height: innerHeight + groupBoxPadding * 2
+    )
+  }
+
+  private static func measureTabView(_ view: ViewDefinition, maxWidth: CGFloat) -> NSSize {
+    // The tab the bar starts on, filling the panel; the others are hidden.
+    let index = view.children.isEmpty
+      ? nil
+      : min(max(view.properties.selectedIndex ?? 0, 0), view.children.count - 1)
+    let pane = index.map { view.children[$0] }
+    let content = pane.flatMap { measure($0, maxWidth: maxWidth - tabPanelPadding * 2) }
+    let tabsHeight = tabStripHeight + tabPanelPadding
+    return NSSize(
+      width: maxWidth,
+      height: tabsHeight + (content?.height ?? 40) + tabPanelPadding
     )
   }
 
@@ -328,6 +366,12 @@ public enum ClassicViewRenderer {
       drawChasingArrows(in: rect)
     case .columnListView:
       drawColumnListView(view, in: rect, context: context)
+    case .tabView:
+      drawTabBar(view, in: rect, context: context)
+    case .tabItem:
+      drawTabItem(view, in: rect, context: context)
+    case .datePicker:
+      drawDatePicker(view, in: rect)
     }
   }
 
@@ -1254,6 +1298,295 @@ public enum ClassicViewRenderer {
         draw(child, in: frame, context: context)
       }
     }
+  }
+
+  // MARK: - Tab Bar
+
+  /// Draws a tab bar as TabBar.cpp does: the strip with its folder tabs,
+  /// the panel below, and the pane of the tab it shows.
+  private static func drawTabBar(
+    _ view: ViewDefinition,
+    in rect: NSRect,
+    context: RenderContext?
+  ) {
+    // The strip, back to the window, so a tab that was taller vanishes.
+    let strip = NSRect(
+      x: rect.minX, y: rect.minY, width: rect.width, height: tabStripHeight)
+    windowBackground.setFill()
+    strip.fill()
+
+    let selected = view.children.isEmpty
+      ? nil
+      : min(max(view.properties.selectedIndex ?? 0, 0), view.children.count - 1)
+
+    // The tabs, from their titles with the SDK's metrics.
+    let titleAttrs: [NSAttributedString.Key: Any] = [.font: systemFont, .foregroundColor: black]
+    var tabRects: [NSRect] = []
+    var x = rect.minX + tabInset
+    for child in view.children {
+      let title = child.properties.title ?? child.name
+      let width =
+        tabHPad * 2 + ceil((title as NSString).size(withAttributes: titleAttrs).width)
+      tabRects.append(NSRect(x: x, y: rect.minY, width: width, height: tabStripHeight))
+      x += width + tabSpacing
+    }
+
+    // The panel's outline, its top line opening at the selected tab.
+    let panel = NSRect(
+      x: rect.minX, y: rect.minY + tabStripHeight,
+      width: rect.width, height: rect.height - tabStripHeight)
+    let outline = NSBezierPath()
+    outline.move(to: NSPoint(x: panel.minX, y: panel.minY))
+    outline.line(to: NSPoint(x: panel.minX, y: panel.maxY - 1))
+    outline.line(to: NSPoint(x: panel.maxX - 1, y: panel.maxY - 1))
+    outline.line(to: NSPoint(x: panel.maxX - 1, y: panel.minY))
+    if let selected, tabRects.indices.contains(selected) {
+      outline.line(to: NSPoint(x: tabRects[selected].maxX - 1, y: panel.minY))
+      outline.move(to: NSPoint(x: tabRects[selected].minX, y: panel.minY))
+    }
+    outline.line(to: NSPoint(x: panel.minX, y: panel.minY))
+    black.setStroke()
+    outline.lineWidth = 1
+    outline.stroke()
+
+    // The tabs, the selected one last so it owns the panel line's ends.
+    for (index, tab) in tabRects.enumerated() where index != selected {
+      drawTabShape(tab, selected: false)
+    }
+    if let selected, tabRects.indices.contains(selected) {
+      drawTabShape(tabRects[selected], selected: true)
+    }
+
+    // The titles, centred in their tabs.
+    for (index, tab) in tabRects.enumerated() {
+      let title = view.children[index].properties.title ?? view.children[index].name
+      let titleSize = (title as NSString).size(withAttributes: titleAttrs)
+      let bodyTop = tab.minY + (index == selected ? 0 : 4)
+      let bodyHeight = tab.height - (index == selected ? 0 : 4)
+      let textRect = NSRect(
+        x: tab.midX - titleSize.width / 2,
+        y: bodyTop + max(0, (bodyHeight - titleSize.height) / 2),
+        width: titleSize.width + 2,
+        height: titleSize.height + 2)
+      (title as NSString).draw(in: textRect, withAttributes: titleAttrs)
+    }
+
+    // The pane it shows (the hidden tabs have no frames).
+    for child in view.children {
+      if let frame = context?.layoutFrames[child.id] {
+        draw(child, in: frame, context: context)
+      }
+    }
+  }
+
+  private static func drawTabShape(_ tab: NSRect, selected: Bool) {
+    let body = selected
+      ? tab
+      : NSRect(x: tab.minX, y: tab.minY + 4, width: tab.width, height: tab.height - 4)
+    (selected ? white : gaColor(3)).setFill()
+    body.fill()
+
+    // Rounded top corners, back to the window behind.
+    windowBackground.setFill()
+    NSRect(x: body.minX, y: body.minY, width: tabChamfer, height: tabChamfer).fill()
+    NSRect(x: body.maxX - tabChamfer, y: body.minY, width: tabChamfer, height: tabChamfer)
+      .fill()
+
+    // The outline, open at the bottom where the panel's line runs.
+    let l = body.minX
+    let r = body.maxX - 1
+    let t = body.minY
+    let b = body.maxY - 1
+    let path = NSBezierPath()
+    path.move(to: NSPoint(x: l + tabChamfer, y: t))
+    path.line(to: NSPoint(x: r - tabChamfer, y: t))
+    path.line(to: NSPoint(x: r, y: t + tabChamfer))
+    path.line(to: NSPoint(x: r, y: b))
+    path.move(to: NSPoint(x: l + tabChamfer, y: t))
+    path.line(to: NSPoint(x: l, y: t + tabChamfer))
+    path.line(to: NSPoint(x: l, y: b))
+    black.setStroke()
+    path.lineWidth = 1
+    path.stroke()
+  }
+
+  private static func drawTabItem(
+    _ view: ViewDefinition,
+    in rect: NSRect,
+    context: RenderContext?
+  ) {
+    for child in view.children {
+      if let frame = context?.layoutFrames[child.id] {
+        draw(child, in: frame, context: context)
+      }
+    }
+    if view.children.isEmpty {
+      drawEmptyContainer(in: rect)
+    }
+  }
+
+  // MARK: - Date Picker
+
+  private static let monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ]
+
+  /// Draws a date picker as DatePickerView.cpp does: a white card, a
+  /// header with month arrows, and one month of days.
+  private static func drawDatePicker(_ view: ViewDefinition, in rect: NSRect) {
+    // The document's date, or today when it leaves the date out.
+    var components = DateComponents()
+    if let year = view.properties.year, year >= 1904,
+      let month = view.properties.month, month >= 1, month <= 12,
+      let day = view.properties.day, day >= 1
+    {
+      components.year = year
+      components.month = month
+      components.day = min(day, daysInMonth(year: year, month: month))
+    } else {
+      let now = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+      components.year = now.year
+      components.month = now.month
+      components.day = now.day
+    }
+    let year = components.year ?? 2026
+    let month = components.month ?? 11
+    let day = components.day ?? 1
+
+    white.setFill()
+    rect.fill()
+    black.setStroke()
+    let frame = NSBezierPath(
+      rect: NSRect(x: rect.minX, y: rect.minY, width: rect.width - 1, height: rect.height - 1))
+    frame.lineWidth = 1
+    frame.stroke()
+
+    let headerTop = rect.minY + datePaddingY
+    let gridTop = headerTop + dateHeaderHeight + dateWeekdayHeight
+
+    // The month arrows.
+    let prev = NSRect(
+      x: rect.minX + datePaddingX, y: headerTop, width: 20, height: 20)
+    let next = NSRect(
+      x: rect.maxX - datePaddingX - 20, y: headerTop, width: 20, height: 20)
+    let arrowAttrs: [NSAttributedString.Key: Any] = [.font: systemFont, .foregroundColor: black]
+    for (button, arrow) in [(prev, "<"), (next, ">")] {
+      white.setFill()
+      button.fill()
+      NSBezierPath(rect: NSRect(x: button.minX, y: button.minY, width: button.width - 1, height: button.height - 1))
+        .stroke()
+      let size = (arrow as NSString).size(withAttributes: arrowAttrs)
+      (arrow as NSString).draw(
+        at: NSPoint(
+          x: button.midX - size.width / 2,
+          y: button.midY - size.height / 2),
+        withAttributes: arrowAttrs)
+    }
+
+    // The month label.
+    let label = "\(monthNames[month - 1]) \(year)"
+    let labelAttrs: [NSAttributedString.Key: Any] = [.font: systemFont, .foregroundColor: black]
+    let labelSize = (label as NSString).size(withAttributes: labelAttrs)
+    (label as NSString).draw(
+      at: NSPoint(
+        x: rect.midX - labelSize.width / 2,
+        y: headerTop + (dateHeaderHeight - labelSize.height) / 2),
+      withAttributes: labelAttrs)
+
+    // The weekday letters.
+    let weekdayAttrs: [NSAttributedString.Key: Any] = [.font: smallFont, .foregroundColor: midGray]
+    for (col, letter) in ["S", "M", "T", "W", "T", "F", "S"].enumerated() {
+      let cellX = rect.minX + datePaddingX + CGFloat(col) * dateCellWidth
+      let size = (letter as NSString).size(withAttributes: weekdayAttrs)
+      (letter as NSString).draw(
+        at: NSPoint(
+          x: cellX + (dateCellWidth - size.width) / 2,
+          y: headerTop + dateHeaderHeight + 2),
+        withAttributes: weekdayAttrs)
+    }
+
+    // The days: leading and trailing days of the neighbouring months are
+    // grey, the chosen day is a black cell with white text.
+    let firstWeekday = weekdayOf(year: year, month: month, day: 1)  // 0 = Sunday
+    let count = daysInMonth(year: year, month: month)
+    let prevMonth = month == 1 ? 12 : month - 1
+    let prevYear = month == 1 ? year - 1 : year
+    let nextMonth = month == 12 ? 1 : month + 1
+    let nextYear = month == 12 ? year + 1 : year
+
+    for row in 0..<6 {
+      for col in 0..<7 {
+        let index = row * 7 + col - firstWeekday
+        let cellX = rect.minX + datePaddingX + CGFloat(col) * dateCellWidth
+        let cellY = gridTop + CGFloat(row) * dateCellHeight
+        let cell = NSRect(
+          x: cellX, y: cellY, width: dateCellWidth, height: dateCellHeight)
+
+        var dayNumber: Int
+        var cellYear = year
+        var cellMonth = month
+        var dimmed = false
+        if index < 0 {
+          dayNumber = index + daysInMonth(year: prevYear, month: prevMonth) + 1
+          cellYear = prevYear
+          cellMonth = prevMonth
+          dimmed = true
+        } else if index >= count {
+          dayNumber = index - count + 1
+          cellYear = nextYear
+          cellMonth = nextMonth
+          dimmed = true
+        } else {
+          dayNumber = index + 1
+        }
+
+        let isSelected = cellYear == year && cellMonth == month && dayNumber == day
+        let text = String(dayNumber)
+        if isSelected {
+          black.setFill()
+          cell.fill()
+        } else if dimmed {
+          let attrs: [NSAttributedString.Key: Any] = [.font: smallFont, .foregroundColor: midGray]
+          let size = text.size(withAttributes: attrs)
+          text.draw(
+            at: NSPoint(
+              x: cell.midX - size.width / 2,
+              y: cell.minY + 4 + (dateCellHeight - 8 - size.height) / 2),
+            withAttributes: attrs)
+          continue
+        }
+
+        let attrs: [NSAttributedString.Key: Any] = [
+          .font: smallFont,
+          .foregroundColor: isSelected ? white : black,
+        ]
+        let size = text.size(withAttributes: attrs)
+        text.draw(
+          at: NSPoint(
+            x: cell.midX - size.width / 2,
+            y: cell.minY + 4 + (dateCellHeight - 8 - size.height) / 2),
+          withAttributes: attrs)
+      }
+    }
+  }
+
+  private static func daysInMonth(year: Int, month: Int) -> Int {
+    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+    let days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    return days[month - 1]
+  }
+
+  private static func weekdayOf(year: Int, month: Int, day: Int) -> Int {
+    var date = DateComponents()
+    date.year = year
+    date.month = month
+    date.day = day
+    guard
+      let date = Calendar.current.date(from: date)
+    else { return 0 }
+    // Calendar counts Sunday as 1; the grid counts it as 0.
+    return Calendar.current.component(.weekday, from: date) - 1
   }
 
   // MARK: - Progress Bar

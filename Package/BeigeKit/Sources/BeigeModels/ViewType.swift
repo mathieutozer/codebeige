@@ -24,6 +24,9 @@ public enum ViewType: String, Codable, CaseIterable, Equatable, Hashable, Sendab
   case outlineView
   case chasingArrows
   case columnListView
+  case tabView
+  case tabItem
+  case datePicker
 
   /// CUIv binary resource type tag (big-endian UInt16).
   public var binaryTag: UInt16 {
@@ -49,13 +52,16 @@ public enum ViewType: String, Codable, CaseIterable, Equatable, Hashable, Sendab
     case .outlineView: 0x0030
     case .chasingArrows: 0x0031
     case .columnListView: 0x0032
+    case .tabView: 0x0033
+    case .tabItem: 0x0034
+    case .datePicker: 0x0035
     }
   }
 
   /// Whether this view type can contain child views.
   public var isContainer: Bool {
     switch self {
-    case .vStack, .hStack, .scrollView, .list, .groupBox:
+    case .vStack, .hStack, .scrollView, .list, .groupBox, .tabView, .tabItem:
       true
     default:
       false
@@ -86,6 +92,9 @@ public enum ViewType: String, Codable, CaseIterable, Equatable, Hashable, Sendab
     case .outlineView: "Outline View"
     case .chasingArrows: "Chasing Arrows"
     case .columnListView: "Column List View"
+    case .tabView: "Tab Bar"
+    case .tabItem: "Tab Item"
+    case .datePicker: "Date Picker"
     }
   }
 
@@ -113,13 +122,16 @@ public enum ViewType: String, Codable, CaseIterable, Equatable, Hashable, Sendab
     case .outlineView: "list.bullet.indent"
     case .chasingArrows: "arrow.triangle.2.circlepath"
     case .columnListView: "tablecells"
+    case .tabView: "folder"
+    case .tabItem: "label"
+    case .datePicker: "calendar"
     }
   }
 
   /// Whether this view type supports a title/text property.
   public var hasTitle: Bool {
     switch self {
-    case .text, .button, .checkbox, .radioButton, .popupMenu, .textEditor:
+    case .text, .button, .checkbox, .radioButton, .popupMenu, .textEditor, .tabItem:
       true
     default:
       false
@@ -190,6 +202,9 @@ public enum ViewType: String, Codable, CaseIterable, Equatable, Hashable, Sendab
     case .outlineView: "Hierarchical outline view"
     case .chasingArrows: "Animated loading spinner"
     case .columnListView: "Multi-column list view"
+    case .tabView: "Folder tabs over one panel"
+    case .tabItem: "One tab's title and content"
+    case .datePicker: "Calendar date picker"
     }
   }
 }

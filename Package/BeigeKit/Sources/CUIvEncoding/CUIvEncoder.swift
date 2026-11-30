@@ -177,6 +177,14 @@ public enum CUIvEncoder {
     if props.isHierarchical == true { columnListFlags |= 0x02 }
     if props.showsHeaders == true { columnListFlags |= 0x04 }
     data.append(columnListFlags)
+
+    // Tab and date picker properties (backward-compatible: older SDKs skip
+    // the rest of the properties block; a document that leaves these out
+    // keeps the defaults — the first tab shown, the date picker on today).
+    appendUInt16(UInt16(clamping: props.year ?? 0), to: &data)
+    appendUInt16(UInt16(clamping: props.month ?? 0), to: &data)
+    appendUInt16(UInt16(clamping: props.day ?? 0), to: &data)
+    data.append(UInt8(clamping: props.selectedIndex ?? 0))
   }
 
   // MARK: - Layout TLV Encoding

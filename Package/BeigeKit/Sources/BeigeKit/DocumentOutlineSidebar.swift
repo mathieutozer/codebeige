@@ -464,6 +464,11 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
     case .sourceFile(let path): "file:\(path)"
     case .icons: "##icons"
     case .icon(let id): "icon:\(id)"
+    case .store: "##store"
+    case .storeGroup(let group): "##store.\(group.rawValue)"
+    case .storeStateField(let id): "state:\(id)"
+    case .storeAction(let id): "action:\(id)"
+    case .storeBuiltin(let builtin): "builtin:\(builtin.rawValue)"
     }
   }
 }

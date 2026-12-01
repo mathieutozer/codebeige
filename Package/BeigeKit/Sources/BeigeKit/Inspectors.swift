@@ -101,6 +101,10 @@ struct InspectorPanel: View {
         case .icons, .icon:
           IconInspectorView(store: store.scope(state: \.iconEditor, action: \.iconEditor))
 
+        case .store, .storeGroup, .storeStateField, .storeAction, .storeBuiltin:
+          // The Store's inspectors arrive with its outline rows.
+          EmptyView()
+
         case .view(let windowId, let viewId):
           if let window = store.windows[id: windowId] {
             windowInspector(window)

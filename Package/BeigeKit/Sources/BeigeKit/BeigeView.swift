@@ -486,6 +486,16 @@ public struct BeigeView: View {
     case .icons, .icon:
       IconEditorView(store: store.scope(state: \.iconEditor, action: \.iconEditor))
 
+    case .store, .storeGroup, .storeStateField, .storeAction, .storeBuiltin:
+      // The Store has no canvas of its own: keep a window in view, as
+      // Interface Builder kept the nib's windows open beside File's Owner,
+      // so its controls stay there to connect.
+      if let window = store.windows.first {
+        canvasView(for: window)
+      } else {
+        emptyCanvasPlaceholder
+      }
+
     case .none:
       emptyCanvasPlaceholder
     }

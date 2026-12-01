@@ -27,6 +27,18 @@ public enum DocumentSelection: Equatable, Hashable, Sendable {
   case sourceFile(path: String)
   case icons
   case icon(id: String)
+  /// The Store: the app's state and actions, as File's Owner was in
+  /// Interface Builder; connections end here.
+  case store
+  case storeGroup(StoreGroup)
+  case storeStateField(id: String)
+  case storeAction(id: String)
+  case storeBuiltin(BuiltinAction)
+}
+
+/// The Store's three groups in the outline.
+public enum StoreGroup: String, CaseIterable, Hashable, Sendable {
+  case state, actions, builtins
 }
 
 /// Build configuration variant.
@@ -113,6 +125,9 @@ public struct BeigeFeature {
     /// editor keeps showing the last version that loaded.
     public var projectFileError: String?
     public var discoveredCpp: CppSourceParser.ParseResult?
+    /// Set when a Store item was just made from a connection, so the
+    /// outline starts renaming the selected row (runtime-only).
+    public var renamingStoreItem = false
 
     // Build system (runtime-only)
     public var buildStatus: BuildStatus = .idle
@@ -429,6 +444,21 @@ public struct BeigeFeature {
     case updateLayout(windowId: String, viewId: String, layout: YogaLayout)
     case updateActionId(windowId: String, viewId: String, actionId: String?)
     case updateBindingId(windowId: String, viewId: String, bindingId: String?)
+
+    // Connections (see Connections.swift)
+    case connect(ConnectionSource, PlugKind, ConnectionTarget)
+    case connectTwoWay(ConnectionSource, bindingId: String)
+    case disconnect(ConnectionSource, PlugKind)
+    case newActionFromPlug(ConnectionSource, PlugKind)
+    case declareStateField
+    case declareAction
+    case renameAction(id: String, name: String)
+    case renameStateField(id: String, name: String)
+    case updateActionFields(id: String, fields: [CppField])
+    case updateStateFieldType(id: String, type: BindingDefinition.BindingType)
+    case deleteAction(id: String)
+    case deleteStateField(id: String)
+    case storeRenameStarted
 
     // OmniBox
     case showOmnibox
@@ -793,6 +823,72 @@ public struct BeigeFeature {
           state.windows[id: windowId]?.views = views
         }
         return .send(.projectDidChange)
+
+      // MARK: - Connections
+
+      case let .connect(source, plug, target):
+        state.connect(source, plug, to: target)
+        return .send(.projectDidChange)
+
+      case let .connectTwoWay(source, bindingId):
+        state.connectTwoWay(source, bindingId: bindingId)
+        return .send(.projectDidChange)
+
+      case let .disconnect(source, plug):
+        state.disconnect(source, plug)
+        return .send(.projectDidChange)
+
+      case let .newActionFromPlug(source, plug):
+        guard let id = state.newAction(for: source, plug) else { return .none }
+        state.selection = .storeAction(id: id)
+        state.renamingStoreItem = true
+        return .send(.projectDidChange)
+
+      case .declareStateField:
+        guard let id = state.declareStateField(named: "value", type: .text) else { return .none }
+        state.selection = .storeStateField(id: id)
+        state.renamingStoreItem = true
+        return .send(.projectDidChange)
+
+      case .declareAction:
+        guard let id = state.declareAction(named: "Action", fields: []) else { return .none }
+        state.selection = .storeAction(id: id)
+        state.renamingStoreItem = true
+        return .send(.projectDidChange)
+
+      case let .renameAction(id, name):
+        if let newId = state.renameAction(id: id, to: name), case .storeAction(id) = state.selection {
+          state.selection = .storeAction(id: newId)
+        }
+        return .send(.projectDidChange)
+
+      case let .renameStateField(id, name):
+        if let newId = state.renameStateField(id: id, to: name), case .storeStateField(id) = state.selection {
+          state.selection = .storeStateField(id: newId)
+        }
+        return .send(.projectDidChange)
+
+      case let .updateActionFields(id, fields):
+        state.updateActionFields(id: id, fields: fields)
+        return .send(.projectDidChange)
+
+      case let .updateStateFieldType(id, type):
+        state.updateStateFieldType(id: id, type: type)
+        return .send(.projectDidChange)
+
+      case let .deleteAction(id):
+        state.deleteAction(id: id)
+        if case .storeAction(id) = state.selection { state.selection = .storeGroup(.actions) }
+        return .send(.projectDidChange)
+
+      case let .deleteStateField(id):
+        state.deleteStateField(id: id)
+        if case .storeStateField(id) = state.selection { state.selection = .storeGroup(.state) }
+        return .send(.projectDidChange)
+
+      case .storeRenameStarted:
+        state.renamingStoreItem = false
+        return .none
 
       // MARK: - OmniBox
 
@@ -2218,6 +2314,12 @@ extension BeigeFeature.State {
     case .view(let windowId, let viewId):
       guard let window = windows[id: windowId] else { return .app }
       return findView(id: viewId, in: window.views) == nil ? .window(id: windowId) : selection
+    case .store, .storeGroup, .storeBuiltin:
+      return selection
+    case .storeStateField(let id):
+      return bindings.contains { $0.id == id } ? selection : .storeGroup(.state)
+    case .storeAction(let id):
+      return actions.contains { $0.id == id } ? selection : .storeGroup(.actions)
     }
   }
 }

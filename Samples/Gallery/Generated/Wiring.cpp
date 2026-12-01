@@ -8,6 +8,12 @@
 #include "Button.h"
 #include "TextField.h"
 #include "Checkbox.h"
+#include "PopupMenu.h"
+#include "ListView.h"
+#include "ColumnListView.h"
+#include "OutlineView.h"
+#include "TabBar.h"
+#include "DatePickerView.h"
 #include "ResourceView.h"
 #include "ComposableArchitecture.h"
 #include "ArrayController.h"
@@ -37,9 +43,46 @@ inline ViewPtr findByActionId(ViewPtr root, const std::string& id) {
 }
 
 inline void wireBindings(ViewPtr content, TCA::Store<GalleryState, GalleryAction>& store) {
+
+  // Action: tabChanged → TabChanged
+  if (auto* v = viewAs<TabBarView>(findByActionId(content, "tabChanged").get(), "TabBar"))
+    v->setOnTabChange([&store](int index, const std::string& title) {
+      TabChanged a;
+      a.index = index;
+      a.title = title;
+      store.send(a);
+    });
+
+  // Action: popupChosen → PopupChosen
+  if (auto* v = viewAs<PopupMenuView>(findByActionId(content, "popupChosen").get(), "PopupMenu"))
+    v->onChange([&store](int, const std::string& title) { store.send(PopupChosen{title}); });
+
+  // Action: listSelected → ListSelected
+  if (auto* v = viewAs<ColumnListViewImpl>(findByActionId(content, "listSelected").get(), "ColumnListView"))
+    v->onSelection([&store](const std::string& row) { store.send(ListSelected{row}); });
+
+  // Action: dateChanged → DateChanged
+  if (auto* v = viewAs<DatePickerView>(findByActionId(content, "dateChanged").get(), "DatePicker"))
+    v->setOnChange([&store](int year, int month, int day) {
+      DateChanged a;
+      a.year = year;
+      a.month = month;
+      a.day = day;
+      store.send(a);
+    });
+
+  // Binding: status → state.statusText (text)
+  if (auto* v = viewAs<TextView>(findByBindingId(content, "status").get(), "Text")) {
+    v->setTextContent(store.state().statusText);
+    store.subscribe([v](const auto& s) {
+      v->setTextContent(s.statusText);
+      v->setNeedsRedraw();
+    });
+  }
 }
 
 inline MenuBarPtr wireMenuBar(int mbarID, TCA::Store<GalleryState, GalleryAction>& store) {
   return MenuBarFromResource(mbarID, mbarID, {
+    {"quit", []() { ClassicUI::quit(); }}
   });
 }

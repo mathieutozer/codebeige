@@ -213,6 +213,18 @@ public struct BeigeFeature {
       )
     }
 
+    /// The TCA scaffold header (`Generated/<AppName>TCA.h`): the C++ state
+    /// struct and action types for the document's bindings and actions, so
+    /// a from-scratch app has something to wire and reduce. Nil when the
+    /// document declares neither.
+    public var generatedTca: String? {
+      TcaScaffoldGenerator.generate(
+        from: project,
+        stateTypeName: discoveredCpp?.stateTypeName,
+        actionTypeName: discoveredCpp?.actionVariantName
+      )
+    }
+
     // MARK: - Convention-Based Paths
 
     /// Directory containing the `.beige` document.
@@ -1084,6 +1096,7 @@ public struct BeigeFeature {
         guard let generatedDir = state.generatedDirURL else { return .none }
         let rezSource = state.generatedRez
         let cppSource = state.generatedCpp
+        let tcaSource = state.generatedTca
         let resourceDataSource = state.generatedResourceData
         let appName = state.appInfo.name
         let hasCpp = state.discoveredCpp != nil
@@ -1093,6 +1106,7 @@ public struct BeigeFeature {
             to: generatedDir,
             rez: rezSource,
             cpp: hasCpp ? cppSource : nil,
+            tca: tcaSource,
             resourceData: resourceDataSource,
             appName: appName
           )
@@ -1199,6 +1213,7 @@ public struct BeigeFeature {
         let generatedDir = state.generatedDirURL
         let rezSource = state.generatedRez
         let cppSource = state.generatedCpp
+        let tcaSource = state.generatedTca
         let resourceDataSource = state.generatedResourceData
         let appName = state.appInfo.name
         let hasCpp = state.discoveredCpp != nil
@@ -1219,6 +1234,7 @@ public struct BeigeFeature {
               to: genDir,
               rez: rezSource,
               cpp: hasCpp ? cppSource : nil,
+              tca: tcaSource,
               resourceData: resourceDataSource,
               appName: appName
             )
@@ -1324,6 +1340,7 @@ public struct BeigeFeature {
         let generatedDir = state.generatedDirURL
         let rezSource = state.generatedRez
         let cppSource = state.generatedCpp
+        let tcaSource = state.generatedTca
         let resourceDataSource = state.generatedResourceData
         let appName = state.appInfo.name
         let hasCpp = state.discoveredCpp != nil
@@ -1371,6 +1388,7 @@ public struct BeigeFeature {
               to: genDir,
               rez: rezSource,
               cpp: hasCpp ? cppSource : nil,
+              tca: tcaSource,
               resourceData: resourceDataSource,
               appName: appName
             )
@@ -1566,12 +1584,14 @@ public struct BeigeFeature {
 
 // MARK: - Generated Source Writing Helper
 
-/// Write generated Rez and (optionally) C++ wiring sources to disk.
-/// Called both from the debounced auto-write and before build/run.
+/// Write generated Rez and (optionally) C++ wiring and TCA scaffold
+/// sources to disk. Called both from the debounced auto-write and before
+/// build/run.
 private func writeGeneratedSources(
   to generatedDir: URL,
   rez rezSource: String,
   cpp cppSource: String?,
+  tca tcaSource: String?,
   resourceData resourceDataSource: String?,
   appName: String
 ) throws {
@@ -1584,6 +1604,10 @@ private func writeGeneratedSources(
   if let cppSource {
     let cppURL = generatedDir.appendingPathComponent("Wiring.cpp")
     try cppSource.write(to: cppURL, atomically: true, encoding: .utf8)
+  }
+  if let tcaSource {
+    let tcaURL = generatedDir.appendingPathComponent(TcaScaffoldGenerator.fileName(for: appName))
+    try tcaSource.write(to: tcaURL, atomically: true, encoding: .utf8)
   }
   if let resourceDataSource {
     let resDataURL = generatedDir.appendingPathComponent("ResourceData.cpp")

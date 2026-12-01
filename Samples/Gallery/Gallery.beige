@@ -1,6 +1,61 @@
 {
   "actions" : [
-
+    {
+      "cppFields" : [
+        {
+          "cppType" : "int",
+          "name" : "index"
+        },
+        {
+          "cppType" : "std::string",
+          "name" : "title"
+        }
+      ],
+      "cppTypeName" : "TabChanged",
+      "description" : "A tab was picked; the status line says which.",
+      "id" : "tabChanged"
+    },
+    {
+      "cppFields" : [
+        {
+          "cppType" : "int",
+          "name" : "year"
+        },
+        {
+          "cppType" : "int",
+          "name" : "month"
+        },
+        {
+          "cppType" : "int",
+          "name" : "day"
+        }
+      ],
+      "cppTypeName" : "DateChanged",
+      "description" : "A date was picked; the status line says which.",
+      "id" : "dateChanged"
+    },
+    {
+      "cppFields" : [
+        {
+          "cppType" : "std::string",
+          "name" : "row"
+        }
+      ],
+      "cppTypeName" : "ListSelected",
+      "description" : "A row in the column list was selected.",
+      "id" : "listSelected"
+    },
+    {
+      "cppFields" : [
+        {
+          "cppType" : "std::string",
+          "name" : "title"
+        }
+      ],
+      "cppTypeName" : "PopupChosen",
+      "description" : "A pop-up menu item was chosen.",
+      "id" : "popupChosen"
+    }
   ],
   "appInfo" : {
     "creator" : "CSMK",
@@ -9,7 +64,12 @@
     "preferredMemory" : 8388608
   },
   "bindings" : [
-
+    {
+      "cppStateField" : "statusText",
+      "description" : "The status line under the tabs.",
+      "id" : "status",
+      "type" : "text"
+    }
   ],
   "graphql" : {
     "namespace" : "Generated",
@@ -226,6 +286,7 @@
         {
           "children" : [
             {
+              "actionId" : "tabChanged",
               "children" : [
                 {
                   "children" : [
@@ -307,7 +368,7 @@
                               "type" : "radioButton"
                             },
                             {
-                              "actionId" : "popup",
+                              "actionId" : "popupChosen",
                               "children" : [
 
                               ],
@@ -504,7 +565,7 @@
                             {
                               "children" : [
                                 {
-                                  "actionId" : "columns",
+                                  "actionId" : "listSelected",
                                   "children" : [
 
                                   ],
@@ -600,7 +661,7 @@
                         {
                           "children" : [
                             {
-                              "actionId" : "datePicker",
+                              "actionId" : "dateChanged",
                               "children" : [
 
                               ],
@@ -677,7 +738,7 @@
               "type" : "tabView"
             },
             {
-              "actionId" : "status",
+              "bindingId" : "status",
               "children" : [
 
               ],

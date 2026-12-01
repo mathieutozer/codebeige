@@ -161,7 +161,6 @@ extension BeigeFeature.State {
   var documentIssues: [ProjectIssue] {
     var issues: [ProjectIssue] = []
     let actionIDs = Set(actions.map(\.id))
-    let bindingIDs = Set(bindings.map(\.id))
 
     // App
     func app(_ severity: ProjectIssue.Severity, _ message: String) {
@@ -209,6 +208,8 @@ extension BeigeFeature.State {
     let sourceStrings = documentDirURL.map(SourceStrings.literals(in:)) ?? []
 
     // Windows
+    // Every window view, for the duplicate-id checks below.
+    var allWindowViews: [ViewDefinition] = []
     for window in windows {
       let group = window.title.isEmpty ? "Untitled Window" : window.title
       func windowIssue(_ severity: ProjectIssue.Severity, _ message: String, _ detail: String?, _ selection: DocumentSelection) {
@@ -224,18 +225,33 @@ extension BeigeFeature.State {
       }
       func check(_ views: [ViewDefinition]) {
         for view in views {
+          allWindowViews.append(view)
           let selection = DocumentSelection.view(windowId: window.id, viewId: view.id)
           // An ID that isn't in the document may still be used from C++ (for
-          // example to find the view by its action ID), so only warn when the
-          // project's sources don't mention it either. An action ID that just
-          // repeats the view's own ID is a tag, not a reference.
-          if let action = view.actionId, !action.isEmpty, action != view.id, !actionIDs.contains(action),
-            !sourceStrings.contains(action)
+          // example to find the view by its action ID), so only flag it when
+          // the project's sources don't mention it either. An action ID that
+          // just repeats the view's own ID is a tag, not a reference. The
+          // built-ins (quit, closeWindow) resolve without an ActionDefinition.
+          if let action = view.actionId, !action.isEmpty, action != view.id,
+            !BuiltinAction.isBuiltin(action), !actionIDs.contains(action), !sourceStrings.contains(action)
           {
-            windowIssue(.warning, "Action '\(action)' isn't defined or used in the C++", view.name, selection)
+            windowIssue(.error, "Action '\(action)' isn't defined", view.name, selection)
           }
-          if let binding = view.bindingId, !binding.isEmpty, !bindingIDs.contains(binding), !sourceStrings.contains(binding) {
-            windowIssue(.warning, "Binding '\(binding)' isn't defined or used in the C++", view.name, selection)
+          // The generated wiring matches binding ids case-insensitively.
+          if let binding = view.bindingId, !binding.isEmpty,
+            !bindings.contains(where: { $0.id.caseInsensitiveCompare(binding) == .orderedSame }),
+            !sourceStrings.contains(binding)
+          {
+            windowIssue(.error, "Binding '\(binding)' isn't defined", view.name, selection)
+          }
+          // A bound, editable control reports its edits only when its
+          // binding names a change action; otherwise the state can't see
+          // what the user types.
+          if let bindingId = view.bindingId,
+            let binding = bindings.first(where: { $0.id.caseInsensitiveCompare(bindingId) == .orderedSame }),
+            binding.changeActionId == nil, editableBinding(view, binding)
+          {
+            windowIssue(.warning, "Edits never reach the state: the binding has no change action", view.name, selection)
           }
           if view.type == .button, (view.properties.title ?? "").isEmpty {
             windowIssue(.warning, "Button has no title", view.name, selection)
@@ -245,6 +261,49 @@ extension BeigeFeature.State {
       }
       check(window.views)
     }
+
+    // Bindings and actions: what the document declares on the C++ side.
+    for binding in bindings {
+      guard let change = binding.changeActionId, !change.isEmpty,
+        !actions.contains(where: { $0.id == change })
+      else { continue }
+      issues.append(
+        ProjectIssue(
+          severity: .error,
+          message: "Change action '\(change)' isn't defined",
+          group: "Bindings", groupSymbol: "arrow.left.arrow.right", detail: binding.id,
+          target: .document(.app)
+        )
+      )
+    }
+    // Two views may not claim the same id: the wiring finds the first one
+    // and the other silently never fires. Binding ids match the way the
+    // generator matches them (case-insensitively); action ids exactly.
+    func reportDuplicates(_ extract: (ViewDefinition) -> String?, _ label: String, caseInsensitive: Bool, group: String, groupSymbol: String) {
+      var seen: [String: (display: String, count: Int)] = [:]
+      for view in allWindowViews {
+        guard let id = extract(view), !id.isEmpty else { continue }
+        let key = caseInsensitive ? id.lowercased() : id
+        if var entry = seen[key] {
+          entry.count += 1
+          seen[key] = entry
+        } else {
+          seen[key] = (display: id, count: 1)
+        }
+      }
+      for entry in seen.values.sorted(by: { $0.display < $1.display }) where entry.count > 1 {
+        issues.append(
+          ProjectIssue(
+            severity: .warning,
+            message: "\(entry.count) views use \(label) '\(entry.display)'",
+            group: group, groupSymbol: groupSymbol, detail: nil,
+            target: .document(.app)
+          )
+        )
+      }
+    }
+    reportDuplicates({ $0.actionId }, "action", caseInsensitive: false, group: "Actions", groupSymbol: "bolt")
+    reportDuplicates({ $0.bindingId }, "binding", caseInsensitive: true, group: "Bindings", groupSymbol: "arrow.left.arrow.right")
 
     // C++ (only once Code Beige has read main.cpp)
     if let cpp = discoveredCpp {
@@ -260,6 +319,19 @@ extension BeigeFeature.State {
       }
     }
     return issues
+  }
+
+  /// Whether the view is an editable control whose value the given binding
+  /// can carry — the controls the one-way-binding check cares about.
+  private func editableBinding(_ view: ViewDefinition, _ binding: BindingDefinition) -> Bool {
+    switch view.type {
+    case .textField, .textEditor:
+      binding.type == .text
+    case .checkbox:
+      binding.type == .boolean
+    default:
+      false
+    }
   }
 }
 

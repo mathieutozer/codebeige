@@ -4,13 +4,23 @@
  * This app loads its menu bar from MBAR/MENU resources and its window
  * content from CUIv resources, all generated from a .beige document
  * by the classicui2rez converter at build time.
+ *
+ * State and actions come from Generated/GalleryTCA.h, the TCA scaffold
+ * Code Beige writes from the document's bindings and actions: the
+ * status line's text is the state, the tabs, date picker, column list
+ * and pop-up menu report their events as actions, and the reducer
+ * (in the scaffold) keeps the status text current. The views reach the
+ * store through Generated/Wiring.cpp's wireBindings and wireMenuBar,
+ * so there is no hand-written FindView glue here.
  */
 
 #include "ClassicUI.h"
 #include "ResourceView.h"
 #include "ColumnListView.h"
-#include "PopupMenu.h"
 #include "SerialDebug.h"
+
+#include "Generated/GalleryTCA.h"
+#include "Generated/Wiring.cpp"
 
 #include <Quickdraw.h>
 #include <Fonts.h>
@@ -29,7 +39,6 @@ using namespace ClassicUI;
 // Resource IDs matching the generated .r file
 enum {
     kMBarID = 128,
-    kMenuActionsID = 128,
     kMainWindowCUIv = 128
 };
 
@@ -48,14 +57,6 @@ static int galleryMain() {
     InitCursor();
     DEBUG_LOG("Gallery: toolbox init done");
 
-    // Load menus and connect action IDs from the .beige document.
-    // Both File > Quit and Command-Q dispatch through this binding.
-    bool quitRequested = false;
-    auto menuBar = MenuBarFromResource(kMBarID, kMenuActionsID, {
-        {"quit", [&]() { quitRequested = true; }}
-    });
-    DEBUG_LOG("Gallery: menu bar loaded");
-
     // Load window content from CUIv resource
     ViewPtr content = LoadViewFromResource(kMainWindowCUIv);
     DEBUG_LOG("Gallery: resource loaded, content=%s", content ? "ok" : "null");
@@ -64,24 +65,11 @@ static int galleryMain() {
         content = Text("CUIv resource not found");
     }
 
-    // Fill the list with every view in the gallery, and report choices
-    // in the status line. Views are found by the action IDs Code Beige gives them.
-    auto* status = FindView<TextView>(content, "status", "Text");
-    auto report = [status](const std::string& message) {
-        if (status) status->setTextContent(message);
-    };
-    if (auto* tabs = FindView<TabBarView>(content, "tabs", "TabBar")) {
-        tabs->setOnTabChange([report](int, const std::string& title) {
-            report("Showing the " + title + " tab.");
-        });
-    }
-    if (auto* picker = FindView<DatePickerView>(content, "datePicker", "DatePicker")) {
-        picker->setOnChange([report](int year, int month, int day) {
-            report("Picked " + std::to_string(day) + "/" + std::to_string(month) + "/" +
-                   std::to_string(year) + ".");
-        });
-    }
-    if (auto* list = FindView<ColumnListViewImpl>(content, "columns", "ColumnListView")) {
+    // The column list's rows are static sample data, not state: fill them
+    // here, the way the generated wiring's manual-wiring comment says.
+    // Selecting a row is an action like everything else below.
+    if (auto* list = viewAs<ColumnListViewImpl>(
+            findByActionId(content, "listSelected").get(), "ColumnListView")) {
         static const char* const kViews[][2] = {
             {"Push Button", "Button"}, {"Default", "Button"},
             {"Checkbox", "Checkbox"}, {"Radio one", "Radio button"},
@@ -101,11 +89,26 @@ static int galleryMain() {
             rows.push_back(row);
         }
         list->setRows(rows);
-        list->onSelection([report](const std::string& id) { report("Selected " + id + "."); });
     }
-    if (auto* popup = FindView<PopupMenuView>(content, "popup", "PopupMenu")) {
-        popup->onChange([report](int, const std::string& title) { report("Chose " + title + "."); });
-    }
+
+    // The document's state (Generated/GalleryTCA.h) starts on the status
+    // line the window title's CUIw gives the app; the reducer keeps it
+    // current as the views send their actions.
+    GalleryState state;
+    state.statusText = "Every ClassicUI view, built from the Classic SDK checkout.";
+    TCA::Store<GalleryState, GalleryAction> store(state, GalleryReducer);
+
+    // Wire the views to the store: the status line draws state.statusText
+    // (its binding's subscribe), and the tab bar, date picker, column list
+    // and pop-up menu send their actions on interaction.
+    wireBindings(content, store);
+    DEBUG_LOG("Gallery: views wired");
+
+    // Load menus and connect action IDs from the .beige document.
+    // Both File > Quit and Command-Q dispatch through the built-in "quit"
+    // action, which ends the event loop below.
+    auto menuBar = wireMenuBar(kMBarID, store);
+    DEBUG_LOG("Gallery: menu bar loaded");
 
     // Create and show the window using ClassicUI framework
     DEBUG_LOG("Gallery: creating window");
@@ -115,8 +118,7 @@ static int galleryMain() {
     ClassicWindow window(info.title, info.width, info.height, content);
     DEBUG_LOG("Gallery: window created, entering event loop");
 
-    // Let the event finish before returning, so window cleanup runs normally.
-    while (!quitRequested && window.processEvent()) {}
+    while (window.processEvent()) {}
     setMenuBar(nullptr);
 
     return 0;

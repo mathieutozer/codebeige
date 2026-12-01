@@ -319,8 +319,10 @@ public enum CppSourceParser {
             in: nsContent
           )
           stateFields.append(contentsOf: childFields)
+          continue
         }
-        continue
+        // Otherwise it's a regular field with a qualified type, such as
+        // `std::string title;`: fall through to the regular pattern below.
       }
 
       // Regular root-level field

@@ -120,8 +120,10 @@ enum MCPReference {
       ## Actions and bindings (the C++ side)
       Action: { id, description, cppTypeName, cppFields: [{ name, cppType }], reducerNamespace? }
         A case of the app's C++ action variant, sent when a button or menu item with that actionId is used.
-      Binding: { id, type (\(cases(BindingDefinition.BindingType.allCases.map(\.rawValue)))), description, cppStateField }
+        Two ids are reserved and need no C++ at all: "quit" ends the event loop, "closeWindow" closes the view's window.
+      Binding: { id, type (\(cases(BindingDefinition.BindingType.allCases.map(\.rawValue)))), description, cppStateField, changeActionId? }
         Connects a view (text field, checkbox, list…) to a field of the app's C++ state.
+        Set changeActionId to an action id to make the binding two-way: the control sends that action with its new value when the user edits it.
       \(AppBrand.name) also detects action and state types in main.cpp and generates Generated/Wiring.cpp that
       connects views to them; see get_source_context.
 

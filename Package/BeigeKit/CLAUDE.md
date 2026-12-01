@@ -58,8 +58,14 @@ AppKit calls `snapshot(contentType:)` on a background thread, but TCA's `Store` 
 ## Phased Roadmap
 
 1. ~~Menu editor + Rez generation~~ (done)
-2. Canvas + View editor + `CUIv` binary resource format
-3. Runtime reader on 68k side (`ClassicUI::LoadView()`)
-4. Data binding + action handlers
+2. ~~Canvas + View editor + `CUIv` binary resource format~~ (done)
+3. ~~Runtime reader on 68k side (`ClassicUI::LoadView()`)~~ (done)
+4. ~~Data binding + action handlers~~ (done)
 5. Dialog editor (DLOG/DITL)
 6. Rez import (round-trip editing)
+
+### Data binding follow-ups (phase 4 OUT items)
+
+- Interactive macOS preview simulation (`ClassicRendering` executing behavior)
+- Hot reload
+- `Snd1`/`playSound` built-in (the SDK has no sound layer yet)

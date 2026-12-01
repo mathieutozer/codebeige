@@ -8,6 +8,12 @@
 #include "Button.h"
 #include "TextField.h"
 #include "Checkbox.h"
+#include "PopupMenu.h"
+#include "ListView.h"
+#include "ColumnListView.h"
+#include "OutlineView.h"
+#include "TabBar.h"
+#include "DatePickerView.h"
 #include "ResourceView.h"
 #include "ComposableArchitecture.h"
 #include "ArrayController.h"
@@ -41,5 +47,6 @@ inline void wireBindings(ViewPtr content, TCA::Store<SecureFetchState, SecureFet
 
 inline MenuBarPtr wireMenuBar(int mbarID, TCA::Store<SecureFetchState, SecureFetchAction>& store) {
   return MenuBarFromResource(mbarID, mbarID, {
+    {"quit", []() { ClassicUI::quit(); }}
   });
 }

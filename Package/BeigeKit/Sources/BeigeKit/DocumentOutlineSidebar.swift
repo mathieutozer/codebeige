@@ -424,6 +424,8 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
   var renamingStoreItem = false
   var onStoreRenameStarted: (() -> Void)?
   var onDeclare: ((_ group: StoreGroup) -> Void)?
+  /// A row to tint: the Store end of the connection the pointer is over.
+  var highlightedNodeId: String?
   let selection: DocumentSelection?
   var scope: OutlineScope = .all
   var filterText = ""
@@ -515,6 +517,16 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
       }
     } else {
       outlineView.deselectAll(nil)
+    }
+
+    // The Store end of a connection the pointer is over in the inspector.
+    for row in 0..<outlineView.numberOfRows {
+      guard let node = outlineView.item(atRow: row) as? OutlineTreeNode,
+        let rowView = outlineView.rowView(atRow: row, makeIfNecessary: false)
+      else { continue }
+      let tint: NSColor =
+        node.item.id == highlightedNodeId ? NSColor.systemBlue.withAlphaComponent(0.18) : .clear
+      if rowView.backgroundColor != tint { rowView.backgroundColor = tint }
     }
 
     // A Store item just made from a connection or a menu: rename it now.
@@ -1312,6 +1324,7 @@ struct DocumentOutlineSidebarContainer: View {
         renamingStoreItem: store.renamingStoreItem,
         onStoreRenameStarted: { store.send(.storeRenameStarted) },
         onDeclare: { group in store.send(group == .state ? .declareStateField : .declareAction) },
+        highlightedNodeId: store.connectionHighlight?.outlineNodeId,
         selection: store.selection,
         scope: scope,
         filterText: filterText,

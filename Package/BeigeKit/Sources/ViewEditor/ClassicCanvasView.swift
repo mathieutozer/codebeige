@@ -16,6 +16,9 @@ public struct ClassicCanvasView: NSViewRepresentable {
   public let windowHeight: Int
   public let showWindowChrome: Bool
   public var selectedViewId: String?
+  /// A view to outline in blue: one end of the connection the pointer is
+  /// over in the Connections inspector.
+  public var highlightedViewId: String?
   public var onViewSelected: ((String?) -> Void)?
   public var onWindowResized: ((Int, Int) -> Void)?
 
@@ -27,6 +30,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     windowHeight: Int = 300,
     showWindowChrome: Bool = true,
     selectedViewId: String? = nil,
+    highlightedViewId: String? = nil,
     onViewSelected: ((String?) -> Void)? = nil,
     onWindowResized: ((Int, Int) -> Void)? = nil
   ) {
@@ -37,6 +41,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     self.windowHeight = windowHeight
     self.showWindowChrome = showWindowChrome
     self.selectedViewId = selectedViewId
+    self.highlightedViewId = highlightedViewId
     self.onViewSelected = onViewSelected
     self.onWindowResized = onWindowResized
   }
@@ -53,6 +58,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     nsView.windowHeight = windowHeight
     nsView.showWindowChrome = showWindowChrome
     nsView.selectedViewId = selectedViewId
+    nsView.highlightedViewId = highlightedViewId
     nsView.onViewSelected = onViewSelected
     nsView.onWindowResized = onWindowResized
     nsView.needsDisplay = true
@@ -68,6 +74,7 @@ public class ClassicCanvasNSView: NSView {
   var prototypeViews: [ViewDefinition] = []
   var showWindowChrome: Bool = true
   var selectedViewId: String?
+  var highlightedViewId: String?
   var onViewSelected: ((String?) -> Void)?
   var onWindowResized: ((Int, Int) -> Void)?
 
@@ -174,6 +181,20 @@ public class ClassicCanvasNSView: NSView {
       // Stroke inset so the 2px border is fully inside the highlight area
       let path = NSBezierPath(rect: highlightRect.insetBy(dx: 1, dy: 1))
       path.lineWidth = 2
+      path.stroke()
+      NSGraphicsContext.current?.restoreGraphicsState()
+    }
+
+    // Connection highlight: an outline only, so it reads over a selection.
+    if let highlightedId = highlightedViewId,
+      let frame = renderContext.viewFrames[highlightedId]
+    {
+      NSGraphicsContext.current?.saveGraphicsState()
+      NSBezierPath(rect: contentRect).addClip()
+      NSColor.systemBlue.setStroke()
+      let path = NSBezierPath(rect: frame.intersection(contentRect).insetBy(dx: 1, dy: 1))
+      path.lineWidth = 2
+      path.setLineDash([4, 2], count: 2, phase: 0)
       path.stroke()
       NSGraphicsContext.current?.restoreGraphicsState()
     }

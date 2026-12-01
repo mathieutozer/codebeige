@@ -362,6 +362,15 @@ extension BeigeFeature.State {
     }
   }
 
+  /// The outline row id of a Store item (see `OutlineItem.id`).
+  static func outlineNodeId(for target: ConnectionTarget) -> String {
+    switch target {
+    case let .action(id): "action:\(id)"
+    case let .builtin(builtin): "builtin:\(builtin.rawValue)"
+    case let .stateField(bindingId): "state:\(bindingId)"
+    }
+  }
+
   /// The outline selection that shows a Store item.
   static func selection(for target: ConnectionTarget) -> DocumentSelection {
     switch target {
@@ -392,6 +401,11 @@ extension BeigeFeature.State {
       else { return nil }
       return .action(id: change)
     }
+  }
+
+  /// Whether the plug can't be used right now (see `Connection.isDisabled`).
+  func isPlugDisabled(_ source: ConnectionSource, _ plug: PlugKind) -> Bool {
+    isDisabled(source, plug)
   }
 
   private func isDisabled(_ source: ConnectionSource, _ plug: PlugKind) -> Bool {

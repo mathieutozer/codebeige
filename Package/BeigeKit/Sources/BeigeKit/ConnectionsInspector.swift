@@ -3,6 +3,7 @@ import ComposableArchitecture
 import DesignSystem
 import InspectorKit
 import SwiftUI
+import ViewEditor
 
 // The Store's inspectors (the Store, a state field, an action, a built-in),
 // each ending in the controls connected to it, as Interface Builder's
@@ -227,4 +228,181 @@ private struct RenameHint: View {
         .fixedSize(horizontal: false, vertical: true)
     }
   }
+}
+
+// MARK: - Connections
+
+/// The selected control's plugs, as Interface Builder's Connections
+/// inspector listed them: each with its circle (drag it to the Store, or
+/// click it to choose), what it's connected to, and an × to break it.
+struct ConnectionsSection: View {
+  let store: StoreOf<BeigeFeature>
+  let source: ConnectionSource
+  @Environment(\.design) var ds
+
+  var body: some View {
+    let connections = store.state.connections(of: source)
+    if !connections.isEmpty {
+      InspectorSection("Connections") {
+        ForEach(connections, id: \.plug) { connection in
+          row(connection)
+        }
+        Text("Drag from a circle (or Control-drag from the control on the canvas) to the Store in the outline.")
+          .font(ds.typography.caption)
+          .foregroundStyle(ds.colors.textTertiary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func row(_ connection: Connection) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: 6) {
+        Text(connection.plug.title)
+          .font(ds.typography.caption)
+          .foregroundStyle(connection.isDisabled ? ds.colors.textTertiary : ds.colors.textSecondary)
+          .frame(width: 64, alignment: .leading)
+        PlugCircle(
+          isConnected: connection.target != nil,
+          isManual: connection.isManual,
+          isDisabled: connection.isDisabled,
+          payload: payload(connection.plug),
+          onClick: { view in
+            let choices = store.state.connectionChoices(for: payload(connection.plug), droppedOn: .store)
+            ConnectionMenu.popUp(choices, under: view) { store.send($0.action) }
+          }
+        )
+        .frame(width: 14, height: 14)
+        if let target = connection.target {
+          Button {
+            store.send(.selectionChanged(BeigeFeature.State.selection(for: target)))
+          } label: {
+            Text(store.state.displayName(of: target))
+              .font(ds.typography.caption)
+              .foregroundStyle(ds.colors.textPrimary)
+          }
+          .buttonStyle(.plain)
+          .help("Show it in the Store")
+          Spacer(minLength: 0)
+          Button {
+            store.send(.disconnect(source, connection.plug))
+          } label: {
+            Image(systemName: "xmark.circle.fill")
+              .foregroundStyle(ds.colors.textTertiary)
+          }
+          .buttonStyle(.plain)
+          .help("Disconnect")
+        } else {
+          Text("—")
+            .font(ds.typography.caption)
+            .foregroundStyle(ds.colors.textTertiary)
+          Spacer(minLength: 0)
+        }
+      }
+      if let note = note(connection) {
+        Text(note)
+          .font(ds.typography.caption)
+          .foregroundStyle(ds.colors.textTertiary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.leading, 70)
+      }
+    }
+    .contentShape(Rectangle())
+    .onHover { inside in
+      store.send(.connectionHighlightChanged(inside ? highlight(connection) : nil))
+    }
+  }
+
+  private func payload(_ plug: PlugKind) -> ConnectionDragPayload {
+    switch source {
+    case let .view(windowId, viewId):
+      ConnectionDragPayload(windowId: windowId, viewId: viewId, plug: plug)
+    case let .menuItem(menuId, itemId):
+      ConnectionDragPayload(menuId: menuId, itemId: itemId, plug: plug)
+    }
+  }
+
+  private func note(_ connection: Connection) -> String? {
+    if connection.isDisabled {
+      switch connection.plug {
+      case .sends:
+        let target = store.state.connections(of: source).first { $0.plug == .editsSend }?.target
+        let name = target.map { store.state.displayName(of: $0) } ?? "its change action"
+        return "Its one event already sends \(name)."
+      case .editsSend:
+        return "Connect its Value first."
+      case .value:
+        return nil
+      }
+    }
+    if connection.isManual, connection.target != nil {
+      return "Wired by hand: fill the list from main.cpp (see Generated/Wiring.cpp)."
+    }
+    return nil
+  }
+
+  private func highlight(_ connection: Connection) -> ConnectionHighlight {
+    var highlight = ConnectionHighlight()
+    if case let .view(_, viewId) = source { highlight.viewId = viewId }
+    if let target = connection.target {
+      highlight.outlineNodeId = BeigeFeature.State.outlineNodeId(for: target)
+    }
+    return highlight
+  }
+}
+
+/// One end of a connection to point out while the pointer is over it: the
+/// view on the canvas, the row in the outline.
+public struct ConnectionHighlight: Equatable, Sendable {
+  public var viewId: String?
+  public var outlineNodeId: String?
+}
+
+/// The pop-up menu of connection choices, shown at a click or a drop.
+@MainActor
+enum ConnectionMenu {
+  /// Show the choices under a view; one choice applies straight away.
+  static func popUp(
+    _ choices: [ConnectionChoice], under view: NSView, apply: @escaping (ConnectionChoice) -> Void
+  ) {
+    popUp(choices, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY : 0), in: view, apply: apply)
+  }
+
+  static func popUp(
+    _ choices: [ConnectionChoice], at point: NSPoint, in view: NSView,
+    apply: @escaping (ConnectionChoice) -> Void
+  ) {
+    if choices.count == 1, let only = choices.first {
+      apply(only)
+      return
+    }
+    let menu = NSMenu()
+    if choices.isEmpty {
+      let item = NSMenuItem(title: "Nothing in the Store fits", action: nil, keyEquivalent: "")
+      item.isEnabled = false
+      menu.addItem(item)
+    }
+    for choice in choices {
+      if choice.title == "New Action…", menu.items.count > 0 { menu.addItem(.separator()) }
+      menu.addItem(ClosureMenuItem(title: choice.title) { apply(choice) })
+    }
+    menu.popUp(positioning: nil, at: point, in: view)
+  }
+}
+
+/// A menu item that runs a closure.
+private final class ClosureMenuItem: NSMenuItem {
+  private let handler: () -> Void
+
+  init(title: String, handler: @escaping () -> Void) {
+    self.handler = handler
+    super.init(title: title, action: #selector(run), keyEquivalent: "")
+    target = self
+  }
+
+  @available(*, unavailable)
+  required init(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+  @objc private func run() { handler() }
 }

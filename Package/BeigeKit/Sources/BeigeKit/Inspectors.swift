@@ -45,6 +45,9 @@ struct InspectorPanel: View {
             let item = menu.items.first(where: { $0.id == itemId })
           {
             menuItemInspector(item, in: menu)
+            if !item.isSeparator {
+              ConnectionsSection(store: store, source: .menuItem(menuId: menuId, itemId: itemId))
+            }
           }
 
         case .api, .apiOperation:
@@ -63,15 +66,11 @@ struct InspectorPanel: View {
             ViewPropertyInspector(
               selectedView: view,
               heading: "Prototype View",
-              bindings: nil,
-              actions: nil,
               prototypeViews: Array(store.prototypeViews),
               onRename: { store.send(.renamePrototypeView(id: id, name: $0)) },
               onPropertiesChanged: {
                 store.send(.updatePrototypeViewProperties(viewId: id, properties: $0))
-              },
-              onBindingChanged: nil,
-              onActionChanged: nil
+              }
             )
             Divider()
             LayoutInspectorView(
@@ -126,20 +125,13 @@ struct InspectorPanel: View {
             ViewPropertyInspector(
               selectedView: view,
               heading: "View",
-              bindings: store.bindings,
-              actions: store.actions,
               prototypeViews: Array(store.prototypeViews),
               onRename: { store.send(.renameView(windowId: windowId, viewId: viewId, name: $0)) },
               onPropertiesChanged: {
                 store.send(.updateProperties(windowId: windowId, viewId: viewId, properties: $0))
-              },
-              onBindingChanged: {
-                store.send(.updateBindingId(windowId: windowId, viewId: viewId, bindingId: $0))
-              },
-              onActionChanged: {
-                store.send(.updateActionId(windowId: windowId, viewId: viewId, actionId: $0))
               }
             )
+            ConnectionsSection(store: store, source: .view(windowId: windowId, viewId: viewId))
             Divider()
             LayoutInspectorView(
               layout: view.layout,
@@ -269,13 +261,6 @@ struct InspectorPanel: View {
             )
             .frame(width: 80)
           }
-          InspectorPickerRow(
-            "Action",
-            selection: item.actionId ?? "",
-            options: [""] + menuActionIds(including: item.actionId),
-            title: { $0.isEmpty ? "None" : $0 },
-            onChange: { send(.menuItemActionIdChanged(menuId: menu.id, itemId: item.id, actionId: $0.isEmpty ? nil : $0)) }
-          )
           InspectorToggleRow(
             "Enabled",
             isOn: Binding(
@@ -307,18 +292,6 @@ struct InspectorPanel: View {
         send(.deleteItemButtonTapped)
       }
     }
-  }
-
-  /// Action IDs used anywhere in the menus or declared by the app's reducers.
-  private func menuActionIds(including current: String?) -> [String] {
-    var ids = Set(store.actions.map(\.id))
-    for menu in store.menuEditor.menus {
-      for item in menu.items {
-        if let id = item.actionId, !id.isEmpty { ids.insert(id) }
-      }
-    }
-    if let current, !current.isEmpty { ids.insert(current) }
-    return ids.sorted()
   }
 
   // MARK: - Window
@@ -384,13 +357,9 @@ private enum CellTypeSelection: Hashable {
 struct ViewPropertyInspector: View {
   let selectedView: ViewDefinition
   let heading: String
-  let bindings: [BindingDefinition]?
-  let actions: [ActionDefinition]?
   let prototypeViews: [ViewDefinition]
   let onRename: (String) -> Void
   let onPropertiesChanged: (ViewProperties) -> Void
-  let onBindingChanged: ((String?) -> Void)?
-  let onActionChanged: ((String?) -> Void)?
 
   @Environment(\.design) var ds
   @State private var expandedColumns: Set<Int> = []
@@ -483,10 +452,6 @@ struct ViewPropertyInspector: View {
           InspectorNumberRow(label: "Day", value: intBinding(\.day, default: 1), range: 1...31)
         }
 
-        if let onBindingChanged, let onActionChanged {
-          Divider()
-          connections(onBindingChanged: onBindingChanged, onActionChanged: onActionChanged)
-        }
       }
     }
   }
@@ -498,49 +463,6 @@ struct ViewPropertyInspector: View {
       options: [0, 1, 2],
       title: { ["None", "Single", "Multiple"][$0] },
       onChange: { mode in update { $0.selectionMode = mode } }
-    )
-  }
-
-  // MARK: - Binding / Action
-
-  @ViewBuilder
-  private func connections(
-    onBindingChanged: @escaping (String?) -> Void,
-    onActionChanged: @escaping (String?) -> Void
-  ) -> some View {
-    let bindingTitles = Dictionary(
-      (bindings ?? []).map { ($0.id, "\($0.id) (\($0.type.rawValue))") },
-      uniquingKeysWith: { first, _ in first }
-    )
-    InspectorPickerRow(
-      "Binding",
-      selection: selectedView.bindingId ?? "",
-      options: [""] + (bindings ?? []).map(\.id),
-      title: { $0.isEmpty ? "None" : bindingTitles[$0] ?? $0 },
-      onChange: { onBindingChanged($0.isEmpty ? nil : $0) }
-    )
-
-    let sortedActions = (actions ?? []).sorted {
-      // Namespaced actions first (alphabetical), root-level app actions last.
-      switch ($0.reducerNamespace, $1.reducerNamespace) {
-      case (nil, nil): $0.id < $1.id
-      case (nil, _): false
-      case (_, nil): true
-      case let (a?, b?): a == b ? $0.id < $1.id : a < b
-      }
-    }
-    let actionTitles = Dictionary(
-      sortedActions.map { action in
-        (action.id, action.reducerNamespace.map { "\($0) › \(action.id)" } ?? action.id)
-      },
-      uniquingKeysWith: { first, _ in first }
-    )
-    InspectorPickerRow(
-      "Action",
-      selection: selectedView.actionId ?? "",
-      options: [""] + sortedActions.map(\.id),
-      title: { $0.isEmpty ? "None" : actionTitles[$0] ?? $0 },
-      onChange: { onActionChanged($0.isEmpty ? nil : $0) }
     )
   }
 
@@ -769,13 +691,9 @@ private func panelPreview(_ selection: DocumentSelection) -> some View {
   ViewPropertyInspector(
     selectedView: view,
     heading: "Prototype View",
-    bindings: nil,
-    actions: nil,
     prototypeViews: [view],
     onRename: { view.name = $0 },
-    onPropertiesChanged: { view.properties = $0 },
-    onBindingChanged: nil,
-    onActionChanged: nil
+    onPropertiesChanged: { view.properties = $0 }
   )
   .inspectorPreview()
 }
@@ -793,13 +711,9 @@ private struct ViewPropertyInspectorPreview: View {
     ViewPropertyInspector(
       selectedView: view,
       heading: "View",
-      bindings: PreviewDocument.bindings,
-      actions: PreviewDocument.actions,
       prototypeViews: [PreviewDocument.noteCell],
       onRename: { view.name = $0 },
-      onPropertiesChanged: { view.properties = $0 },
-      onBindingChanged: { view.bindingId = $0 },
-      onActionChanged: { view.actionId = $0 }
+      onPropertiesChanged: { view.properties = $0 }
     )
     .inspectorPreview()
   }

@@ -128,6 +128,9 @@ public struct BeigeFeature {
     /// Set when a Store item was just made from a connection, so the
     /// outline starts renaming the selected row (runtime-only).
     public var renamingStoreItem = false
+    /// The connection the pointer is over in the Connections inspector:
+    /// its ends are outlined on the canvas and tinted in the outline.
+    public var connectionHighlight: ConnectionHighlight?
 
     // Build system (runtime-only)
     public var buildStatus: BuildStatus = .idle
@@ -442,8 +445,6 @@ public struct BeigeFeature {
 
     case updateProperties(windowId: String, viewId: String, properties: ViewProperties)
     case updateLayout(windowId: String, viewId: String, layout: YogaLayout)
-    case updateActionId(windowId: String, viewId: String, actionId: String?)
-    case updateBindingId(windowId: String, viewId: String, bindingId: String?)
 
     // Connections (see Connections.swift)
     case connect(ConnectionSource, PlugKind, ConnectionTarget)
@@ -459,6 +460,7 @@ public struct BeigeFeature {
     case deleteAction(id: String)
     case deleteStateField(id: String)
     case storeRenameStarted
+    case connectionHighlightChanged(ConnectionHighlight?)
 
     // OmniBox
     case showOmnibox
@@ -806,24 +808,6 @@ public struct BeigeFeature {
         }
         return .send(.projectDidChange)
 
-      case let .updateActionId(windowId, viewId, actionId):
-        if var views = state.windows[id: windowId]?.views {
-          mutateView(id: viewId, in: &views) { view in
-            view.actionId = actionId
-          }
-          state.windows[id: windowId]?.views = views
-        }
-        return .send(.projectDidChange)
-
-      case let .updateBindingId(windowId, viewId, bindingId):
-        if var views = state.windows[id: windowId]?.views {
-          mutateView(id: viewId, in: &views) { view in
-            view.bindingId = bindingId
-          }
-          state.windows[id: windowId]?.views = views
-        }
-        return .send(.projectDidChange)
-
       // MARK: - Connections
 
       case let .connect(source, plug, target):
@@ -888,6 +872,10 @@ public struct BeigeFeature {
 
       case .storeRenameStarted:
         state.renamingStoreItem = false
+        return .none
+
+      case let .connectionHighlightChanged(highlight):
+        state.connectionHighlight = highlight
         return .none
 
       // MARK: - OmniBox

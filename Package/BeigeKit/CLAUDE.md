@@ -47,6 +47,18 @@ When a document declares bindings or actions, Code Beige also writes C++ sources
 
 Which schema the wiring targets: if the C++ scan finds the schema in the app's own headers, `Wiring.cpp` is written against it and no scaffold is written (it would redefine the app's types). Otherwise the scaffold is the schema, and both files are written.
 
+`Wiring.cpp` finds each connected view (one with an `actionId` or `bindingId`) by its **name** — the CUIv `viewId` — with `findByViewId`, so several views may send one action; connected views need names unique across the document (new and duplicated views get one; the issues list flags clashes). `findByActionId` / `findByBindingId` are still emitted for hand-written `main.cpp`. A text field's action fires on Return (`onSubmit`) and its binding's change action on every edit (`onChange`); a two-way checkbox or text editor skips its Sends, which its change action covers.
+
+## Connections
+
+Wiring is edited the way Interface Builder did it (design: `docs/superpowers/specs/2026-12-01-interface-builder-connections-design.md`):
+
+- **Plugs** (`BeigeModels/Plugs.swift`) — what each view type can connect (Sends, Value, Edits send), the callback parameters, and which actions a plug can fill. The generator and the editor both read it: a connection the editor allows is one the generator wires.
+- **Store** — an outline item (State, Actions, Built-in) for the app's schema. Editable when the document owns the schema (no schema in the app's headers); read-only, but still connectable, when C++ declares it (`schemaOwner`).
+- **Connections** (`BeigeKit/Connections.swift`) — reads and writes the connections the document already stores (`actionId`, `bindingId`, `changeActionId`); `connect` refuses anything `compatibleTargets` doesn't list.
+- **Connections inspector** (`ConnectionsInspector.swift`) — a control's plugs with circles; replaces the old Binding/Action pickers.
+- **Noodles** — Control-drag or right-drag on the canvas, or drag a plug circle; `NoodleOverlay` draws the line, the outline accepts the drop on Store rows, and `connectionChoices` decides what a drop offers.
+
 The **reducer is hand-written app code**, not generated: a `<AppName>Reducer.h` next to `main.cpp` (e.g. `Samples/Gallery/GalleryReducer.h`) holding the `REDUCE` block for the scaffold's actions. `main.cpp` includes both the scaffold and the reducer and creates the `TCA::Store` from it. Hand-written headers that declare no TCA schema (like a lone reducer) are ignored by the C++ source scan, which never syncs the document from an empty parse.
 
 ## Thread Safety
@@ -80,3 +92,5 @@ AppKit calls `snapshot(contentType:)` on a background thread, but TCA's `Store` 
 - Interactive macOS preview simulation (`ClassicRendering` executing behavior)
 - Hot reload
 - `Snd1`/`playSound` built-in (the SDK has no sound layer yet)
+- Noodles from the menu bar editor's canvas (menu items connect through the Connections inspector)
+- Generated wiring for list, outline and column-list Value plugs (shown as manual today)

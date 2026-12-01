@@ -530,4 +530,25 @@ import Testing
     #expect(cpp.contains("a.on = checked;"))
     #expect(cpp.contains("store.send(makeAppAction(a));"))
   }
+
+  // MARK: - View names as the Mac reads them (review I2)
+
+  @Test func aViewNameIsLookedUpInMacRoman() {
+    let p = project(
+      views: [ViewDefinition(type: .button, name: "Café", actionId: "save")],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    // é is 0x8E in Mac OS Roman, as the CUIv resource stores the name.
+    #expect(CppCodeGenerator.generate(from: p).contains(#"findByViewId(content, "Caf\216")"#))
+  }
+
+  @Test func aLongViewNameIsCutWhereTheResourceCutsIt() {
+    let name = String(repeating: "x", count: 300)
+    let p = project(
+      views: [ViewDefinition(type: .button, name: name, actionId: "save")],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("findByViewId(content, \"\(String(repeating: "x", count: 255))\")"))
+  }
 }

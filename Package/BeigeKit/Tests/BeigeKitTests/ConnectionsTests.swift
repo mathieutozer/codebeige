@@ -292,4 +292,12 @@ import Testing
       ])
     #expect(s.actions.first?.cppFields.map(\.name) == ["firstName", "value", "aClass", "firstName2", "aStore"])
   }
+
+  @Test func connectingNamesAViewThatHasNoName() {
+    var button = ViewDefinition(id: "b", type: .button)
+    button.name = ""
+    var s = state(views: [button], actions: [plainAction])
+    s.connect(.view(windowId: windowId, viewId: "b"), .sends, to: .action(id: "save"))
+    #expect(view(s, "b")?.name == "Button")
+  }
 }

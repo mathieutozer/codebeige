@@ -264,6 +264,15 @@ extension BeigeFeature.State {
             let event = view.type == .checkbox ? "its click already sends" : "its edits already send"
             windowIssue(.warning, "Sends never fires: \(event) '\(change)'", view.name, selection)
           }
+          // The wiring finds a connected view by its name, as the Mac reads
+          // it: Mac OS Roman.
+          if !(view.actionId ?? "").isEmpty || !(view.bindingId ?? "").isEmpty {
+            if view.name.isEmpty {
+              windowIssue(.error, "A connected view has no name", view.type.displayName, selection)
+            } else if view.name.data(using: .macOSRoman) == nil {
+              windowIssue(.error, "View name '\(view.name)' can't be written in Mac OS Roman", nil, selection)
+            }
+          }
           if view.type == .button, (view.properties.title ?? "").isEmpty {
             windowIssue(.warning, "Button has no title", view.name, selection)
           }

@@ -192,6 +192,23 @@ import Testing
     #expect(issue.severity == .warning)
   }
 
+  @Test func aConnectedNameTheMacCantSpellIsAnError() throws {
+    let state = state(
+      views: [ViewDefinition(type: .button, name: "保存", actionId: "save")],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    let issue = try #require(first(state, "View name '保存' can't be written in Mac OS Roman"))
+    #expect(issue.severity == .error)
+  }
+
+  @Test func aConnectedViewWithNoNameIsAnError() throws {
+    let state = state(
+      views: [ViewDefinition(type: .button, name: " ", actionId: "save")].map { var v = $0; v.name = ""; return v },
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    #expect(try #require(first(state, "A connected view has no name")).severity == .error)
+  }
+
   // MARK: - action-not-in-cpp (warning, pre-existing)
 
   @Test func anActionMissingFromTheCppIsAWarning() throws {

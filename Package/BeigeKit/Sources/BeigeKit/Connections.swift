@@ -462,9 +462,15 @@ extension BeigeFeature.State {
     }
   }
 
-  /// Rename a view whose name another view in the document also has.
+  /// Name a view that has no name, or rename one whose name another view
+  /// in the document also has.
   private mutating func giveUniqueName(_ source: ConnectionSource) {
     guard let view = sourceView(source) else { return }
+    if view.name.isEmpty {
+      let name = uniqueViewName(view.type.displayName, in: Array(windows), prototypes: Array(prototypeViews))
+      mutateSourceView(source) { $0.name = name }
+      return
+    }
     var count = 0
     forEachWindowView { _, other in if other.name == view.name { count += 1 } }
     for prototype in prototypeViews where prototype.name == view.name { count += 1 }

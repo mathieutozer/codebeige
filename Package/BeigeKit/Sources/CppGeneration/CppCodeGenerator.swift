@@ -749,13 +749,22 @@ public enum CppCodeGenerator {
     return results
   }
 
-  /// A C++ string literal for a view name: quoted, with quotes and
-  /// backslashes escaped.
+  /// A C++ string literal for a view name, matching the `viewId` the CUIv
+  /// resource gives the view: its Mac OS Roman bytes (lossy, as the
+  /// encoder writes them), cut at 255. Bytes outside printable ASCII are
+  /// octal escapes, so the compiler's own character set never matters.
   private static func cppStringLiteral(_ text: String) -> String {
-    let escaped = text
-      .replacingOccurrences(of: "\\", with: "\\\\")
-      .replacingOccurrences(of: "\"", with: "\\\"")
-    return "\"\(escaped)\""
+    let bytes = Array(text.data(using: .macOSRoman, allowLossyConversion: true) ?? Data(text.utf8)).prefix(255)
+    var literal = "\""
+    for byte in bytes {
+      switch byte {
+      case UInt8(ascii: "\""): literal += "\\\""
+      case UInt8(ascii: "\\"): literal += "\\\\"
+      case 0x20...0x7E: literal += String(UnicodeScalar(byte))
+      default: literal += "\\" + String(format: "%03o", byte)
+      }
+    }
+    return literal + "\""
   }
 
   // MARK: - Helpers

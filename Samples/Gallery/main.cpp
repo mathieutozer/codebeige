@@ -8,10 +8,12 @@
  * State and actions come from Generated/GalleryTCA.h, the TCA scaffold
  * Code Beige writes from the document's bindings and actions: the
  * status line's text is the state, the tabs, date picker, column list
- * and pop-up menu report their events as actions, and the reducer
- * (in the scaffold) keeps the status text current. The views reach the
- * store through Generated/Wiring.cpp's wireBindings and wireMenuBar,
- * so there is no hand-written FindView glue here.
+ * and pop-up menu report their events as actions. The scaffold is
+ * schema only — Code Beige regenerates it — so the reducer that keeps
+ * the status text current is hand-written in GalleryReducer.h, next to
+ * this file, and included below. The views reach the store through
+ * Generated/Wiring.cpp's wireBindings and wireMenuBar, so there is no
+ * hand-written FindView glue here.
  */
 
 #include "ClassicUI.h"
@@ -20,6 +22,7 @@
 #include "SerialDebug.h"
 
 #include "Generated/GalleryTCA.h"
+#include "GalleryReducer.h"
 #include "Generated/Wiring.cpp"
 
 #include <Quickdraw.h>
@@ -92,8 +95,9 @@ static int galleryMain() {
     }
 
     // The document's state (Generated/GalleryTCA.h) starts on the status
-    // line the window title's CUIw gives the app; the reducer keeps it
-    // current as the views send their actions.
+    // line the window title's CUIw gives the app; the hand-written
+    // reducer (GalleryReducer.h) keeps it current as the views send
+    // their actions.
     GalleryState state;
     state.statusText = "Every ClassicUI view, built from the Classic SDK checkout.";
     TCA::Store<GalleryState, GalleryAction> store(state, GalleryReducer);

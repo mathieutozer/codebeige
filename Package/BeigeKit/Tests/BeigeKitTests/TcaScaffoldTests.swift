@@ -69,7 +69,7 @@ import Testing
     #expect(scaffold.contains("bool flag = false;"))
     #expect(scaffold.contains("float ratio = 0.0f;"))
     #expect(scaffold.contains("std::vector<std::string> items;"))
-    #expect(scaffold.contains("// TODO: real element type"))
+    #expect(scaffold.contains("the element type is a guess"))
     #expect(scaffold.contains("struct NotesChanged {"))
     #expect(scaffold.contains("struct TabChanged {"))
     #expect(scaffold.contains("struct Quit {"))
@@ -77,11 +77,31 @@ import Testing
     #expect(scaffold.contains("namespace Lists {"))
     #expect(scaffold.contains("using ListsAction = std::variant<Selected>;"))
     #expect(scaffold.contains("inline GalleryAction makeAppAction(Lists::Selected child) {"))
-    #expect(scaffold.contains("REDUCE(GalleryAction, action)"))
-    #expect(scaffold.contains("ON(NotesChanged) {"))
-    #expect(scaffold.contains("ON(Lists::ListsAction) {"))
-    #expect(scaffold.contains("REDUCE_END(action);"))
     #expect(TcaScaffoldGenerator.fileName(for: "Gallery") == "GalleryTCA.h")
+  }
+
+  @Test func theScaffoldHasNoReducerOrTodoContent() throws {
+    // The scaffold is schema only: fully regenerable from the document,
+    // so it carries no reducer block and no TODOs — the behavior is
+    // hand-written app code next to main.cpp (GalleryReducer.h in the
+    // Gallery sample).
+    let scaffold = try #require(TcaScaffoldGenerator.generate(from: project))
+    #expect(!scaffold.contains("TODO"))
+    #expect(!scaffold.contains("REDUCE"))
+    #expect(!scaffold.contains("TCA::Effect"))
+
+    // The degenerate scaffolds (no bindings, actions without C++ types,
+    // or bindings with no actions) are TODO-free too.
+    var noTypes = BeigeProject(appInfo: AppInfo(name: "X"))
+    noTypes.actions = [ActionDefinition(id: "a")]
+    let noTypesScaffold = try #require(TcaScaffoldGenerator.generate(from: noTypes))
+    #expect(!noTypesScaffold.contains("TODO"))
+    #expect(!noTypesScaffold.contains("REDUCE"))
+    var noActions = BeigeProject(appInfo: AppInfo(name: "X"))
+    noActions.bindings = [BindingDefinition(id: "status", type: .text, cppStateField: "statusText")]
+    let noActionsScaffold = try #require(TcaScaffoldGenerator.generate(from: noActions))
+    #expect(!noActionsScaffold.contains("TODO"))
+    #expect(!noActionsScaffold.contains("REDUCE"))
   }
 
   @Test func theScaffoldReParsesToTheSameStateAndActions() throws {

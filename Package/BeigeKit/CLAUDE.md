@@ -38,6 +38,15 @@ Sources/
 - **MENU** resources — Individual menus with items, shortcuts, enable flags (`0x7FFFFFFF` convention)
 - Apple menu (ID 128) gets special handling with `apple` menuType
 
+## C++ Generation
+
+When a document declares bindings or actions, Code Beige also writes C++ sources to `Generated/`:
+
+- **`Wiring.cpp`** — view↔store wiring (`wireBindings`, `wireMenuBar`)
+- **`<AppName>TCA.h`** — the TCA scaffold: schema only (state struct, action structs, action variant, `makeAppAction` overloads). Fully regenerated from the document on every change, so it holds nothing hand-written — no reducer, no TODOs
+
+The **reducer is hand-written app code**, not generated: a `<AppName>Reducer.h` next to `main.cpp` (e.g. `Samples/Gallery/GalleryReducer.h`) holding the `REDUCE` block for the scaffold's actions. `main.cpp` includes both the scaffold and the reducer and creates the `TCA::Store` from it. Hand-written headers that declare no TCA schema (like a lone reducer) are ignored by the C++ source scan, which never syncs the document from an empty parse.
+
 ## Thread Safety
 
 AppKit calls `snapshot(contentType:)` on a background thread, but TCA's `Store` requires main-actor isolation. The document uses:

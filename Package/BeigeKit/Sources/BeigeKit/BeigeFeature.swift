@@ -215,8 +215,10 @@ public struct BeigeFeature {
 
     /// The TCA scaffold header (`Generated/<AppName>TCA.h`): the C++ state
     /// struct and action types for the document's bindings and actions, so
-    /// a from-scratch app has something to wire and reduce. Nil when the
-    /// document declares neither.
+    /// a from-scratch app has something to wire. Schema only — the
+    /// reducer is hand-written app code in `<AppName>Reducer.h` next to
+    /// main.cpp, which main.cpp includes and passes to the store. Nil
+    /// when the document declares neither.
     public var generatedTca: String? {
       TcaScaffoldGenerator.generate(
         from: project,
@@ -943,6 +945,10 @@ public struct BeigeFeature {
         }
 
       case let .cppSourceScanned(result):
+        // Nothing discovered: the app's headers declare no TCA schema
+        // (for example, only a hand-written reducer next to main.cpp).
+        // Leave the document's actions and bindings alone.
+        guard !result.actions.isEmpty || !result.stateFields.isEmpty else { return .none }
         state.discoveredCpp = result
         // Auto-sync actions and bindings from discovered C++
         return .merge(

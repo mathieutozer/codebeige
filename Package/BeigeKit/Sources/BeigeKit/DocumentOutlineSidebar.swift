@@ -1167,10 +1167,11 @@ final class OutlineCoordinator: NSObject,
         let choices = connectionChoices?(payload, node.item.documentSelection), !choices.isEmpty,
         let onConnectionChoice
       else { return false }
-      // One choice connects; several ask, in a menu where it was dropped
-      // (after the drag has finished, so the menu can track the mouse).
+      // One choice connects; several ask, in a menu where it was dropped,
+      // once the drag has ended: a menu or rename started inside the drop
+      // runs in the drag's event loop and loses the keys that follow.
       let point = outlineView.convert(info.draggingLocation, from: nil)
-      DispatchQueue.main.async {
+      NoodleOverlay.shared.afterDrag {
         ConnectionMenu.popUp(choices, at: point, in: outlineView, apply: onConnectionChoice)
       }
       return true

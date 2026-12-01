@@ -17,6 +17,7 @@ public final class NoodleOverlay {
   /// Start drawing from a point (screen coordinates) over a window.
   public func begin(from screenPoint: NSPoint, over parent: NSWindow) {
     end()
+    followUps.begin()
     let overlay = NSWindow(contentRect: parent.frame, styleMask: .borderless, backing: .buffered, defer: false)
     overlay.isOpaque = false
     overlay.backgroundColor = .clear
@@ -50,11 +51,46 @@ public final class NoodleOverlay {
   }
 
   public func end() {
+    for work in followUps.end() { DispatchQueue.main.async(execute: work) }
     guard let window else { return }
     parent?.removeChildWindow(window)
     window.orderOut(nil)
     self.window = nil
     parent = nil
+  }
+
+  /// Run `work` once the connection drag has ended, or now if none is under
+  /// way. A drop target uses it for what follows the drop (a menu, a
+  /// rename): AppKit delivers the drop from inside the drag's own event
+  /// loop, which also drains the main queue, so a menu shown from there runs
+  /// before the drag has finished and the keys typed after it go astray.
+  public func afterDrag(_ work: @escaping @MainActor () -> Void) {
+    if let now = followUps.add(work) { DispatchQueue.main.async(execute: now) }
+  }
+
+  private var followUps = DragFollowUps()
+}
+
+/// Work waiting for a drag to end (see `NoodleOverlay.afterDrag`).
+struct DragFollowUps {
+  private var isDragging = false
+  private var pending: [@MainActor () -> Void] = []
+
+  mutating func begin() { isDragging = true }
+
+  /// The work to run now when no drag is under way; otherwise nil, and the
+  /// work waits for `end()`.
+  mutating func add(_ work: @escaping @MainActor () -> Void) -> (@MainActor () -> Void)? {
+    guard isDragging else { return work }
+    pending.append(work)
+    return nil
+  }
+
+  /// The drag ended: the work that waited for it, once.
+  mutating func end() -> [@MainActor () -> Void] {
+    isDragging = false
+    defer { pending = [] }
+    return pending
   }
 }
 

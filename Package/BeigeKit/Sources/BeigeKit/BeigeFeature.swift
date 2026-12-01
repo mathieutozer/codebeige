@@ -648,13 +648,13 @@ public struct BeigeFeature {
       // MARK: - View Mutations
 
       case let .addRootView(windowId, type):
-        let view = ViewDefinition(type: type)
+        let view = ViewDefinition(type: type, name: state.newViewName(for: type))
         state.windows[id: windowId]?.views.append(view)
         state.selection = .view(windowId: windowId, viewId: view.id)
         return .send(.projectDidChange)
 
       case let .insertChild(windowId, parentId, type):
-        let child = ViewDefinition(type: type)
+        let child = ViewDefinition(type: type, name: state.newViewName(for: type))
         if var views = state.windows[id: windowId]?.views {
           mutateView(id: parentId, in: &views) { parent in
             parent.children.append(child)
@@ -730,7 +730,7 @@ public struct BeigeFeature {
       // MARK: - Prototype View Mutations
 
       case let .addPrototypeView(type):
-        let view = ViewDefinition(type: type)
+        let view = ViewDefinition(type: type, name: state.newViewName(for: type))
         state.prototypeViews.append(view)
         state.selection = .prototypeView(id: view.id)
         return .send(.projectDidChange)
@@ -994,13 +994,20 @@ public struct BeigeFeature {
           state.bindings.map { ($0.cppStateField, $0.id) },
           uniquingKeysWith: { first, _ in first }
         )
+        // The document's own half of a binding: C++ declares the field, the
+        // document says which action its edits send. Keep it across rescans.
+        let changeActions = Dictionary(
+          state.bindings.compactMap { b in b.changeActionId.map { (b.cppStateField, $0) } },
+          uniquingKeysWith: { first, _ in first }
+        )
         let newBindings = discovered.stateFields.map { field in
           let stateField = field.statePath ?? field.name
           return BindingDefinition(
             id: field.name,
             type: field.bindingType,
             description: "\(field.cppType) \(field.name)",
-            cppStateField: stateField
+            cppStateField: stateField,
+            changeActionId: changeActions[stateField]
           )
         }
         var idMapping: [String: String] = [:]
@@ -1164,7 +1171,12 @@ public struct BeigeFeature {
         switch state.selection {
         case .window(let id):
           guard let window = state.windows[id: id] else { return .none }
-          let copiedViews = window.views.map { deepCopyView($0) }
+          var taken = Set(state.allViewNames)
+          let copiedViews = window.views.map { view in
+            var copy = deepCopyView(view)
+            renameUniquely(&copy, taken: &taken)
+            return copy
+          }
           let newWindow = WindowDefinition(
             title: window.title + " Copy",
             width: window.width,
@@ -1183,7 +1195,9 @@ public struct BeigeFeature {
           guard var views = state.windows[id: windowId]?.views,
             let original = findView(id: viewId, in: views)
           else { return .none }
-          let clone = deepCopyView(original)
+          var clone = deepCopyView(original)
+          var taken = Set(state.allViewNames)
+          renameUniquely(&clone, taken: &taken)
           insertAfterView(id: viewId, clone: clone, in: &views)
           state.windows[id: windowId]?.views = views
           state.selection = .view(windowId: windowId, viewId: clone.id)
@@ -1191,7 +1205,9 @@ public struct BeigeFeature {
 
         case .prototypeView(let id):
           guard let original = state.prototypeViews[id: id] else { return .none }
-          let clone = deepCopyView(original)
+          var clone = deepCopyView(original)
+          var taken = Set(state.allViewNames)
+          renameUniquely(&clone, taken: &taken)
           state.prototypeViews.append(clone)
           state.selection = .prototypeView(id: clone.id)
           return .send(.projectDidChange)

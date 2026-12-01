@@ -253,6 +253,17 @@ extension BeigeFeature.State {
           {
             windowIssue(.warning, "Edits never reach the state: the binding has no change action", view.name, selection)
           }
+          // A checkbox's click and a text editor's edits are its one event;
+          // once the binding sends a change action, its Sends never fires.
+          if let action = view.actionId, !action.isEmpty,
+            view.type == .checkbox || view.type == .textEditor,
+            let bindingId = view.bindingId,
+            let change = bindings.first(where: { $0.id.caseInsensitiveCompare(bindingId) == .orderedSame })?
+              .changeActionId, !change.isEmpty
+          {
+            let event = view.type == .checkbox ? "its click already sends" : "its edits already send"
+            windowIssue(.warning, "Sends never fires: \(event) '\(change)'", view.name, selection)
+          }
           if view.type == .button, (view.properties.title ?? "").isEmpty {
             windowIssue(.warning, "Button has no title", view.name, selection)
           }
@@ -276,34 +287,24 @@ extension BeigeFeature.State {
         )
       )
     }
-    // Two views may not claim the same id: the wiring finds the first one
-    // and the other silently never fires. Binding ids match the way the
-    // generator matches them (case-insensitively); action ids exactly.
-    func reportDuplicates(_ extract: (ViewDefinition) -> String?, _ label: String, caseInsensitive: Bool, group: String, groupSymbol: String) {
-      var seen: [String: (display: String, count: Int)] = [:]
-      for view in allWindowViews {
-        guard let id = extract(view), !id.isEmpty else { continue }
-        let key = caseInsensitive ? id.lowercased() : id
-        if var entry = seen[key] {
-          entry.count += 1
-          seen[key] = entry
-        } else {
-          seen[key] = (display: id, count: 1)
-        }
-      }
-      for entry in seen.values.sorted(by: { $0.display < $1.display }) where entry.count > 1 {
-        issues.append(
-          ProjectIssue(
-            severity: .warning,
-            message: "\(entry.count) views use \(label) '\(entry.display)'",
-            group: group, groupSymbol: groupSymbol, detail: nil,
-            target: .document(.app)
-          )
+    // The generated wiring finds a connected view by its name, across every
+    // window, so a connected view's name must be the only one of its kind:
+    // the lookup would find whichever comes first. Several views may send
+    // the same action or show the same binding.
+    var viewsByName: [String: [ViewDefinition]] = [:]
+    for view in allWindowViews { viewsByName[view.name, default: []].append(view) }
+    for (name, views) in viewsByName.sorted(by: { $0.key < $1.key }) where views.count > 1 {
+      let connected = views.contains { !($0.actionId ?? "").isEmpty || !($0.bindingId ?? "").isEmpty }
+      guard connected else { continue }
+      issues.append(
+        ProjectIssue(
+          severity: .error,
+          message: "\(views.count) views are named '\(name)'",
+          group: "Views", groupSymbol: "square.on.square", detail: name,
+          target: .document(.app)
         )
-      }
+      )
     }
-    reportDuplicates({ $0.actionId }, "action", caseInsensitive: false, group: "Actions", groupSymbol: "bolt")
-    reportDuplicates({ $0.bindingId }, "binding", caseInsensitive: true, group: "Bindings", groupSymbol: "arrow.left.arrow.right")
 
     // C++ (only once Code Beige has read main.cpp)
     if let cpp = discoveredCpp {

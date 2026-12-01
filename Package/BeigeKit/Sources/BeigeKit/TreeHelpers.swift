@@ -157,3 +157,60 @@ func remapBindingIds(
     remapBindingIds(mapping, in: &views[index].children)
   }
 }
+
+// MARK: - Unique View Names
+
+/// Every view name in the document: its windows' views and the prototype
+/// views, at every depth.
+func allViewNames(windows: [WindowDefinition], prototypes: [ViewDefinition]) -> Set<String> {
+  var names = Set<String>()
+  func visit(_ view: ViewDefinition) {
+    names.insert(view.name)
+    view.children.forEach(visit)
+  }
+  windows.forEach { $0.views.forEach(visit) }
+  prototypes.forEach(visit)
+  return names
+}
+
+/// A view name no other view in the document has: `base` when it's free,
+/// otherwise `base 2`, `base 3`… (counting on from a number `base` already
+/// ends in, so a copy of "Save 2" is "Save 3"). The generated wiring finds a
+/// connected view by its name, so names must not repeat.
+func uniqueViewName(_ base: String, in windows: [WindowDefinition], prototypes: [ViewDefinition]) -> String {
+  uniqueViewName(base, taken: allViewNames(windows: windows, prototypes: prototypes))
+}
+
+func uniqueViewName(_ base: String, taken: Set<String>) -> String {
+  guard taken.contains(base) else { return base }
+  var stem = base
+  var number = 2
+  if let space = base.lastIndex(of: " "), let n = Int(base[base.index(after: space)...]), n >= 2 {
+    stem = String(base[..<space])
+    number = n + 1
+  }
+  while taken.contains("\(stem) \(number)") { number += 1 }
+  return "\(stem) \(number)"
+}
+
+/// Rename a copied view tree so every view in it has a name not in `taken`,
+/// adding each new name to `taken`.
+func renameUniquely(_ view: inout ViewDefinition, taken: inout Set<String>) {
+  view.name = uniqueViewName(view.name, taken: taken)
+  taken.insert(view.name)
+  for index in view.children.indices {
+    renameUniquely(&view.children[index], taken: &taken)
+  }
+}
+
+extension BeigeFeature.State {
+  /// Every view name in the document (windows and prototype views).
+  var allViewNames: [String] {
+    Array(BeigeKit.allViewNames(windows: Array(windows), prototypes: Array(prototypeViews)))
+  }
+
+  /// A name for a new view that no other view in the document has.
+  func newViewName(for type: ViewType) -> String {
+    uniqueViewName(type.displayName, in: Array(windows), prototypes: Array(prototypeViews))
+  }
+}

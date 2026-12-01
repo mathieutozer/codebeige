@@ -137,27 +137,59 @@ import Testing
     #expect(first(state, "Edits never reach the state: the binding has no change action") == nil)
   }
 
-  // MARK: - duplicate-id (warning)
+  // MARK: - connected names (error)
 
-  @Test func duplicateActionIdsAreAWarning() throws {
+  @Test func manyViewsMaySendOneAction() {
     let state = state(
       views: [
         ViewDefinition(type: .button, name: "A", actionId: "go"),
         ViewDefinition(type: .button, name: "B", actionId: "go"),
-      ]
+      ],
+      actions: [ActionDefinition(id: "go", cppTypeName: "Go")]
     )
-    let issue = try #require(first(state, "2 views use action 'go'"))
-    #expect(issue.severity == .warning)
+    #expect(!state.documentIssues.contains { $0.message.contains("views use") || $0.message.contains("named") })
   }
 
-  @Test func duplicateBindingIdsMatchCaseInsensitively() {
+  @Test func renamingAConnectedViewToATakenNameIsAnError() throws {
+    var state = BeigeFeature.State()
+    state.actions = [ActionDefinition(id: "save", cppTypeName: "Save")]
+    state.windows = [
+      .defaultWindow(title: "One", views: [ViewDefinition(type: .button, name: "Save", actionId: "save")]),
+      .defaultWindow(title: "Two", views: [ViewDefinition(type: .button, name: "Save", actionId: "save")]),
+    ]
+    let issue = try #require(first(state, "2 views are named 'Save'"))
+    #expect(issue.severity == .error)
+  }
+
+  @Test func aConnectedViewSharingANameWithAnUnconnectedOneIsAnError() {
     let state = state(
       views: [
-        ViewDefinition(type: .textField, name: "A", bindingId: "name"),
-        ViewDefinition(type: .textField, name: "B", bindingId: "NAME"),
+        ViewDefinition(type: .button, name: "Save"),
+        ViewDefinition(type: .button, name: "Save", actionId: "save"),
+      ],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    #expect(first(state, "2 views are named 'Save'")?.severity == .error)
+  }
+
+  @Test func unconnectedDuplicateNamesAreFine() {
+    let state = state(
+      views: [ViewDefinition(type: .button, name: "Button"), ViewDefinition(type: .button, name: "Button")]
+    )
+    #expect(first(state, "2 views are named 'Button'") == nil)
+  }
+
+  @Test func aTwoWayCheckboxThatAlsoSendsIsAWarning() throws {
+    let state = state(
+      views: [ViewDefinition(type: .checkbox, name: "Enabled", bindingId: "enabled", actionId: "toggled")],
+      bindings: [BindingDefinition(id: "enabled", type: .boolean, cppStateField: "enabled", changeActionId: "enabledChanged")],
+      actions: [
+        ActionDefinition(id: "toggled", cppTypeName: "Toggled", cppFields: [CppField(name: "on", cppType: "bool")]),
+        ActionDefinition(id: "enabledChanged", cppTypeName: "EnabledChanged", cppFields: [CppField(name: "on", cppType: "bool")]),
       ]
     )
-    #expect(first(state, "2 views use binding 'name'") != nil)
+    let issue = try #require(first(state, "Sends never fires: its click already sends 'enabledChanged'"))
+    #expect(issue.severity == .warning)
   }
 
   // MARK: - action-not-in-cpp (warning, pre-existing)

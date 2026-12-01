@@ -1257,6 +1257,10 @@ public struct BeigeFeature {
           return .send(.menuEditor(.deleteMenuButtonTapped))
         case .menuItem:
           return .send(.menuEditor(.deleteItemButtonTapped))
+        case .storeStateField(let id):
+          return .send(.deleteStateField(id: id))
+        case .storeAction(let id):
+          return .send(.deleteAction(id: id))
         default:
           return .none
         }

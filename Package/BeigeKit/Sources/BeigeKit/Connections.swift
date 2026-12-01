@@ -51,6 +51,14 @@ extension BeigeFeature.State {
     return .cpp(stateTypeName: discoveredCpp.stateTypeName ?? "AppState")
   }
 
+  /// The C++ state type's name: the app's own, or the scaffold's.
+  var storeStateTypeName: String {
+    switch schemaOwner {
+    case .cpp(let name): name
+    case .document: SourceIdentifier.pascalCase(appInfo.name) + "State"
+    }
+  }
+
   func plugs(of source: ConnectionSource) -> [PlugSpec] {
     switch source {
     case .view:
@@ -314,6 +322,55 @@ extension BeigeFeature.State {
     }
   }
 
+  // MARK: - Showing
+
+  /// A control's name as the inspector lists it: a view's name, or a menu
+  /// item's title with its menu ("File › Quit").
+  func displayName(of source: ConnectionSource) -> String {
+    switch source {
+    case .view:
+      return sourceView(source)?.name ?? "?"
+    case let .menuItem(menuId, _):
+      let menu = menuEditor.menus[id: menuId]
+      let menuTitle = menu?.menuType == .apple ? "Apple" : (menu?.title ?? "?")
+      return "\(menuTitle) › \(sourceMenuItem(source)?.title ?? "?")"
+    }
+  }
+
+  /// The SF Symbol for a control: its view type's, or a menu item's.
+  func systemImage(of source: ConnectionSource) -> String {
+    switch source {
+    case .view: sourceView(source)?.type.systemImage ?? "questionmark.square"
+    case .menuItem: "filemenu.and.selection"
+    }
+  }
+
+  /// What a Store item is called in the inspector.
+  func displayName(of target: ConnectionTarget) -> String {
+    switch target {
+    case let .action(id): id
+    case let .builtin(builtin): builtin.displayName
+    case let .stateField(bindingId): bindingId
+    }
+  }
+
+  /// The outline selection that shows a control.
+  static func selection(for source: ConnectionSource) -> DocumentSelection {
+    switch source {
+    case let .view(windowId, viewId): .view(windowId: windowId, viewId: viewId)
+    case let .menuItem(menuId, itemId): .menuItem(menuId: menuId, itemId: itemId)
+    }
+  }
+
+  /// The outline selection that shows a Store item.
+  static func selection(for target: ConnectionTarget) -> DocumentSelection {
+    switch target {
+    case let .action(id): .storeAction(id: id)
+    case let .builtin(builtin): .storeBuiltin(builtin)
+    case let .stateField(bindingId): .storeStateField(id: bindingId)
+    }
+  }
+
   // MARK: - Plumbing
 
   private func target(of source: ConnectionSource, _ plug: PlugKind) -> ConnectionTarget? {
@@ -436,6 +493,17 @@ extension BeigeFeature.State {
       var views = window.views
       visit(&views)
       windows[id: window.id]?.views = views
+    }
+  }
+}
+
+extension PlugKind {
+  /// The plug's label in the Connections inspector.
+  var title: String {
+    switch self {
+    case .sends: "Sends"
+    case .value: "Value"
+    case .editsSend: "Edits send"
     }
   }
 }

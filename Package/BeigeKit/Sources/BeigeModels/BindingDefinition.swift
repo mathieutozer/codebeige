@@ -62,3 +62,17 @@ public struct BindingDefinition: Codable, Equatable, Identifiable, Sendable {
     case treeController
   }
 }
+
+extension BindingDefinition.BindingType {
+  /// The SF Symbol a state field of this type shows in the Store.
+  public var systemImage: String {
+    switch self {
+    case .text: "textformat"
+    case .boolean: "checkmark.square"
+    case .integer, .float: "number"
+    case .list: "list.bullet"
+    case .arrayController: "list.bullet.rectangle"
+    case .treeController: "list.bullet.indent"
+    }
+  }
+}

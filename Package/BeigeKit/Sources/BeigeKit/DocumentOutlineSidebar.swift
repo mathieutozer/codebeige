@@ -23,6 +23,13 @@ enum OutlineItem {
   case sourceFile(String)
   case icons
   case icon(IconDefinition)
+  /// The Store and its rows. `editable` is false when the app's own C++
+  /// declares the schema: the rows are shown, but not renamed or deleted.
+  case store(stateTypeName: String)
+  case storeGroup(StoreGroup)
+  case storeStateField(BindingDefinition, editable: Bool)
+  case storeAction(ActionDefinition, editable: Bool)
+  case storeBuiltin(BuiltinAction)
 
   var id: String {
     switch self {
@@ -41,6 +48,11 @@ enum OutlineItem {
     case .sourceFile(let path): "file:\(path)"
     case .icons: "##icons"
     case .icon(let icon): "icon:\(icon.id)"
+    case .store: "##store"
+    case .storeGroup(let group): "##store.\(group.rawValue)"
+    case .storeStateField(let binding, _): "state:\(binding.id)"
+    case .storeAction(let action, _): "action:\(action.id)"
+    case .storeBuiltin(let builtin): "builtin:\(builtin.rawValue)"
     }
   }
 
@@ -60,6 +72,11 @@ enum OutlineItem {
     case .sourceFile(let path): .sourceFile(path: path)
     case .icons: .icons
     case .icon(let icon): .icon(id: icon.id)
+    case .store: .store
+    case .storeGroup(let group): .storeGroup(group)
+    case .storeStateField(let binding, _): .storeStateField(id: binding.id)
+    case .storeAction(let action, _): .storeAction(id: action.id)
+    case .storeBuiltin(let builtin): .storeBuiltin(builtin)
     }
   }
 }
@@ -97,6 +114,32 @@ extension OutlineItem {
       ("Icons", "photo.on.rectangle")
     case .icon(let icon):
       (icon.name, icon.fileType == "APPL" ? "app.dashed" : "photo")
+    case .store:
+      ("Store", "cube")
+    case .storeGroup(.state):
+      ("State", "tray.full")
+    case .storeGroup(.actions):
+      ("Actions", "bolt")
+    case .storeGroup(.builtins):
+      ("Built-in", "gearshape")
+    case .storeStateField(let binding, _):
+      (binding.id, binding.type.systemImage)
+    case .storeAction(let action, _):
+      (action.id, "bolt.fill")
+    case .storeBuiltin(let builtin):
+      (builtin.displayName, builtin == .quit ? "power" : "xmark.square")
+    }
+  }
+
+  /// A short note at the end of the row: the state type beside the Store,
+  /// a field's type, an action's payload.
+  var trailingNote: String? {
+    switch self {
+    case .store(let stateTypeName): stateTypeName
+    case .storeStateField(let binding, _): binding.type.rawValue
+    case .storeAction(let action, _):
+      action.cppFields.isEmpty ? nil : action.cppFields.map(\.cppType).joined(separator: ", ")
+    default: nil
     }
   }
 
@@ -104,6 +147,7 @@ extension OutlineItem {
   var isRenamable: Bool {
     switch self {
     case .window, .view, .prototypeView, .icon: true
+    case .storeStateField(_, let editable), .storeAction(_, let editable): editable
     case .menu(let m): m.menuType != .apple
     case .menuItem(let item, _): !item.isSeparator
     default: false
@@ -130,7 +174,11 @@ func buildOutlineTree(
   graphql: GraphQLConfig? = nil,
   generatesResources: Bool = true,
   sourceFiles: [String] = [],
-  icons: [IconDefinition] = []
+  icons: [IconDefinition] = [],
+  bindings: [BindingDefinition] = [],
+  actions: [ActionDefinition] = [],
+  stateTypeName: String = "AppState",
+  storeEditable: Bool = true
 ) -> [OutlineTreeNode] {
   var nodes: [OutlineTreeNode] = []
 
@@ -163,6 +211,10 @@ func buildOutlineTree(
     }
   }
   nodes.append(apiNode)
+
+  // The Store: the app's state and actions, where connections end
+  nodes.append(
+    buildStoreNode(bindings: bindings, actions: actions, stateTypeName: stateTypeName, editable: storeEditable))
 
   // Icons the build writes into the app's resources
   let iconsNode = OutlineTreeNode(item: .icons)
@@ -255,7 +307,7 @@ enum OutlineScope: String, CaseIterable, Identifiable {
   func includes(_ item: OutlineItem) -> Bool {
     switch (self, item) {
     case (.all, _): true
-    case (.windows, .window), (.windows, .prototypeViews): true
+    case (.windows, .window), (.windows, .prototypeViews), (.windows, .store): true
     case (.menus, .menuBar): true
     case (.api, .api): true
     case (.icons, .icons): true
@@ -277,6 +329,26 @@ func filterOutlineTree(_ nodes: [OutlineTreeNode], scope: OutlineScope, text: St
       || node.item.displayInfo.name.localizedCaseInsensitiveContains(query)
   }
   return scoped.filter(prune)
+}
+
+private func buildStoreNode(
+  bindings: [BindingDefinition], actions: [ActionDefinition], stateTypeName: String, editable: Bool
+) -> OutlineTreeNode {
+  let store = OutlineTreeNode(item: .store(stateTypeName: stateTypeName))
+  func group(_ group: StoreGroup, _ rows: [OutlineItem]) {
+    let node = OutlineTreeNode(item: .storeGroup(group))
+    node.parent = store
+    for row in rows {
+      let child = OutlineTreeNode(item: row)
+      child.parent = node
+      node.children.append(child)
+    }
+    store.children.append(node)
+  }
+  group(.state, bindings.map { .storeStateField($0, editable: editable) })
+  group(.actions, actions.map { .storeAction($0, editable: editable) })
+  group(.builtins, BuiltinAction.allCases.map { .storeBuiltin($0) })
+  return store
 }
 
 private func buildViewNode(from view: ViewDefinition, windowId: String) -> OutlineTreeNode {
@@ -343,6 +415,15 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
   var generatesResources = true
   var sourceFiles: [String] = []
   var icons: [IconDefinition] = []
+  var bindings: [BindingDefinition] = []
+  var actions: [ActionDefinition] = []
+  var stateTypeName = "AppState"
+  /// False when the app's own C++ declares the schema.
+  var storeEditable = true
+  /// Start renaming the selected row (a Store item just made).
+  var renamingStoreItem = false
+  var onStoreRenameStarted: (() -> Void)?
+  var onDeclare: ((_ group: StoreGroup) -> Void)?
   let selection: DocumentSelection?
   var scope: OutlineScope = .all
   var filterText = ""
@@ -374,12 +455,18 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
     coordinator.onWindowReordered = onWindowReordered
     coordinator.onDeleteRequested = onDeleteRequested
     coordinator.onAddOperation = onAddOperation
+    coordinator.onDeclare = onDeclare
+    coordinator.storeEditable = storeEditable
     let nodes = filterOutlineTree(
       buildOutlineTree(
         from: windows, menus: menus, prototypeViews: prototypeViews, graphql: graphqlConfig,
         generatesResources: generatesResources,
         sourceFiles: sourceFiles,
-        icons: icons
+        icons: icons,
+        bindings: bindings,
+        actions: actions,
+        stateTypeName: stateTypeName,
+        storeEditable: storeEditable
       ),
       scope: scope,
       text: filterText
@@ -429,6 +516,14 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
     } else {
       outlineView.deselectAll(nil)
     }
+
+    // A Store item just made from a connection or a menu: rename it now.
+    if renamingStoreItem, let onStoreRenameStarted {
+      DispatchQueue.main.async {
+        coordinator.startEditingSelectedRow()
+        onStoreRenameStarted()
+      }
+    }
   }
 
   /// Everything a row draws, in order, so unchanged trees skip a reload.
@@ -439,6 +534,7 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
       if case .menuItem(let item, _) = node.item { shortcut = item.shortcut ?? "" }
       // An icon's row shows its pixels.
       if case .icon(let icon) = node.item { shortcut = String(icon.family.small.pixels.hashValue) }
+      shortcut += node.item.trailingNote ?? ""
       return ["\(depth)|\(node.item.id)|\(name)|\(icon)|\(shortcut)"]
         + outlineSignature(node.children, depth: depth + 1)
     }
@@ -597,6 +693,8 @@ final class OutlineCoordinator: NSObject,
     )?
   var onWindowReordered: ((_ windowId: String, _ index: Int) -> Void)?
   var onDeleteRequested: ((_ selection: DocumentSelection) -> Void)?
+  var onDeclare: ((_ group: StoreGroup) -> Void)?
+  var storeEditable = true
   var onAddOperation: ((_ type: GraphQLOperation.OperationType) -> Void)?
 
   // Editing state
@@ -722,7 +820,7 @@ final class OutlineCoordinator: NSObject,
     cellView.identifier = NSUserInterfaceItemIdentifier("outlineCell")
 
     let (name, iconName) = nodeDisplayInfo(node.item)
-    var trailing: String?
+    var trailing = node.item.trailingNote
     var isSeparator = false
     if case .menuItem(let item, _) = node.item {
       isSeparator = item.isSeparator
@@ -816,9 +914,50 @@ final class OutlineCoordinator: NSObject,
       return makeOperationContextMenu(op)
     case .prototypeView(let v):
       return makePrototypeViewContextMenu(v)
+    case .store:
+      return makeStoreContextMenu([.state, .actions])
+    case .storeGroup(let group) where group != .builtins:
+      return makeStoreContextMenu([group])
+    case .storeStateField(let binding, true):
+      return makeStoreDeleteMenu(.storeStateField(id: binding.id))
+    case .storeAction(let action, true):
+      return makeStoreDeleteMenu(.storeAction(id: action.id))
     default:
       return nil
     }
+  }
+
+  private func makeStoreContextMenu(_ groups: [StoreGroup]) -> NSMenu? {
+    guard storeEditable else { return nil }
+    let menu = NSMenu()
+    for group in groups {
+      let item = NSMenuItem(
+        title: group == .state ? "New State Field" : "New Action",
+        action: #selector(handleDeclare(_:)), keyEquivalent: "")
+      item.target = self
+      item.representedObject = group.rawValue
+      menu.addItem(item)
+    }
+    return menu
+  }
+
+  @objc func handleDeclare(_ sender: NSMenuItem) {
+    guard let raw = sender.representedObject as? String, let group = StoreGroup(rawValue: raw) else { return }
+    onDeclare?(group)
+  }
+
+  private func makeStoreDeleteMenu(_ selection: DocumentSelection) -> NSMenu {
+    let menu = NSMenu()
+    let item = NSMenuItem(title: "Delete", action: #selector(handleStoreDelete(_:)), keyEquivalent: "")
+    item.target = self
+    item.representedObject = selection
+    menu.addItem(item)
+    return menu
+  }
+
+  @objc func handleStoreDelete(_ sender: NSMenuItem) {
+    guard let selection = sender.representedObject as? DocumentSelection else { return }
+    onDeleteRequested?(selection)
   }
 
   private func makeAPIContextMenu() -> NSMenu {
@@ -898,7 +1037,8 @@ final class OutlineCoordinator: NSObject,
     // Only windows and views can be dragged
     switch node.item {
     case .app, .menuBar, .menu, .menuItem, .api, .apiOperation, .prototypeViews, .prototypeView,
-      .sources, .sourceFolder, .sourceFile, .icons, .icon:
+      .sources, .sourceFolder, .sourceFile, .icons, .icon,
+      .store, .storeGroup, .storeStateField, .storeAction, .storeBuiltin:
       return nil
     case .window(let w):
       let pbItem = NSPasteboardItem()
@@ -931,7 +1071,8 @@ final class OutlineCoordinator: NSObject,
       if let targetNode = item as? OutlineTreeNode {
         switch targetNode.item {
         case .app, .menuBar, .menu, .menuItem, .api, .apiOperation, .prototypeViews, .prototypeView,
-          .sources, .sourceFolder, .sourceFile, .icons, .icon:
+          .sources, .sourceFolder, .sourceFile, .icons, .icon,
+          .store, .storeGroup, .storeStateField, .storeAction, .storeBuiltin:
           return []
         case .window:
           // Drop onto or inside a window — allowed
@@ -1164,6 +1305,13 @@ struct DocumentOutlineSidebarContainer: View {
         generatesResources: store.generatesResources,
         sourceFiles: store.sourceFiles,
         icons: Array(store.iconEditor.icons),
+        bindings: store.bindings,
+        actions: store.actions,
+        stateTypeName: store.storeStateTypeName,
+        storeEditable: store.schemaOwner == .document,
+        renamingStoreItem: store.renamingStoreItem,
+        onStoreRenameStarted: { store.send(.storeRenameStarted) },
+        onDeclare: { group in store.send(group == .state ? .declareStateField : .declareAction) },
         selection: store.selection,
         scope: scope,
         filterText: filterText,
@@ -1185,6 +1333,10 @@ struct DocumentOutlineSidebarContainer: View {
             store.send(.menuEditor(.menuItemTitleChanged(menuId: menuId, itemId: itemId, title: name)))
           case .icon(let id):
             store.send(.iconEditor(.iconRenamed(id, name)))
+          case .storeStateField(let id):
+            store.send(.renameStateField(id: id, name: name))
+          case .storeAction(let id):
+            store.send(.renameAction(id: id, name: name))
           default:
             break
           }
@@ -1220,6 +1372,10 @@ struct DocumentOutlineSidebarContainer: View {
           case .icon(let id):
             store.send(.selectionChanged(.icons))
             store.send(.iconEditor(.deleteIcon(id)))
+          case .storeStateField(let id):
+            store.send(.deleteStateField(id: id))
+          case .storeAction(let id):
+            store.send(.deleteAction(id: id))
           default:
             break
           }

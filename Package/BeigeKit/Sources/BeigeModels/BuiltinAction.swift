@@ -19,6 +19,14 @@ public enum BuiltinAction: String, CaseIterable, Sendable {
     actionId.flatMap(BuiltinAction.init(rawValue:)) != nil
   }
 
+  /// The name the Store shows.
+  public var displayName: String {
+    switch self {
+    case .quit: "Quit"
+    case .closeWindow: "Close Window"
+    }
+  }
+
   /// One-line description for editors and documentation.
   public var description: String {
     switch self {

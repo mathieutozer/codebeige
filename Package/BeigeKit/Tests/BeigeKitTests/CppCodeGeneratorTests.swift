@@ -551,4 +551,37 @@ import Testing
     let cpp = CppCodeGenerator.generate(from: p)
     #expect(cpp.contains("findByViewId(content, \"\(String(repeating: "x", count: 255))\")"))
   }
+
+  // MARK: - Older documents with shared names (review I3)
+
+  @Test func sharedNamesFallBackToTheirUniqueIds() {
+    // Before unique names, every new button was "Button".
+    let p = project(
+      views: [
+        ViewDefinition(type: .button, name: "Button", actionId: "go"),
+        ViewDefinition(type: .button, name: "Button", actionId: "stop"),
+        ViewDefinition(type: .text, name: "Text", bindingId: "status"),
+        ViewDefinition(type: .text, name: "Text"),
+      ],
+      bindings: [BindingDefinition(id: "status", type: .text, cppStateField: "status")],
+      actions: [ActionDefinition(id: "go", cppTypeName: "Go"), ActionDefinition(id: "stop", cppTypeName: "Stop")]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains(#"viewAs<ButtonView>(findByActionId(content, "go").get(), "Button")"#))
+    #expect(cpp.contains(#"viewAs<ButtonView>(findByActionId(content, "stop").get(), "Button")"#))
+    #expect(cpp.contains(#"viewAs<TextView>(findByBindingId(content, "status").get(), "Text")"#))
+    #expect(!cpp.contains(#"findByViewId(content, "Button")"#))
+  }
+
+  @Test func aSharedNameWithASharedIdStaysOnTheName() {
+    let p = project(
+      views: [
+        ViewDefinition(type: .button, name: "Button", actionId: "go"),
+        ViewDefinition(type: .button, name: "Button", actionId: "go"),
+      ],
+      actions: [ActionDefinition(id: "go", cppTypeName: "Go")]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("// Button: its name isn't unique; rename it (see the issues list)"))
+  }
 }

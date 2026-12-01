@@ -97,8 +97,37 @@ public enum CppCodeGenerator {
 
     // One block per connected view, found by its name (the CUIv resource's
     // viewId), so several views can send the same action.
+    // Older documents named every new view after its type, so a name may
+    // be shared. Such a view is found by its action or binding id instead,
+    // when that id is its alone, as the wiring did before names were used.
+    var nameCounts: [String: Int] = [:]
+    var actionIdCounts: [String: Int] = [:]
+    var bindingIdCounts: [String: Int] = [:]
+    func count(_ view: ViewDefinition) {
+      nameCounts[cppStringLiteral(view.name), default: 0] += 1
+      if let id = view.actionId, !id.isEmpty { actionIdCounts[id, default: 0] += 1 }
+      if let id = view.bindingId, !id.isEmpty { bindingIdCounts[id, default: 0] += 1 }
+      view.children.forEach(count)
+    }
+    project.windows.forEach { $0.views.forEach(count) }
+
     for view in collectConnectedViews(from: project) {
-      let lookup = "findByViewId(content, \(cppStringLiteral(view.name)))"
+      let byName = "findByViewId(content, \(cppStringLiteral(view.name)))"
+      let nameIsShared = nameCounts[cppStringLiteral(view.name), default: 0] > 1
+      var lookup = byName
+      var bindingLookup = byName
+      if nameIsShared {
+        if let id = view.actionId, actionIdCounts[id] == 1 {
+          lookup = "findByActionId(content, \(cppStringLiteral(id)))"
+        }
+        if let id = view.bindingId, bindingIdCounts[id] == 1 {
+          bindingLookup = "findByBindingId(content, \(cppStringLiteral(id)))"
+        }
+        if lookup == byName || (view.bindingId != nil && bindingLookup == byName) {
+          lines.append("")
+          lines.append("  // \(view.name): its name isn't unique; rename it (see the issues list)")
+        }
+      }
       let binding = view.bindingId.flatMap { bindingId in
         project.bindings.first { $0.id.caseInsensitiveCompare(bindingId) == .orderedSame }
       }
@@ -148,7 +177,7 @@ public enum CppCodeGenerator {
           "  // Binding: \(view.name) → \(bindingId) → state.\(binding.cppStateField) (\(binding.type.rawValue))")
         lines.append(
           contentsOf: generateBindingWiring(
-            lookup: lookup,
+            lookup: bindingLookup,
             bindingId: bindingId,
             binding: binding,
             viewType: view.type,

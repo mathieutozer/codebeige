@@ -1,32 +1,32 @@
-# The Gallery window: every ClassicUI component as it first draws.
-size 488 290
+# The Gallery window: every ClassicUI component, on the Components tab,
+# as it first draws.
+size 488 330
 # The barber-pole progress bar and the chasing arrows animate on their own
 # in the emulator, so its screenshots catch them on any frame.
-ignore 18 180 240 18
+ignore 26 208 229 20
 settle 2
 snapshot initial
 
 # Clicking the checkbox clears it.
-click 28 82
+click 34 109
 settle 1
 snapshot checkbox-off
 
-# Typing goes into the text editor once it's clicked. (Not yet in the
-# preview: its TextEdit is a stub, so this records the editor unchanged.)
-click 440 110
+# Typing goes into the text editor once it's clicked.
+click 370 130
 type Hello
 settle 1
 snapshot typed
 
 # Holding the mouse down on a button shows it pressed until it's let go.
-down 70 36
+down 82 64
 wait 0.3
 snapshot button-pressed
-up 70 36
+up 82 64
 settle 1
 
 # Typing into the text field.
-click 130 156
+click 140 185
 type Field
 settle 1
 snapshot field-typed

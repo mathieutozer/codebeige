@@ -55,4 +55,12 @@ import Testing
     #expect(try #require(storeNode(owned)).children[1].children[0].item.isRenamable)
     #expect(!(try #require(storeNode(cpp)).children[1].children[0].item.isRenamable))
   }
+
+  @Test func theAncestorsOfANewActionAreTheStoreAndActions() {
+    let nodes = buildOutlineTree(
+      from: [], actions: [ActionDefinition(id: "save", cppTypeName: "Save")], stateTypeName: "S")
+    let path = outlinePath(to: "action:save", in: nodes)
+    #expect(path.map(\.item.id) == ["##store", "##store.actions", "action:save"])
+    #expect(outlinePath(to: "action:missing", in: nodes).isEmpty)
+  }
 }

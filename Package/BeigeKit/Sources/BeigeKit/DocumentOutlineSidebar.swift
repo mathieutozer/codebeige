@@ -332,6 +332,17 @@ func filterOutlineTree(_ nodes: [OutlineTreeNode], scope: OutlineScope, text: St
   return scoped.filter(prune)
 }
 
+/// The nodes from a root down to the node with `id`, inclusive; empty
+/// when no node has it.
+func outlinePath(to id: String, in nodes: [OutlineTreeNode]) -> [OutlineTreeNode] {
+  for node in nodes {
+    if node.item.id == id { return [node] }
+    let below = outlinePath(to: id, in: node.children)
+    if !below.isEmpty { return [node] + below }
+  }
+  return []
+}
+
 private func buildStoreNode(
   bindings: [BindingDefinition], actions: [ActionDefinition], stateTypeName: String, editable: Bool
 ) -> OutlineTreeNode {
@@ -516,6 +527,16 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
     // Restore selection
     if let sel = selection {
       let targetId = selectionToNodeId(sel)
+      // A selection inside a collapsed group (a Store item just made, say):
+      // open its ancestors so its row exists to select.
+      // (The outline shows coordinator.rootNodes: this tree's nodes after a
+      // reload, the earlier ones when nothing changed.)
+      let path = outlinePath(to: targetId, in: coordinator.rootNodes)
+      if let target = path.last, outlineView.row(forItem: target) < 0 {
+        for ancestor in path.dropLast() {
+          outlineView.expandItem(ancestor)
+        }
+      }
       for row in 0..<outlineView.numberOfRows {
         if let node = outlineView.item(atRow: row) as? OutlineTreeNode,
           node.item.id == targetId
@@ -543,8 +564,10 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
 
     // A Store item just made from a connection or a menu: rename it now.
     if renamingStoreItem, let onStoreRenameStarted {
+      let targetId = selection.map(selectionToNodeId)
       DispatchQueue.main.async {
-        coordinator.startEditingSelectedRow()
+        // Only the new item's own row: never whatever else was selected.
+        if let targetId { coordinator.startEditingSelectedRow(ifId: targetId) }
         onStoreRenameStarted()
       }
     }
@@ -744,12 +767,13 @@ final class OutlineCoordinator: NSObject,
     }
   }
 
-  func startEditingSelectedRow() {
+  func startEditingSelectedRow(ifId requiredId: String? = nil) {
     guard let outlineView else { return }
     let selectedRow = outlineView.selectedRow
     guard selectedRow >= 0,
       let node = outlineView.item(atRow: selectedRow) as? OutlineTreeNode
     else { return }
+    if let requiredId, node.item.id != requiredId { return }
     guard editingItemId == nil else { return }
     if node.item.isRenamable {
       beginEditing(node: node, row: selectedRow)

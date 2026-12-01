@@ -510,6 +510,7 @@ public struct BeigeView: View {
       windowHeight: window.height,
       selectedViewId: store.selectedView?.id,
       highlightedViewId: store.connectionHighlight?.viewId,
+      windowId: window.id,
       onViewSelected: { viewId in
         if let viewId {
           store.send(.selectionChanged(.view(windowId: window.id, viewId: viewId)))

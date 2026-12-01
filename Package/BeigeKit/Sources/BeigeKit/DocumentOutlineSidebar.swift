@@ -3,6 +3,7 @@ import ComposableArchitecture
 import BeigeModels
 import DesignSystem
 import SwiftUI
+import ViewEditor
 
 // MARK: - Tree Data Model
 
@@ -372,6 +373,12 @@ final class OutlineHostingView<Content: View>: NSHostingView<Content> {
 
 /// NSOutlineView subclass that intercepts Return for inline rename and provides context menus.
 final class DocumentNSOutlineView: NSOutlineView {
+  /// A connection noodle left the outline: it's over nothing to connect.
+  override func draggingExited(_ sender: (any NSDraggingInfo)?) {
+    super.draggingExited(sender)
+    NoodleOverlay.shared.setOverTarget(false)
+  }
+
   var onReturnKey: (() -> Void)?
   var onClickDuringEdit: (() -> Void)?
   var contextMenuProvider: ((_ item: Any) -> NSMenu?)?
@@ -426,6 +433,9 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
   var onDeclare: ((_ group: StoreGroup) -> Void)?
   /// A row to tint: the Store end of the connection the pointer is over.
   var highlightedNodeId: String?
+  /// What a connection dropped on a row offers (see `connectionChoices`).
+  var connectionChoices: ((ConnectionDragPayload, DocumentSelection) -> [ConnectionChoice])?
+  var onConnectionChoice: ((ConnectionChoice) -> Void)?
   let selection: DocumentSelection?
   var scope: OutlineScope = .all
   var filterText = ""
@@ -458,6 +468,8 @@ struct DocumentOutlineSidebar: NSViewControllerRepresentable {
     coordinator.onDeleteRequested = onDeleteRequested
     coordinator.onAddOperation = onAddOperation
     coordinator.onDeclare = onDeclare
+    coordinator.connectionChoices = connectionChoices
+    coordinator.onConnectionChoice = onConnectionChoice
     coordinator.storeEditable = storeEditable
     let nodes = filterOutlineTree(
       buildOutlineTree(
@@ -608,7 +620,7 @@ final class OutlineViewController: NSViewController {
     outline.dataSource = coordinator
 
     // Drag and drop
-    outline.registerForDraggedTypes([.string])
+    outline.registerForDraggedTypes([.string, .codeBeigeConnection])
     outline.setDraggingSourceOperationMask(.move, forLocal: true)
 
     scrollView.documentView = outline
@@ -705,6 +717,8 @@ final class OutlineCoordinator: NSObject,
     )?
   var onWindowReordered: ((_ windowId: String, _ index: Int) -> Void)?
   var onDeleteRequested: ((_ selection: DocumentSelection) -> Void)?
+  var connectionChoices: ((ConnectionDragPayload, DocumentSelection) -> [ConnectionChoice])?
+  var onConnectionChoice: ((ConnectionChoice) -> Void)?
   var onDeclare: ((_ group: StoreGroup) -> Void)?
   var storeEditable = true
   var onAddOperation: ((_ type: GraphQLOperation.OperationType) -> Void)?
@@ -1069,6 +1083,19 @@ final class OutlineCoordinator: NSObject,
     proposedItem item: Any?,
     proposedChildIndex index: Int
   ) -> NSDragOperation {
+    // A connection noodle: it can land on a Store row that accepts it.
+    if let payload = ConnectionDragPayload.from(info.draggingPasteboard) {
+      guard let node = item as? OutlineTreeNode,
+        let choices = connectionChoices?(payload, node.item.documentSelection), !choices.isEmpty
+      else {
+        NoodleOverlay.shared.setOverTarget(false)
+        return []
+      }
+      outlineView.setDropItem(node, dropChildIndex: NSOutlineViewDropOnItemIndex)
+      NoodleOverlay.shared.setOverTarget(true)
+      return .link
+    }
+
     guard let pasteboardItem = info.draggingPasteboard.pasteboardItems?.first,
       let draggedStr = pasteboardItem.string(forType: .string)
     else { return [] }
@@ -1107,6 +1134,20 @@ final class OutlineCoordinator: NSObject,
     item: Any?,
     childIndex index: Int
   ) -> Bool {
+    if let payload = ConnectionDragPayload.from(info.draggingPasteboard) {
+      guard let node = item as? OutlineTreeNode,
+        let choices = connectionChoices?(payload, node.item.documentSelection), !choices.isEmpty,
+        let onConnectionChoice
+      else { return false }
+      // One choice connects; several ask, in a menu where it was dropped
+      // (after the drag has finished, so the menu can track the mouse).
+      let point = outlineView.convert(info.draggingLocation, from: nil)
+      DispatchQueue.main.async {
+        ConnectionMenu.popUp(choices, at: point, in: outlineView, apply: onConnectionChoice)
+      }
+      return true
+    }
+
     guard let pasteboardItem = info.draggingPasteboard.pasteboardItems?.first,
       let draggedStr = pasteboardItem.string(forType: .string)
     else { return false }
@@ -1325,6 +1366,10 @@ struct DocumentOutlineSidebarContainer: View {
         onStoreRenameStarted: { store.send(.storeRenameStarted) },
         onDeclare: { group in store.send(group == .state ? .declareStateField : .declareAction) },
         highlightedNodeId: store.connectionHighlight?.outlineNodeId,
+        connectionChoices: { payload, selection in
+          store.state.connectionChoices(for: payload, droppedOn: selection)
+        },
+        onConnectionChoice: { store.send($0.action) },
         selection: store.selection,
         scope: scope,
         filterText: filterText,

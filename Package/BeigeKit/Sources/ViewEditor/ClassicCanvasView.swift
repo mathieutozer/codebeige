@@ -19,6 +19,9 @@ public struct ClassicCanvasView: NSViewRepresentable {
   /// A view to outline in blue: one end of the connection the pointer is
   /// over in the Connections inspector.
   public var highlightedViewId: String?
+  /// The window the views belong to: set, Control-drag (or right-drag)
+  /// from a view starts a connection to the Store.
+  public var windowId: String?
   public var onViewSelected: ((String?) -> Void)?
   public var onWindowResized: ((Int, Int) -> Void)?
 
@@ -31,6 +34,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     showWindowChrome: Bool = true,
     selectedViewId: String? = nil,
     highlightedViewId: String? = nil,
+    windowId: String? = nil,
     onViewSelected: ((String?) -> Void)? = nil,
     onWindowResized: ((Int, Int) -> Void)? = nil
   ) {
@@ -42,6 +46,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     self.showWindowChrome = showWindowChrome
     self.selectedViewId = selectedViewId
     self.highlightedViewId = highlightedViewId
+    self.windowId = windowId
     self.onViewSelected = onViewSelected
     self.onWindowResized = onWindowResized
   }
@@ -59,6 +64,7 @@ public struct ClassicCanvasView: NSViewRepresentable {
     nsView.showWindowChrome = showWindowChrome
     nsView.selectedViewId = selectedViewId
     nsView.highlightedViewId = highlightedViewId
+    nsView.windowId = windowId
     nsView.onViewSelected = onViewSelected
     nsView.onWindowResized = onWindowResized
     nsView.needsDisplay = true
@@ -69,12 +75,13 @@ public struct ClassicCanvasView: NSViewRepresentable {
 ///
 /// Supports click-to-select, drag-to-move (title bar), and drag-to-resize
 /// (bottom-right corner). Draws a selection highlight around the selected view.
-public class ClassicCanvasNSView: NSView {
+public class ClassicCanvasNSView: NSView, NSDraggingSource {
   var views: [ViewDefinition] = []
   var prototypeViews: [ViewDefinition] = []
   var showWindowChrome: Bool = true
   var selectedViewId: String?
   var highlightedViewId: String?
+  var windowId: String?
   var onViewSelected: ((String?) -> Void)?
   var onWindowResized: ((Int, Int) -> Void)?
 
@@ -99,6 +106,9 @@ public class ClassicCanvasNSView: NSView {
     case none
     case move(startMousePoint: NSPoint, startOrigin: NSPoint)
     case resize(startMousePoint: NSPoint, startWidth: Int, startHeight: Int)
+    /// A Control-drag or right-drag from a view: a connection, once the
+    /// pointer has moved far enough to mean it.
+    case connect(viewId: String, startMousePoint: NSPoint, started: Bool)
   }
 
   private var dragMode: DragMode = .none
@@ -221,6 +231,12 @@ public class ClassicCanvasNSView: NSView {
   override public func mouseDown(with event: NSEvent) {
     let point = convert(event.locationInWindow, from: nil)
 
+    // Control-drag from a view connects it, as in Interface Builder.
+    if event.modifierFlags.contains(.control) {
+      beginConnection(at: point)
+      return
+    }
+
     if showWindowChrome {
       let rect = windowRect
       let titleBarHeight = ClassicWindowRenderer.titleBarHeight
@@ -260,6 +276,11 @@ public class ClassicCanvasNSView: NSView {
 
     // Fall through to view selection
     dragMode = .none
+    onViewSelected?(viewId(at: point))
+  }
+
+  /// The smallest view under a point.
+  private func viewId(at point: NSPoint) -> String? {
     var bestMatch: (id: String, area: CGFloat)?
     for (viewId, frame) in renderContext.viewFrames {
       guard frame.contains(point) else { continue }
@@ -268,7 +289,62 @@ public class ClassicCanvasNSView: NSView {
         bestMatch = (viewId, area)
       }
     }
-    onViewSelected?(bestMatch?.id)
+    return bestMatch?.id
+  }
+
+  // MARK: - Connections
+
+  private func beginConnection(at point: NSPoint) {
+    guard windowId != nil, let viewId = viewId(at: point) else {
+      dragMode = .none
+      return
+    }
+    dragMode = .connect(viewId: viewId, startMousePoint: point, started: false)
+  }
+
+  private func continueConnection(with event: NSEvent) {
+    guard case let .connect(viewId, start, started) = dragMode, !started, let windowId, let window else { return }
+    let point = convert(event.locationInWindow, from: nil)
+    guard hypot(point.x - start.x, point.y - start.y) > 3 else { return }
+    dragMode = .connect(viewId: viewId, startMousePoint: start, started: true)
+    let payload = ConnectionDragPayload(windowId: windowId, viewId: viewId)
+    let item = NSDraggingItem(pasteboardWriter: payload.pasteboardItem)
+    item.setDraggingFrame(NSRect(x: start.x - 5, y: start.y - 5, width: 10, height: 10), contents: PlugCircleView.dragImage)
+    beginDraggingSession(with: [item], event: event, source: self)
+    // The noodle starts at the middle of the view it comes from.
+    let origin = renderContext.viewFrames[viewId].map { NSPoint(x: $0.midX, y: $0.midY) } ?? start
+    NoodleOverlay.shared.begin(from: window.convertPoint(toScreen: convert(origin, to: nil)), over: window)
+  }
+
+  public func draggingSession(
+    _ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext
+  ) -> NSDragOperation {
+    context == .withinApplication ? .link : []
+  }
+
+  public func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+    NoodleOverlay.shared.update(to: screenPoint)
+  }
+
+  public func draggingSession(
+    _ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation
+  ) {
+    NoodleOverlay.shared.end()
+    dragMode = .none
+  }
+
+  // A right-drag connects too, as in later Interface Builders; a plain
+  // right-click does nothing on the canvas.
+  override public func rightMouseDown(with event: NSEvent) {
+    beginConnection(at: convert(event.locationInWindow, from: nil))
+  }
+
+  override public func rightMouseDragged(with event: NSEvent) {
+    continueConnection(with: event)
+  }
+
+  override public func rightMouseUp(with event: NSEvent) {
+    if case .connect(_, _, false) = dragMode { dragMode = .none }
   }
 
   override public func mouseDragged(with event: NSEvent) {
@@ -277,6 +353,9 @@ public class ClassicCanvasNSView: NSView {
     switch dragMode {
     case .none:
       break
+
+    case .connect:
+      continueConnection(with: event)
 
     case let .move(startMouse, startOrigin):
       let dx = point.x - startMouse.x
@@ -309,6 +388,11 @@ public class ClassicCanvasNSView: NSView {
     case .resize:
       onWindowResized?(windowWidth, windowHeight)
     case .move, .none:
+      break
+    case .connect(_, _, true):
+      // The dragging session ends the connection.
+      return
+    case .connect:
       break
     }
     dragMode = .none

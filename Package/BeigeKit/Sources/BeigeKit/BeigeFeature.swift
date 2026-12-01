@@ -1111,8 +1111,9 @@ public struct BeigeFeature {
           try writeGeneratedSources(
             to: generatedDir,
             rez: rezSource,
-            cpp: hasCpp ? cppSource : nil,
+            cpp: cppSource,
             tca: tcaSource,
+            hasDiscoveredSchema: hasCpp,
             resourceData: resourceDataSource,
             appName: appName
           )
@@ -1239,8 +1240,9 @@ public struct BeigeFeature {
             try writeGeneratedSources(
               to: genDir,
               rez: rezSource,
-              cpp: hasCpp ? cppSource : nil,
+              cpp: cppSource,
               tca: tcaSource,
+              hasDiscoveredSchema: hasCpp,
               resourceData: resourceDataSource,
               appName: appName
             )
@@ -1393,8 +1395,9 @@ public struct BeigeFeature {
             try writeGeneratedSources(
               to: genDir,
               rez: rezSource,
-              cpp: hasCpp ? cppSource : nil,
+              cpp: cppSource,
               tca: tcaSource,
+              hasDiscoveredSchema: hasCpp,
               resourceData: resourceDataSource,
               appName: appName
             )
@@ -1593,14 +1596,23 @@ public struct BeigeFeature {
 /// Write generated Rez and (optionally) C++ wiring and TCA scaffold
 /// sources to disk. Called both from the debounced auto-write and before
 /// build/run.
+///
+/// The C++ schema comes from one of two places. When Code Beige found it
+/// in the app's own headers (`hasDiscoveredSchema`), the wiring is written
+/// against it and no scaffold is written, since it would redefine the
+/// app's types. Otherwise the scaffold is the schema, so it is written
+/// along with wiring that uses it; with neither, there is no C++ to write.
 private func writeGeneratedSources(
   to generatedDir: URL,
   rez rezSource: String,
-  cpp cppSource: String?,
+  cpp cppSource: String,
   tca tcaSource: String?,
+  hasDiscoveredSchema: Bool,
   resourceData resourceDataSource: String?,
   appName: String
 ) throws {
+  let cppSource: String? = hasDiscoveredSchema || tcaSource != nil ? cppSource : nil
+  let tcaSource: String? = hasDiscoveredSchema ? nil : tcaSource
   let fm = FileManager.default
   try fm.createDirectory(at: generatedDir, withIntermediateDirectories: true)
   let rezURL = generatedDir.appendingPathComponent(

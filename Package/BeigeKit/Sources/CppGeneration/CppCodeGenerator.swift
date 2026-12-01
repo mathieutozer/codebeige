@@ -80,71 +80,83 @@ public enum CppCodeGenerator {
     lines.append("}")
     lines.append("")
 
+    lines.append("inline ViewPtr findByViewId(ViewPtr root, const std::string& id) {")
+    lines.append("  if (root->viewId() == id) return root;")
+    lines.append("  for (const auto& child : root->children()) {")
+    lines.append("    ViewPtr found = findByViewId(child, id);")
+    lines.append("    if (found) return found;")
+    lines.append("  }")
+    lines.append("  return nullptr;")
+    lines.append("}")
+    lines.append("")
+
     // Wiring function
     lines.append(
       "inline void wireBindings(ViewPtr content, TCA::Store<\(stateType), \(actionType)>& store) {"
     )
 
-    // Generate action wiring
-    let actionViews = collectViewsWithActionId(from: project)
-    for (actionId, viewType) in actionViews {
-      // Built-ins (quit, closeWindow) resolve before the project's actions:
-      // they need no ActionDefinition and no C++ to work.
-      if let builtin = BuiltinAction(rawValue: actionId) {
-        lines.append("")
-        lines.append("  // Action: \(actionId) (built-in)")
-        lines.append(
-          contentsOf: generateBuiltinWiring(
-            builtin: builtin,
-            viewType: viewType,
-            indent: "  "
-          ))
-        continue
+    // One block per connected view, found by its name (the CUIv resource's
+    // viewId), so several views can send the same action.
+    for view in collectConnectedViews(from: project) {
+      let lookup = "findByViewId(content, \(cppStringLiteral(view.name)))"
+      let binding = view.bindingId.flatMap { bindingId in
+        project.bindings.first { $0.id.caseInsensitiveCompare(bindingId) == .orderedSame }
       }
-
-      guard let action = project.actions.first(where: { $0.id == actionId }),
-        !action.cppTypeName.isEmpty
-      else { continue }
-
-      lines.append("")
-      lines.append("  // Action: \(actionId) → \(action.cppTypeName)")
-      lines.append(
-        contentsOf: generateActionWiring(
-          actionId: actionId,
-          action: action,
-          viewType: viewType,
-          indent: "  "
-        ))
-    }
-
-    // Generate binding wiring
-    let bindingViews = collectViewsWithBindingId(from: project)
-    for (bindingId, viewType) in bindingViews {
-      guard
-        let binding = project.bindings.first(where: {
-          $0.id.caseInsensitiveCompare(bindingId) == .orderedSame
-        }),
-        !binding.cppStateField.isEmpty
-      else { continue }
-
       // The two-way half, when the binding names a change action. Nil keeps
       // the binding one-way (the initial set only).
-      let changeAction = binding.changeActionId.flatMap { id in
+      let changeAction = binding?.changeActionId.flatMap { id in
         project.actions.first { $0.id == id }
       }
 
-      lines.append("")
-      lines.append(
-        "  // Binding: \(bindingId) → state.\(binding.cppStateField) (\(binding.type.rawValue))")
-      lines.append(
-        contentsOf: generateBindingWiring(
-          bindingId: bindingId,
-          binding: binding,
-          viewType: viewType,
-          stateType: stateType,
-          changeAction: changeAction,
-          indent: "  "
-        ))
+      if let actionId = view.actionId, !actionId.isEmpty {
+        if changeAction != nil, view.type == .checkbox || view.type == .textEditor {
+          // A checkbox's click and a text editor's edits are its one event:
+          // the binding's change action already sends it.
+          lines.append("")
+          lines.append("  // \(view.name): Sends is covered by the binding's change action")
+        } else if let builtin = BuiltinAction(rawValue: actionId) {
+          // Built-ins (quit, closeWindow) resolve before the project's
+          // actions: they need no ActionDefinition and no C++ to work.
+          lines.append("")
+          lines.append("  // Action: \(view.name) → \(actionId) (built-in)")
+          lines.append(
+            contentsOf: generateBuiltinWiring(
+              lookup: lookup,
+              builtin: builtin,
+              viewType: view.type,
+              indent: "  "
+            ))
+        } else if let action = project.actions.first(where: { $0.id == actionId }),
+          !action.cppTypeName.isEmpty
+        {
+          lines.append("")
+          lines.append("  // Action: \(view.name) → \(actionId) → \(action.cppTypeName)")
+          lines.append(
+            contentsOf: generateActionWiring(
+              lookup: lookup,
+              actionId: actionId,
+              action: action,
+              viewType: view.type,
+              indent: "  "
+            ))
+        }
+      }
+
+      if let bindingId = view.bindingId, let binding, !binding.cppStateField.isEmpty {
+        lines.append("")
+        lines.append(
+          "  // Binding: \(view.name) → \(bindingId) → state.\(binding.cppStateField) (\(binding.type.rawValue))")
+        lines.append(
+          contentsOf: generateBindingWiring(
+            lookup: lookup,
+            bindingId: bindingId,
+            binding: binding,
+            viewType: view.type,
+            stateType: stateType,
+            changeAction: changeAction,
+            indent: "  "
+          ))
+      }
     }
 
     lines.append("}")
@@ -231,7 +243,7 @@ public enum CppCodeGenerator {
     case .button:
       ViewCallback(className: "ButtonView", resourceType: "Button", setter: "v->setAction", parameterTypes: [])
     case .textField:
-      ViewCallback(className: "TextFieldView", resourceType: "TextField", setter: "v->onChange", parameterTypes: ["const std::string&"])
+      ViewCallback(className: "TextFieldView", resourceType: "TextField", setter: "v->onSubmit", parameterTypes: ["const std::string&"])
     case .checkbox:
       ViewCallback(className: "CheckboxView", resourceType: "Checkbox", setter: "v->setOnChange", parameterTypes: ["bool"])
     case .textEditor:
@@ -266,6 +278,7 @@ public enum CppCodeGenerator {
   /// quit captures nothing. A view type with no sensible callback gets a
   /// TODO instead of broken code.
   private static func generateBuiltinWiring(
+    lookup: String,
     builtin: BuiltinAction,
     viewType: ViewType,
     indent: String
@@ -277,12 +290,13 @@ public enum CppCodeGenerator {
     let parameters =
       callback.parameterTypes.isEmpty ? "()" : "(" + callback.parameterTypes.joined(separator: ", ") + ")"
     return [
-      "\(indent)if (auto* v = viewAs<\(callback.className)>(findByActionId(content, \"\(builtin.rawValue)\").get(), \"\(callback.resourceType)\"))",
+      "\(indent)if (auto* v = viewAs<\(callback.className)>(\(lookup).get(), \"\(callback.resourceType)\"))",
       "\(indent)  \(callback.setter)(\(capture)\(parameters) { \(builtin.viewCallbackBody) });",
     ]
   }
 
   private static func generateActionWiring(
+    lookup: String,
     actionId: String,
     action: ActionDefinition,
     viewType: ViewType,
@@ -297,7 +311,7 @@ public enum CppCodeGenerator {
     case .button:
       let sendExpr = formatSendExpression(typeName: action.cppTypeName, namespace: ns)
       return [
-        "\(indent)if (auto* v = viewAs<ButtonView>(findByActionId(content, \"\(actionId)\").get(), \"Button\"))",
+        "\(indent)if (auto* v = viewAs<ButtonView>(\(lookup).get(), \"Button\"))",
         "\(indent)  v->setAction([&store]() { store.send(\(sendExpr)); });",
       ]
 
@@ -310,8 +324,8 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<TextFieldView>(findByActionId(content, \"\(actionId)\").get(), \"TextField\"))",
-          "\(indent)  v->onChange([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
+          "\(indent)if (auto* v = viewAs<TextFieldView>(\(lookup).get(), \"TextField\"))",
+          "\(indent)  v->onSubmit([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
         return [
@@ -328,12 +342,30 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<CheckboxView>(findByActionId(content, \"\(actionId)\").get(), \"Checkbox\"))",
+          "\(indent)if (auto* v = viewAs<CheckboxView>(\(lookup).get(), \"Checkbox\"))",
           "\(indent)  v->setOnChange([&store](bool \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
         return [
           "\(indent)// TODO: Checkbox action \(typeName) has no bool field"
+        ]
+      }
+
+    case .textEditor:
+      // The SDK has no submit event for a text editor: its Sends is its edits.
+      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
+        let sendExpr = formatSendExpression(
+          typeName: action.cppTypeName,
+          namespace: ns,
+          payload: field.name
+        )
+        return [
+          "\(indent)if (auto* v = viewAs<TextEditorView>(\(lookup).get(), \"TextEditor\"))",
+          "\(indent)  v->onTextChange([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
+        ]
+      } else {
+        return [
+          "\(indent)// TODO: TextEditor action \(typeName) has no std::string field"
         ]
       }
 
@@ -346,7 +378,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<PopupMenuView>(findByActionId(content, \"\(actionId)\").get(), \"PopupMenu\"))",
+          "\(indent)if (auto* v = viewAs<PopupMenuView>(\(lookup).get(), \"PopupMenu\"))",
           "\(indent)  v->onChange([&store](int, const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
@@ -364,7 +396,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<ListViewImpl>(findByActionId(content, \"\(actionId)\").get(), \"ListView\"))",
+          "\(indent)if (auto* v = viewAs<ListViewImpl>(\(lookup).get(), \"ListView\"))",
           "\(indent)  v->onSelection([&store](int, const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
@@ -382,7 +414,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<ColumnListViewImpl>(findByActionId(content, \"\(actionId)\").get(), \"ColumnListView\"))",
+          "\(indent)if (auto* v = viewAs<ColumnListViewImpl>(\(lookup).get(), \"ColumnListView\"))",
           "\(indent)  v->onSelection([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
@@ -400,7 +432,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<OutlineViewImpl>(findByActionId(content, \"\(actionId)\").get(), \"OutlineView\"))",
+          "\(indent)if (auto* v = viewAs<OutlineViewImpl>(\(lookup).get(), \"OutlineView\"))",
           "\(indent)  v->onSelection([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       } else {
@@ -417,7 +449,7 @@ public enum CppCodeGenerator {
         // Two payload fields: fill the struct by name, so the fields'
         // order in the C++ can't break the aggregate init.
         return [
-          "\(indent)if (auto* v = viewAs<TabBarView>(findByActionId(content, \"\(actionId)\").get(), \"TabBar\"))",
+          "\(indent)if (auto* v = viewAs<TabBarView>(\(lookup).get(), \"TabBar\"))",
           "\(indent)  v->setOnTabChange([&store](int index, const std::string& title) {",
           "\(indent)    \(typeName) a;",
           "\(indent)    a.\(index.name) = index;",
@@ -433,7 +465,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<TabBarView>(findByActionId(content, \"\(actionId)\").get(), \"TabBar\"))",
+          "\(indent)if (auto* v = viewAs<TabBarView>(\(lookup).get(), \"TabBar\"))",
           "\(indent)  v->setOnTabChange([&store](int \(field.name), const std::string&) { store.send(\(sendExpr)); });",
         ]
       }
@@ -444,7 +476,7 @@ public enum CppCodeGenerator {
           payload: field.name
         )
         return [
-          "\(indent)if (auto* v = viewAs<TabBarView>(findByActionId(content, \"\(actionId)\").get(), \"TabBar\"))",
+          "\(indent)if (auto* v = viewAs<TabBarView>(\(lookup).get(), \"TabBar\"))",
           "\(indent)  v->setOnTabChange([&store](int, const std::string& \(field.name)) { store.send(\(sendExpr)); });",
         ]
       }
@@ -472,7 +504,7 @@ public enum CppCodeGenerator {
         ]
       }
       return [
-        "\(indent)if (auto* v = viewAs<DatePickerView>(findByActionId(content, \"\(actionId)\").get(), \"DatePicker\"))",
+        "\(indent)if (auto* v = viewAs<DatePickerView>(\(lookup).get(), \"DatePicker\"))",
         "\(indent)  v->setOnChange([&store](int year, int month, int day) {",
         "\(indent)    \(typeName) a;",
         "\(indent)    a.\(year!.name) = year;",
@@ -524,6 +556,7 @@ public enum CppCodeGenerator {
   // MARK: - Binding Wiring
 
   private static func generateBindingWiring(
+    lookup: String,
     bindingId: String,
     binding: BindingDefinition,
     viewType: ViewType,
@@ -536,14 +569,14 @@ public enum CppCodeGenerator {
     switch viewType {
     case .text:
       return generateTextViewBinding(
-        bindingId: bindingId, binding: binding, indent: indent)
+        lookup: lookup, bindingId: bindingId, binding: binding, indent: indent)
 
     case .textField:
       guard binding.type == .text else {
         return ["\(indent)// TODO: TextField binding for non-text type \(binding.type.rawValue)"]
       }
       var lines: [String] = [
-        "\(indent)if (auto* v = viewAs<TextFieldView>(findByBindingId(content, \"\(bindingId)\").get(), \"TextField\")) {",
+        "\(indent)if (auto* v = viewAs<TextFieldView>(\(lookup).get(), \"TextField\")) {",
         "\(indent)  v->setText(store.state().\(field));",
       ]
       lines.append(contentsOf: twoWayCallbackLine(viewType: viewType, changeAction: changeAction, indent: "  "))
@@ -555,7 +588,7 @@ public enum CppCodeGenerator {
         return ["\(indent)// TODO: Checkbox binding for non-boolean type \(binding.type.rawValue)"]
       }
       var lines: [String] = [
-        "\(indent)if (auto* v = viewAs<CheckboxView>(findByBindingId(content, \"\(bindingId)\").get(), \"Checkbox\")) {",
+        "\(indent)if (auto* v = viewAs<CheckboxView>(\(lookup).get(), \"Checkbox\")) {",
         "\(indent)  v->setChecked(store.state().\(field));",
       ]
       lines.append(contentsOf: twoWayCallbackLine(viewType: viewType, changeAction: changeAction, indent: "  "))
@@ -567,7 +600,7 @@ public enum CppCodeGenerator {
         return ["\(indent)// TODO: TextEditor binding for non-text type \(binding.type.rawValue)"]
       }
       var lines: [String] = [
-        "\(indent)if (auto* v = viewAs<TextEditorView>(findByBindingId(content, \"\(bindingId)\").get(), \"TextEditor\")) {",
+        "\(indent)if (auto* v = viewAs<TextEditorView>(\(lookup).get(), \"TextEditor\")) {",
         "\(indent)  v->setText(store.state().\(field));",
         "\(indent)  store.subscribe([v](const auto& s) {",
         "\(indent)    v->setText(s.\(field));",
@@ -599,7 +632,7 @@ public enum CppCodeGenerator {
       return [
         "\(indent)// ColumnListView: \(bindingId)",
         "\(indent)// Columns defined in resource — set rows and callbacks manually:",
-        "\(indent)// if (auto* v = viewAs<ColumnListViewImpl>(findByBindingId(content, \"\(bindingId)\").get(), \"ColumnListView\")) {",
+        "\(indent)// if (auto* v = viewAs<ColumnListViewImpl>(\(lookup).get(), \"ColumnListView\")) {",
         "\(indent)//   v->setRows(rows);",
         "\(indent)//   v->onSelection([&store](const std::string& id) { ... });",
         "\(indent)//   v->onCheckboxToggle([&store](const std::string& rowId) { ... });",
@@ -646,6 +679,7 @@ public enum CppCodeGenerator {
   }
 
   private static func generateTextViewBinding(
+    lookup: String,
     bindingId: String,
     binding: BindingDefinition,
     indent: String
@@ -655,7 +689,7 @@ public enum CppCodeGenerator {
     switch binding.type {
     case .text:
       return [
-        "\(indent)if (auto* v = viewAs<TextView>(findByBindingId(content, \"\(bindingId)\").get(), \"Text\")) {",
+        "\(indent)if (auto* v = viewAs<TextView>(\(lookup).get(), \"Text\")) {",
         "\(indent)  v->setTextContent(store.state().\(field));",
         "\(indent)  store.subscribe([v](const auto& s) {",
         "\(indent)    v->setTextContent(s.\(field));",
@@ -666,7 +700,7 @@ public enum CppCodeGenerator {
 
     case .integer:
       return [
-        "\(indent)if (auto* v = viewAs<TextView>(findByBindingId(content, \"\(bindingId)\").get(), \"Text\")) {",
+        "\(indent)if (auto* v = viewAs<TextView>(\(lookup).get(), \"Text\")) {",
         "\(indent)  char buf[64];",
         "\(indent)  std::sprintf(buf, \"%d\", store.state().\(field));",
         "\(indent)  v->setTextContent(buf);",
@@ -681,7 +715,7 @@ public enum CppCodeGenerator {
 
     case .float:
       return [
-        "\(indent)if (auto* v = viewAs<TextView>(findByBindingId(content, \"\(bindingId)\").get(), \"Text\")) {",
+        "\(indent)if (auto* v = viewAs<TextView>(\(lookup).get(), \"Text\")) {",
         "\(indent)  char buf[64];",
         "\(indent)  std::sprintf(buf, \"%.2f\", store.state().\(field));",
         "\(indent)  v->setTextContent(buf);",
@@ -696,7 +730,7 @@ public enum CppCodeGenerator {
 
     case .boolean:
       return [
-        "\(indent)if (auto* v = viewAs<TextView>(findByBindingId(content, \"\(bindingId)\").get(), \"Text\")) {",
+        "\(indent)if (auto* v = viewAs<TextView>(\(lookup).get(), \"Text\")) {",
         "\(indent)  v->setTextContent(store.state().\(field) ? \"true\" : \"false\");",
         "\(indent)  store.subscribe([v](const auto& s) {",
         "\(indent)    v->setTextContent(s.\(field) ? \"true\" : \"false\");",
@@ -724,52 +758,29 @@ public enum CppCodeGenerator {
 
   // MARK: - View Collection
 
-  /// Collect all views with an actionId, paired with their view type.
-  private static func collectViewsWithActionId(
-    from project: BeigeProject
-  ) -> [(String, ViewType)] {
-    var results: [(String, ViewType)] = []
-    for window in project.windows {
-      for view in window.views {
-        collectActionsRecursive(view: view, into: &results)
+  /// Every view that sends an action or shows a binding, in document
+  /// order (window by window, depth first).
+  private static func collectConnectedViews(from project: BeigeProject) -> [ViewDefinition] {
+    var results: [ViewDefinition] = []
+    func visit(_ view: ViewDefinition) {
+      if !(view.actionId ?? "").isEmpty || !(view.bindingId ?? "").isEmpty {
+        results.append(view)
       }
+      view.children.forEach(visit)
+    }
+    for window in project.windows {
+      window.views.forEach(visit)
     }
     return results
   }
 
-  private static func collectActionsRecursive(
-    view: ViewDefinition, into results: inout [(String, ViewType)]
-  ) {
-    if let actionId = view.actionId, !actionId.isEmpty {
-      results.append((actionId, view.type))
-    }
-    for child in view.children {
-      collectActionsRecursive(view: child, into: &results)
-    }
-  }
-
-  /// Collect all views with a bindingId, paired with their view type.
-  private static func collectViewsWithBindingId(
-    from project: BeigeProject
-  ) -> [(String, ViewType)] {
-    var results: [(String, ViewType)] = []
-    for window in project.windows {
-      for view in window.views {
-        collectBindingsRecursive(view: view, into: &results)
-      }
-    }
-    return results
-  }
-
-  private static func collectBindingsRecursive(
-    view: ViewDefinition, into results: inout [(String, ViewType)]
-  ) {
-    if let bindingId = view.bindingId, !bindingId.isEmpty {
-      results.append((bindingId, view.type))
-    }
-    for child in view.children {
-      collectBindingsRecursive(view: child, into: &results)
-    }
+  /// A C++ string literal for a view name: quoted, with quotes and
+  /// backslashes escaped.
+  private static func cppStringLiteral(_ text: String) -> String {
+    let escaped = text
+      .replacingOccurrences(of: "\\", with: "\\\\")
+      .replacingOccurrences(of: "\"", with: "\\\"")
+    return "\"\(escaped)\""
   }
 
   // MARK: - Helpers

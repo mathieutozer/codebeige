@@ -42,6 +42,15 @@ inline ViewPtr findByActionId(ViewPtr root, const std::string& id) {
   return nullptr;
 }
 
+inline ViewPtr findByViewId(ViewPtr root, const std::string& id) {
+  if (root->viewId() == id) return root;
+  for (const auto& child : root->children()) {
+    ViewPtr found = findByViewId(child, id);
+    if (found) return found;
+  }
+  return nullptr;
+}
+
 inline void wireBindings(ViewPtr content, TCA::Store<SecureFetchState, SecureFetchAction>& store) {
 }
 

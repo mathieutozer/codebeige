@@ -29,16 +29,16 @@ import Testing
   @Test func builtinsWireButtonsBeforeProjectActionsResolve() {
     var p = project(
       views: [
-        ViewDefinition(type: .button, actionId: "quit"),
-        ViewDefinition(type: .button, actionId: "closeWindow"),
+        ViewDefinition(type: .button, name: "Quit", actionId: "quit"),
+        ViewDefinition(type: .button, name: "Close", actionId: "closeWindow"),
       ]
     )
     // Even a project action named "quit" loses to the built-in.
     p.actions = [ActionDefinition(id: "quit", cppTypeName: "AppQuit")]
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<ButtonView>(findByActionId(content, \"quit\").get(), \"Button\")"))
+    #expect(code.contains("viewAs<ButtonView>(findByViewId(content, \"Quit\").get(), \"Button\")"))
     #expect(code.contains("v->setAction([]() { ClassicUI::quit(); });"))
-    #expect(code.contains("viewAs<ButtonView>(findByActionId(content, \"closeWindow\").get(), \"Button\")"))
+    #expect(code.contains("viewAs<ButtonView>(findByViewId(content, \"Close\").get(), \"Button\")"))
     // closeWindow captures the view; it is a stable raw pointer in the resource tree.
     #expect(code.contains("v->setAction([v]() { if (auto* win = ClassicWindow::lookup(windowForView(v))) win->close(); });"))
     #expect(!code.contains("AppQuit"))
@@ -76,7 +76,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("v->onChange([](const std::string&) { ClassicUI::quit(); });"))
+    #expect(code.contains("v->onSubmit([](const std::string&) { ClassicUI::quit(); });"))
     #expect(
       code.contains(
         "v->setOnChange([v](int, int, int) { if (auto* win = ClassicWindow::lookup(windowForView(v))) win->close(); });"
@@ -183,7 +183,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<PopupMenuView>(findByActionId(content, \"sizeChanged\").get(), \"PopupMenu\")"))
+    #expect(code.contains("viewAs<PopupMenuView>(findByViewId(content, \"Popup Menu\").get(), \"PopupMenu\")"))
     #expect(code.contains("v->onChange([&store](int, const std::string& size) { store.send(SizeChanged{size}); });"))
   }
 
@@ -199,7 +199,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<ListViewImpl>(findByActionId(content, \"itemSelected\").get(), \"ListView\")"))
+    #expect(code.contains("viewAs<ListViewImpl>(findByViewId(content, \"List\").get(), \"ListView\")"))
     #expect(code.contains("v->onSelection([&store](int, const std::string& item) { store.send(ItemSelected{item}); });"))
   }
 
@@ -215,7 +215,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<ColumnListViewImpl>(findByActionId(content, \"rowSelected\").get(), \"ColumnListView\")"))
+    #expect(code.contains("viewAs<ColumnListViewImpl>(findByViewId(content, \"Column List View\").get(), \"ColumnListView\")"))
     #expect(code.contains("v->onSelection([&store](const std::string& row) { store.send(RowSelected{row}); });"))
   }
 
@@ -231,7 +231,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<OutlineViewImpl>(findByActionId(content, \"outlineSelected\").get(), \"OutlineView\")"))
+    #expect(code.contains("viewAs<OutlineViewImpl>(findByViewId(content, \"Outline View\").get(), \"OutlineView\")"))
     #expect(code.contains("v->onSelection([&store](const std::string& id) { store.send(OutlineSelected{id}); });"))
   }
 
@@ -250,7 +250,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<TabBarView>(findByActionId(content, \"tabChanged\").get(), \"TabBar\")"))
+    #expect(code.contains("viewAs<TabBarView>(findByViewId(content, \"Tab Bar\").get(), \"TabBar\")"))
     #expect(code.contains("v->setOnTabChange([&store](int index, const std::string& title) {"))
     #expect(code.contains("TabChanged a;"))
     #expect(code.contains("a.index = index;"))
@@ -289,7 +289,7 @@ import Testing
       ]
     )
     let code = CppCodeGenerator.generate(from: p)
-    #expect(code.contains("viewAs<DatePickerView>(findByActionId(content, \"dateChanged\").get(), \"DatePicker\")"))
+    #expect(code.contains("viewAs<DatePickerView>(findByViewId(content, \"Date Picker\").get(), \"DatePicker\")"))
     #expect(code.contains("v->setOnChange([&store](int year, int month, int day) {"))
     #expect(code.contains("DateChanged a;"))
     #expect(code.contains("a.year = year;"))
@@ -372,5 +372,98 @@ import Testing
     let code = CppCodeGenerator.generate(from: p)
     #expect(code.contains("store.send(makeAppAction(Notes::NoteSelected{}));"))
     #expect(code.contains("v->onChange([&store](const std::string& title) { store.send(makeAppAction(Notes::NoteChanged{title})); });"))
+  }
+
+  // MARK: - Wiring by view name
+
+  private func projectWithTwoSaveButtonsAndSaveMenuItem() -> BeigeProject {
+    project(
+      views: [
+        ViewDefinition(type: .button, name: "Save", actionId: "save"),
+        ViewDefinition(type: .button, name: "Save 2", actionId: "save"),
+      ],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")],
+      menus: [MenuDefinition(title: "File", items: [MenuItem(title: "Save", shortcut: "S", actionId: "save")])]
+    )
+  }
+
+  private func projectWithTwoWayTextFieldAndSubmit() -> BeigeProject {
+    project(
+      views: [ViewDefinition(type: .textField, name: "Name", bindingId: "name", actionId: "submitName")],
+      bindings: [BindingDefinition(id: "name", type: .text, cppStateField: "name", changeActionId: "nameChanged")],
+      actions: [
+        ActionDefinition(id: "submitName", cppTypeName: "SubmitName", cppFields: [CppField(name: "text", cppType: "std::string")]),
+        ActionDefinition(id: "nameChanged", cppTypeName: "NameChanged", cppFields: [CppField(name: "text", cppType: "std::string")]),
+      ]
+    )
+  }
+
+  private func projectWithTwoWayCheckboxThatAlsoSends() -> BeigeProject {
+    project(
+      views: [ViewDefinition(type: .checkbox, name: "Enabled", bindingId: "enabled", actionId: "toggled")],
+      bindings: [BindingDefinition(id: "enabled", type: .boolean, cppStateField: "enabled", changeActionId: "enabledChanged")],
+      actions: [
+        ActionDefinition(id: "toggled", cppTypeName: "Toggled", cppFields: [CppField(name: "on", cppType: "bool")]),
+        ActionDefinition(id: "enabledChanged", cppTypeName: "EnabledChanged", cppFields: [CppField(name: "on", cppType: "bool")]),
+      ]
+    )
+  }
+
+  @Test func manySendersShareOneAction() {
+    let cpp = CppCodeGenerator.generate(from: projectWithTwoSaveButtonsAndSaveMenuItem())
+    #expect(cpp.contains(#"viewAs<ButtonView>(findByViewId(content, "Save").get(), "Button")"#))
+    #expect(cpp.contains(#"viewAs<ButtonView>(findByViewId(content, "Save 2").get(), "Button")"#))
+    #expect(cpp.contains(#"{"save", [&store]() { store.send(Save{}); }}"#))
+  }
+
+  @Test func aTextFieldSendsOnReturnAndEditsOnChange() {
+    let cpp = CppCodeGenerator.generate(from: projectWithTwoWayTextFieldAndSubmit())
+    #expect(cpp.contains("v->onSubmit([&store](const std::string& text) { store.send(SubmitName{text}); });"))
+    #expect(cpp.contains("v->onChange([&store](const std::string& text) { store.send(NameChanged{text}); });"))
+  }
+
+  @Test func aTwoWayCheckboxIgnoresItsSends() {
+    let cpp = CppCodeGenerator.generate(from: projectWithTwoWayCheckboxThatAlsoSends())
+    #expect(cpp.components(separatedBy: "setOnChange").count == 2)  // exactly one handler
+    #expect(cpp.contains("// Enabled: Sends is covered by the binding's change action"))
+    #expect(!cpp.contains("Toggled{"))
+  }
+
+  @Test func theOldFindHelpersAreStillEmitted() {
+    let cpp = CppCodeGenerator.generate(from: projectWithTwoSaveButtonsAndSaveMenuItem())
+    #expect(cpp.contains("inline ViewPtr findByActionId("))
+    #expect(cpp.contains("inline ViewPtr findByBindingId("))
+    #expect(cpp.contains("inline ViewPtr findByViewId(ViewPtr root, const std::string& id) {"))
+    #expect(cpp.contains("if (root->viewId() == id) return root;"))
+  }
+
+  @Test func aViewNameIsEscapedInItsLookup() {
+    let p = project(
+      views: [ViewDefinition(type: .button, name: #"Say "hi"\"#, actionId: "save")],
+      actions: [ActionDefinition(id: "save", cppTypeName: "Save")]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains(#"findByViewId(content, "Say \"hi\"\\")"#))
+  }
+
+  @Test func everyAcceptedActionGeneratesRealWiring() {
+    let candidates: [ActionDefinition] = [
+      ActionDefinition(id: "plain", cppTypeName: "Plain"),
+      ActionDefinition(id: "text", cppTypeName: "Text", cppFields: [CppField(name: "text", cppType: "std::string")]),
+      ActionDefinition(id: "flag", cppTypeName: "Flag", cppFields: [CppField(name: "on", cppType: "bool")]),
+      ActionDefinition(id: "index", cppTypeName: "Index", cppFields: [CppField(name: "index", cppType: "int")]),
+      ActionDefinition(
+        id: "date", cppTypeName: "Date",
+        cppFields: [CppField(name: "year", cppType: "int"), CppField(name: "month", cppType: "int"), CppField(name: "day", cppType: "int")]),
+    ]
+    for type in ViewType.allCases {
+      guard let sends = Plugs.plugs(for: type).first(where: { $0.kind == .sends }) else { continue }
+      for action in candidates where Plugs.accepts(action, on: sends) {
+        let p = project(views: [ViewDefinition(type: type, name: "V", actionId: action.id)], actions: [action])
+        let cpp = CppCodeGenerator.generate(from: p)
+        #expect(!cpp.contains("// TODO"), "\(type.rawValue) sending \(action.cppTypeName)")
+        #expect(!cpp.contains("unsupported view type"), "\(type.rawValue) sending \(action.cppTypeName)")
+      }
+    }
   }
 }

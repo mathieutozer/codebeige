@@ -42,10 +42,19 @@ inline ViewPtr findByActionId(ViewPtr root, const std::string& id) {
   return nullptr;
 }
 
+inline ViewPtr findByViewId(ViewPtr root, const std::string& id) {
+  if (root->viewId() == id) return root;
+  for (const auto& child : root->children()) {
+    ViewPtr found = findByViewId(child, id);
+    if (found) return found;
+  }
+  return nullptr;
+}
+
 inline void wireBindings(ViewPtr content, TCA::Store<GalleryState, GalleryAction>& store) {
 
-  // Action: tabChanged → TabChanged
-  if (auto* v = viewAs<TabBarView>(findByActionId(content, "tabChanged").get(), "TabBar"))
+  // Action: tabs → tabChanged → TabChanged
+  if (auto* v = viewAs<TabBarView>(findByViewId(content, "tabs").get(), "TabBar"))
     v->setOnTabChange([&store](int index, const std::string& title) {
       TabChanged a;
       a.index = index;
@@ -53,16 +62,16 @@ inline void wireBindings(ViewPtr content, TCA::Store<GalleryState, GalleryAction
       store.send(a);
     });
 
-  // Action: popupChosen → PopupChosen
-  if (auto* v = viewAs<PopupMenuView>(findByActionId(content, "popupChosen").get(), "PopupMenu"))
+  // Action: popup → popupChosen → PopupChosen
+  if (auto* v = viewAs<PopupMenuView>(findByViewId(content, "popup").get(), "PopupMenu"))
     v->onChange([&store](int, const std::string& title) { store.send(PopupChosen{title}); });
 
-  // Action: listSelected → ListSelected
-  if (auto* v = viewAs<ColumnListViewImpl>(findByActionId(content, "listSelected").get(), "ColumnListView"))
+  // Action: columns → listSelected → ListSelected
+  if (auto* v = viewAs<ColumnListViewImpl>(findByViewId(content, "columns").get(), "ColumnListView"))
     v->onSelection([&store](const std::string& row) { store.send(ListSelected{row}); });
 
-  // Action: dateChanged → DateChanged
-  if (auto* v = viewAs<DatePickerView>(findByActionId(content, "dateChanged").get(), "DatePicker"))
+  // Action: datePicker → dateChanged → DateChanged
+  if (auto* v = viewAs<DatePickerView>(findByViewId(content, "datePicker").get(), "DatePicker"))
     v->setOnChange([&store](int year, int month, int day) {
       DateChanged a;
       a.year = year;
@@ -71,8 +80,8 @@ inline void wireBindings(ViewPtr content, TCA::Store<GalleryState, GalleryAction
       store.send(a);
     });
 
-  // Binding: status → state.statusText (text)
-  if (auto* v = viewAs<TextView>(findByBindingId(content, "status").get(), "Text")) {
+  // Binding: Status → status → state.statusText (text)
+  if (auto* v = viewAs<TextView>(findByViewId(content, "Status").get(), "Text")) {
     v->setTextContent(store.state().statusText);
     store.subscribe([v](const auto& s) {
       v->setTextContent(s.statusText);

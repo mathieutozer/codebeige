@@ -304,8 +304,6 @@ public enum CppCodeGenerator {
   ) -> [String] {
     let typeName = qualifiedTypeName(action)
     let ns = action.reducerNamespace
-    let hasStringField = action.cppFields.contains { $0.cppType == "std::string" }
-    let hasBoolField = action.cppFields.contains { $0.cppType == "bool" }
 
     switch viewType {
     case .button:
@@ -316,130 +314,53 @@ public enum CppCodeGenerator {
       ]
 
     case .textField:
-      if hasStringField {
-        let field = action.cppFields.first { $0.cppType == "std::string" }!
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<TextFieldView>(\(lookup).get(), \"TextField\"))",
-          "\(indent)  v->onSubmit([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: TextField action \(typeName) has no std::string field"
-        ]
-      }
+      // Sends fires on Return.
+      return sendingCallback(
+        setter: "v->onSubmit", signature: [("std::string", "text")], fill: [0],
+        action: action, todo: "TextField action \(typeName) has no std::string field",
+        view: ("TextFieldView", "TextField"), lookup: lookup, indent: indent)
 
     case .checkbox:
-      if hasBoolField {
-        let field = action.cppFields.first { $0.cppType == "bool" }!
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<CheckboxView>(\(lookup).get(), \"Checkbox\"))",
-          "\(indent)  v->setOnChange([&store](bool \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: Checkbox action \(typeName) has no bool field"
-        ]
-      }
+      return sendingCallback(
+        setter: "v->setOnChange", signature: [("bool", "checked")], fill: [0],
+        action: action, todo: "Checkbox action \(typeName) has no bool field",
+        view: ("CheckboxView", "Checkbox"), lookup: lookup, indent: indent)
 
     case .textEditor:
       // The SDK has no submit event for a text editor: its Sends is its edits.
-      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<TextEditorView>(\(lookup).get(), \"TextEditor\"))",
-          "\(indent)  v->onTextChange([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: TextEditor action \(typeName) has no std::string field"
-        ]
-      }
+      return sendingCallback(
+        setter: "v->onTextChange", signature: [("std::string", "text")], fill: [0],
+        action: action, todo: "TextEditor action \(typeName) has no std::string field",
+        view: ("TextEditorView", "TextEditor"), lookup: lookup, indent: indent)
 
     case .popupMenu:
-      // Selection change: (int index, const std::string& title)
-      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<PopupMenuView>(\(lookup).get(), \"PopupMenu\"))",
-          "\(indent)  v->onChange([&store](int, const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: PopupMenu action \(typeName) has no std::string field"
-        ]
-      }
+      // Selection change: (int index, const std::string& title). The title
+      // is required; an int field takes the index too.
+      return sendingCallback(
+        setter: "v->onChange", signature: [("int", "index"), ("std::string", "title")], fill: [1, 0],
+        action: action, todo: "PopupMenu action \(typeName) has no std::string field",
+        view: ("PopupMenuView", "PopupMenu"), lookup: lookup, indent: indent)
 
     case .list:
       // Selection change: (int index, const std::string& item)
-      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<ListViewImpl>(\(lookup).get(), \"ListView\"))",
-          "\(indent)  v->onSelection([&store](int, const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: List action \(typeName) has no std::string field"
-        ]
-      }
+      return sendingCallback(
+        setter: "v->onSelection", signature: [("int", "index"), ("std::string", "item")], fill: [1, 0],
+        action: action, todo: "List action \(typeName) has no std::string field",
+        view: ("ListViewImpl", "ListView"), lookup: lookup, indent: indent)
 
     case .columnListView:
       // Selection change: (const std::string& rowId)
-      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<ColumnListViewImpl>(\(lookup).get(), \"ColumnListView\"))",
-          "\(indent)  v->onSelection([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: ColumnList action \(typeName) has no std::string field"
-        ]
-      }
+      return sendingCallback(
+        setter: "v->onSelection", signature: [("std::string", "row")], fill: [0],
+        action: action, todo: "ColumnList action \(typeName) has no std::string field",
+        view: ("ColumnListViewImpl", "ColumnListView"), lookup: lookup, indent: indent)
 
     case .outlineView:
       // Selection change: (const std::string& id)
-      if let field = action.cppFields.first(where: { $0.cppType == "std::string" }) {
-        let sendExpr = formatSendExpression(
-          typeName: action.cppTypeName,
-          namespace: ns,
-          payload: field.name
-        )
-        return [
-          "\(indent)if (auto* v = viewAs<OutlineViewImpl>(\(lookup).get(), \"OutlineView\"))",
-          "\(indent)  v->onSelection([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });",
-        ]
-      } else {
-        return [
-          "\(indent)// TODO: OutlineView action \(typeName) has no std::string field"
-        ]
-      }
+      return sendingCallback(
+        setter: "v->onSelection", signature: [("std::string", "id")], fill: [0],
+        action: action, todo: "OutlineView action \(typeName) has no std::string field",
+        view: ("OutlineViewImpl", "OutlineView"), lookup: lookup, indent: indent)
 
     case .tabView:
       // Tab change: (int index, const std::string& title)
@@ -657,25 +578,79 @@ public enum CppCodeGenerator {
     indent: String
   ) -> [String] {
     guard let changeAction else { return [] }
-    let wantedType = viewType == .checkbox ? "bool" : "std::string"
-    guard let field = changeAction.cppFields.first(where: { $0.cppType == wantedType }) else {
-      return ["\(indent)  // TODO: change action \(qualifiedTypeName(changeAction)) has no \(wantedType) field"]
+    let (setter, signature): (String, (String, String)) =
+      switch viewType {
+      case .textField: ("v->onChange", ("std::string", "text"))
+      case .checkbox: ("v->setOnChange", ("bool", "checked"))
+      case .textEditor: ("v->onTextChange", ("std::string", "text"))
+      default: ("", ("", ""))
+      }
+    guard !setter.isEmpty else { return [] }
+    let lines = callbackLines(
+      setter: setter, signature: [signature], fill: [0], action: changeAction, indent: indent + "  ")
+    return lines ?? ["\(indent)  // TODO: change action \(qualifiedTypeName(changeAction)) has no \(signature.0) field"]
+  }
+
+  // MARK: - Callbacks that send an action
+
+  /// A view's callback wired to send an action, inside the view's lookup.
+  private static func sendingCallback(
+    setter: String, signature: [(String, String)], fill: [Int], action: ActionDefinition, todo: String,
+    view: (className: String, resourceType: String), lookup: String, indent: String
+  ) -> [String] {
+    guard let body = callbackLines(setter: setter, signature: signature, fill: fill, action: action, indent: indent + "  ")
+    else { return ["\(indent)// TODO: \(todo)"] }
+    return ["\(indent)if (auto* v = viewAs<\(view.className)>(\(lookup).get(), \"\(view.resourceType)\"))"] + body
+  }
+
+  /// A callback (`setter(lambda)`) that sends `action`, filled from the
+  /// callback's values: `signature` is its parameters in order (C++ type,
+  /// name); `fill` lists the ones that carry a value into the action, the
+  /// required one first, each filling the first unfilled field of its type.
+  ///
+  /// When that single value is the action's only field, the action is
+  /// built inline (`Action{value}`); otherwise each field is set by name,
+  /// so a field's position in the struct never matters. Nil when the
+  /// required value has no field to go in.
+  private static func callbackLines(
+    setter: String, signature: [(String, String)], fill: [Int], action: ActionDefinition, indent: String
+  ) -> [String]? {
+    var used = Set<String>()
+    var assignments: [(field: String, parameter: Int)] = []
+    for index in fill {
+      let type = signature[index].0
+      if let field = action.cppFields.first(where: { $0.cppType == type && !used.contains($0.name) }) {
+        used.insert(field.name)
+        assignments.append((field.name, index))
+      } else if index == fill.first {
+        return nil
+      }
     }
-    let sendExpr = formatSendExpression(
-      typeName: changeAction.cppTypeName,
-      namespace: changeAction.reducerNamespace,
-      payload: field.name
-    )
-    switch viewType {
-    case .textField:
-      return ["\(indent)  v->onChange([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });"]
-    case .checkbox:
-      return ["\(indent)  v->setOnChange([&store](bool \(field.name)) { store.send(\(sendExpr)); });"]
-    case .textEditor:
-      return ["\(indent)  v->onTextChange([&store](const std::string& \(field.name)) { store.send(\(sendExpr)); });"]
-    default:
-      return []
+    func cppType(_ type: String) -> String { type == "std::string" ? "const std::string&" : type }
+    let ns = action.reducerNamespace
+
+    if action.cppFields.count == 1, let only = assignments.first {
+      // One value, one field: build the action inline, the parameter named
+      // after the field.
+      let parameters = signature.enumerated().map { index, parameter in
+        index == only.parameter ? "\(cppType(parameter.0)) \(only.field)" : cppType(parameter.0)
+      }
+      let send = formatSendExpression(typeName: action.cppTypeName, namespace: ns, payload: only.field)
+      return ["\(indent)\(setter)([&store](\(parameters.joined(separator: ", "))) { store.send(\(send)); });"]
     }
+
+    let filled = Set(assignments.map(\.parameter))
+    let parameters = signature.enumerated().map { index, parameter in
+      filled.contains(index) ? "\(cppType(parameter.0)) \(parameter.1)" : cppType(parameter.0)
+    }
+    var lines = ["\(indent)\(setter)([&store](\(parameters.joined(separator: ", "))) {"]
+    lines.append("\(indent)  \(qualifiedTypeName(action)) a{};")
+    for assignment in assignments {
+      lines.append("\(indent)  a.\(assignment.field) = \(signature[assignment.parameter].1);")
+    }
+    lines.append("\(indent)  store.send(\(tempActionSend(namespace: ns)));")
+    lines.append("\(indent)});")
+    return lines
   }
 
   private static func generateTextViewBinding(

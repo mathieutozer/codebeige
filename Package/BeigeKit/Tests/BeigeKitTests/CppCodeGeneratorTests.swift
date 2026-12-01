@@ -466,4 +466,68 @@ import Testing
       }
     }
   }
+
+  // MARK: - Payloads filled by name (review C1)
+
+  @Test func aPopupsNewActionFillsIndexAndTitleByName() {
+    let p = project(
+      views: [ViewDefinition(type: .popupMenu, name: "Size", actionId: "sizeChosen")],
+      actions: [
+        ActionDefinition(
+          id: "sizeChosen", cppTypeName: "SizeChosen",
+          cppFields: Plugs.plugs(for: .popupMenu)[0].parameters)
+      ]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("v->onChange([&store](int index, const std::string& title) {"))
+    #expect(cpp.contains("SizeChosen a{};"))
+    #expect(cpp.contains("a.index = index;"))
+    #expect(cpp.contains("a.title = title;"))
+    #expect(!cpp.contains("SizeChosen{title}"))
+  }
+
+  @Test func aListsNewActionFillsIndexAndItemByName() {
+    let p = project(
+      views: [ViewDefinition(type: .list, name: "Notes", actionId: "noteChosen")],
+      actions: [
+        ActionDefinition(id: "noteChosen", cppTypeName: "NoteChosen", cppFields: Plugs.plugs(for: .list)[0].parameters)
+      ]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("a.index = index;"))
+    #expect(cpp.contains("a.item = item;"))
+  }
+
+  @Test func aStringFieldAfterAnIntIsFilledByName() {
+    let p = project(
+      views: [ViewDefinition(type: .textField, name: "Name", actionId: "rename")],
+      actions: [
+        ActionDefinition(
+          id: "rename", cppTypeName: "Rename",
+          cppFields: [CppField(name: "count", cppType: "int"), CppField(name: "text", cppType: "std::string")])
+      ]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("v->onSubmit([&store](const std::string& text) {"))
+    #expect(cpp.contains("a.text = text;"))
+    #expect(!cpp.contains("Rename{text}"))
+  }
+
+  @Test func aChangeActionWithTheValueSecondIsFilledByName() {
+    let p = project(
+      views: [ViewDefinition(type: .checkbox, name: "On", bindingId: "on")],
+      bindings: [BindingDefinition(id: "on", type: .boolean, cppStateField: "on", changeActionId: "toggled")],
+      actions: [
+        ActionDefinition(
+          id: "toggled", cppTypeName: "Toggled",
+          cppFields: [CppField(name: "row", cppType: "int"), CppField(name: "on", cppType: "bool")],
+          reducerNamespace: "Prefs")
+      ]
+    )
+    let cpp = CppCodeGenerator.generate(from: p)
+    #expect(cpp.contains("v->setOnChange([&store](bool checked) {"))
+    #expect(cpp.contains("Prefs::Toggled a{};"))
+    #expect(cpp.contains("a.on = checked;"))
+    #expect(cpp.contains("store.send(makeAppAction(a));"))
+  }
 }

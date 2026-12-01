@@ -300,4 +300,17 @@ import Testing
     s.connect(.view(windowId: windowId, viewId: "b"), .sends, to: .action(id: "save"))
     #expect(view(s, "b")?.name == "Button")
   }
+
+  @Test func renamingAStateFieldToItsOwnNameChangesNothing() {
+    // Gallery's binding "status" is the C++ field statusText.
+    var s = state(views: [], bindings: [BindingDefinition(id: "status", type: .text, cppStateField: "statusText")])
+    #expect(s.renameStateField(id: "status", to: "status") == "status")
+    #expect(s.bindings.first?.cppStateField == "statusText")
+  }
+
+  @Test func renamingAnActionToItsOwnNameChangesNothing() {
+    var s = state(views: [], actions: [ActionDefinition(id: "save", cppTypeName: "SaveIt")])
+    #expect(s.renameAction(id: "save", to: "save") == "save")
+    #expect(s.actions.first?.cppTypeName == "SaveIt")
+  }
 }

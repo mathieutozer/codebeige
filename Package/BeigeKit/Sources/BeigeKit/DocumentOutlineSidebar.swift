@@ -719,6 +719,8 @@ final class OutlineCoordinator: NSObject,
   var onDeleteRequested: ((_ selection: DocumentSelection) -> Void)?
   var connectionChoices: ((ConnectionDragPayload, DocumentSelection) -> [ConnectionChoice])?
   var onConnectionChoice: ((ConnectionChoice) -> Void)?
+  /// The row's name when its inline rename began.
+  var editingOriginalName: String?
   var onDeclare: ((_ group: StoreGroup) -> Void)?
   var storeEditable = true
   var onAddOperation: ((_ type: GraphQLOperation.OperationType) -> Void)?
@@ -766,7 +768,8 @@ final class OutlineCoordinator: NSObject,
   func commitCurrentEditIfNeeded() {
     guard let itemId = editingItemId, let tf = activeTextField else { return }
     let newName = tf.stringValue.trimmingCharacters(in: .whitespaces)
-    if !newName.isEmpty {
+    // An edit that changed nothing renames nothing.
+    if !newName.isEmpty, newName != editingOriginalName {
       // Find the node's selection to pass to callback
       if let sel = findSelectionForItemId(itemId) {
         onRenamed?(sel, newName)
@@ -876,6 +879,7 @@ final class OutlineCoordinator: NSObject,
     cellView.identifier = NSUserInterfaceItemIdentifier("editableCell")
 
     let (name, _) = nodeDisplayInfo(node.item)
+    editingOriginalName = name
     let textField = NSTextField()
     textField.stringValue = name
     textField.bezelStyle = .squareBezel

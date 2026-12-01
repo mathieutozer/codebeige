@@ -195,6 +195,9 @@ extension BeigeFeature.State {
   @discardableResult
   mutating func renameAction(id: String, to name: String) -> String? {
     guard schemaOwner == .document, let index = actions.firstIndex(where: { $0.id == id }) else { return nil }
+    // The same name again (a rename committed unchanged) leaves the C++
+    // type alone: it may differ from the id, and the reducer names it.
+    if Self.lowerCamel(Self.pascalIdentifier(name, fallback: "Action")) == id { return id }
     let typeName = uniqueActionTypeName(name, excluding: id)
     let newId = Self.lowerCamel(typeName)
     actions[index].cppTypeName = typeName
@@ -208,6 +211,9 @@ extension BeigeFeature.State {
   @discardableResult
   mutating func renameStateField(id: String, to name: String) -> String? {
     guard schemaOwner == .document, let index = bindings.firstIndex(where: { $0.id == id }) else { return nil }
+    // The same name again leaves the C++ field alone (it may differ from
+    // the id, and the reducer names it).
+    if Self.lowerCamel(Self.pascalIdentifier(name, fallback: "value")) == id { return id }
     let newId = Self.uniqueIdentifier(
       name, fallback: "value", taken: Set(bindings.map(\.id)).subtracting([id]))
     bindings[index].id = newId

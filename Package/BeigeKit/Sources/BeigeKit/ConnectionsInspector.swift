@@ -98,13 +98,9 @@ struct StoreActionInspector: View {
         if editable {
           InspectorGroup {
             HStack(spacing: 6) {
-              TextFieldRow(
-                label: "Name",
-                value: Binding(
-                  get: { field.name },
-                  set: { name in update(index) { $0.name = name } }
-                )
-              )
+              CommitOnSubmitRow(label: "Name", value: field.name) { name in
+                update(index) { $0.name = name }
+              }
               Button {
                 var fields = action.cppFields
                 fields.remove(at: index)
@@ -211,6 +207,40 @@ struct ReferencedBySection: View {
         .buttonStyle(.plain)
       }
     }
+  }
+}
+
+/// A name field that applies its text on Return or when it loses focus,
+/// not on every keystroke: each change regenerates the C++, and a name is
+/// only made a valid identifier once it's finished.
+private struct CommitOnSubmitRow: View {
+  let label: String
+  let value: String
+  let onCommit: (String) -> Void
+  @State private var draft = ""
+  @FocusState private var focused: Bool
+
+  var body: some View {
+    InspectorRow {
+      InspectorLabel(label)
+      Spacer(minLength: 0)
+      TextField("", text: $draft)
+        .textFieldStyle(.roundedBorder)
+        .frame(width: 116)
+        .focused($focused)
+        .onSubmit(commit)
+        .onChange(of: focused) { _, isFocused in
+          if !isFocused { commit() }
+        }
+    }
+    .onAppear { draft = value }
+    .onChange(of: value) { _, newValue in
+      if !focused { draft = newValue }
+    }
+  }
+
+  private func commit() {
+    if draft != value { onCommit(draft) }
   }
 }
 

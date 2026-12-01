@@ -222,7 +222,15 @@ extension BeigeFeature.State {
   /// disconnected rather than left generating a `// TODO`.
   mutating func updateActionFields(id: String, fields: [CppField]) {
     guard schemaOwner == .document, let index = actions.firstIndex(where: { $0.id == id }) else { return }
-    actions[index].cppFields = fields
+    // Each name a valid C++ member, unique in the struct. "store" is
+    // reserved: the generated callbacks capture the store by that name.
+    var taken: Set<String> = []
+    actions[index].cppFields = fields.map { field in
+      let reserved = Self.lowerCamel(Self.pascalIdentifier(field.name, fallback: "value")) == "store"
+      let name = Self.uniqueIdentifier(reserved ? "aStore" : field.name, fallback: "value", taken: taken)
+      taken.insert(name)
+      return CppField(name: name, cppType: field.cppType)
+    }
     disconnectIncompatible(from: .action(id: id))
   }
 

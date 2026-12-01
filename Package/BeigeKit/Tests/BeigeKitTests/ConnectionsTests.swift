@@ -280,4 +280,16 @@ import Testing
     _ = BeigeFeature().reduce(into: &s, action: .renameAction(id: "save", name: "Store It"))
     #expect(s.selection == .storeAction(id: "storeIt"))
   }
+
+  @Test func actionFieldNamesBecomeValidUniqueIdentifiers() {
+    var s = state(views: [], actions: [plainAction])
+    s.updateActionFields(
+      id: "save",
+      fields: [
+        CppField(name: "first name", cppType: "std::string"), CppField(name: "", cppType: "int"),
+        CppField(name: "class", cppType: "bool"), CppField(name: "first name", cppType: "std::string"),
+        CppField(name: "store", cppType: "std::string"),
+      ])
+    #expect(s.actions.first?.cppFields.map(\.name) == ["firstName", "value", "aClass", "firstName2", "aStore"])
+  }
 }

@@ -57,10 +57,15 @@ body {
 
 header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 12px 16px;
   padding: 22px 0;
 }
+
+/* Support… and Download: an ordinary button beside the default one, as in a Mac dialog. */
+.actions { display: flex; align-items: center; gap: 14px; }
 
 .name {
   display: flex;

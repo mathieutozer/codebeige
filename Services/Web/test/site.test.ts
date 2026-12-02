@@ -58,3 +58,9 @@ test("the service's own routes still win", async () => {
   expect((await get("/cancelled")).status).toBe(200);
   expect(await (await get("/cancelled")).text()).toContain("Nothing was charged");
 });
+
+test("the real home page offers Support… and Download", async () => {
+  const page = await Bun.file(join(import.meta.dir, "../site/index.html")).text();
+  expect(page).toContain('<a class="button" href="/support">Support…</a>');
+  expect(page).toContain('<a class="button default" href="/download">Download</a>');
+});

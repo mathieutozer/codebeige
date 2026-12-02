@@ -1,5 +1,5 @@
 // In-app feedback (Help ▸ Send Feedback… in Code Beige). The app posts a report here, and this
-// files it as a page in the Notion Feedback database that Merrimo and Trips use too, with
+// files it as a page in the Notion Feedback database (shared with other apps), with
 // App = "Code Beige". The Notion key stays on this server, never in the app.
 //
 //   POST /api/feedback   JSON: type, title, description, app version, Mac and macOS, an email if
@@ -13,7 +13,7 @@ import { timingSafeEqual } from "node:crypto";
 
 export const FEEDBACK_DATABASE = "459ae6ba-8f03-49a3-96a1-f204df12e50c";
 const TYPES = ["Bug", "Feature Request", "Suggestion", "Question", "Polish", "Performance", "Other"];
-/** The Feedback database's Statuses a ticket can be filed with (Merrimo's FeedbackStatus). */
+/** The Feedback database's Statuses a ticket can be filed with (the app's FeedbackStatus). */
 const STATUSES = ["New", "Needs Input", "Needs Design", "Investigating", "Future"];
 const MAX_TITLE = 200;
 const MAX_DESCRIPTION = 20_000;
@@ -22,7 +22,7 @@ const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
 const MAX_BODY = 30 * 1024 * 1024;
 const PER_ADDRESS = 5;
 const WINDOW_MS = 10 * 60 * 1000;
-/** Pages with a database parent, as Merrimo files them; file uploads as Notion documents them. */
+/** Pages with a database parent; file uploads as Notion documents them. */
 const PAGES_VERSION = "2022-06-28";
 const UPLOADS_VERSION = "2026-03-11";
 

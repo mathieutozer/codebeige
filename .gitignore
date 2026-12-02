@@ -18,3 +18,6 @@ Samples/*/build-*/
 # scripts/release.sh output
 /build/
 __pycache__/
+
+# BasiliskII writes its boot log under the Classic path name
+Unix:*.log

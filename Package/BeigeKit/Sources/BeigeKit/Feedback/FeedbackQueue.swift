@@ -1,5 +1,4 @@
-// Ported from Merrimo's Package/FeedbackKit (FeedbackQueue.swift): reports that couldn't be
-// sent wait on disk, screenshots and all, and go again at the next launch.
+// Reports that couldn't be sent wait on disk, screenshots and all, and go again at the next launch.
 
 import BeigeBrand
 import ComposableArchitecture

@@ -1,6 +1,5 @@
-// Ported from Merrimo's Package/FeedbackKit (FeedbackFeature.swift). Sending closes the form at
-// once and the report goes in the background; one that can't go now waits on disk and is
-// retried at the next launch. Code Beige has no accounts: an email is asked for only when
+// The feedback form's logic. Sending closes the form at once and the report goes in the
+// background; one that can't go now waits on disk and is retried at the next launch. Code Beige has no accounts: an email is asked for only when
 // someone wants to hear back, and only the app's owner (FeedbackOwner) sees the Status picker.
 
 import ComposableArchitecture

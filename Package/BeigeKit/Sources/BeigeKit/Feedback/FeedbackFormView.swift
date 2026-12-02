@@ -1,5 +1,4 @@
-// Ported from Merrimo's Package/FeedbackKit (FeedbackFormView.swift), macOS only, with the
-// owner's Status picker from StoryForgeKit's copy and an email field in place of an account.
+// The feedback form, with the owner's Status picker and an email field in place of an account.
 
 import AppKit
 import BeigeBrand

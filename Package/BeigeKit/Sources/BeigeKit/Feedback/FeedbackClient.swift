@@ -1,7 +1,6 @@
-// Ported from Merrimo's Package/FeedbackKit (FeedbackClient.swift), with its triage Status from
-// StoryForgeKit's copy. Unlike Merrimo, the app never talks to Notion: it sends the report to
-// Code Beige's service (/api/feedback), which holds the Notion key, files the page, and only
-// honours a Status from the owner (who has the service's upload token on their Mac).
+// Sends a feedback report, with an optional triage Status. The app never talks to Notion: it
+// sends the report to Code Beige's service (/api/feedback), which holds the Notion key, files
+// the page, and only honours a Status from the owner (who has the service's upload token on their Mac).
 
 import AppKit
 import BeigeBrand
@@ -37,7 +36,7 @@ public enum FeedbackType: String, CaseIterable, Sendable, Equatable, Codable {
 }
 
 /// The Notion Status the owner can file with, so a report can wait before triage picks it up.
-/// Raw values are the Feedback database's Status options (as in Merrimo).
+/// Raw values are the Feedback database's Status options.
 public enum FeedbackStatus: String, CaseIterable, Sendable, Equatable, Codable {
   case new = "New"
   case needsInput = "Needs Input"

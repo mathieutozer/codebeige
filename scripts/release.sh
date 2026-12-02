@@ -4,7 +4,7 @@
 # Sparkle and publish it on Code Beige's service (codebeige.mathieutozer.com), where the website's
 # Download button and installed copies' update checks find it.
 #
-# Modelled on Merrimo's bin/storyforge-release.sh. One app, for Apple silicon only: Code Beige
+# One app, for Apple silicon only: Code Beige
 # needs macOS 26, which only four Intel Macs run (and none we can test on), so Intel can come
 # back as a beta if someone asks. Two channels: "stable"
 # (offered to everyone, and what /download gives) and "beta" (offered to copies that turned on
@@ -264,7 +264,7 @@ if [ "$SKIP_BUILD" = false ]; then
   bold "[1] Building (Apple silicon, Release)…"
   "$REPO/scripts/generate.sh" > "$OUT/generate.log" 2>&1 || fail "generating the project failed: $OUT/generate.log"
   rm -rf "$BUILT_APP" "$BUILT_APP.dSYM"
-  # Unsigned, like Merrimo's: every piece is signed with Developer ID below.
+  # Unsigned: every piece is signed with Developer ID below.
   if ! xcodebuild build -workspace "$REPO/CodeBeige.xcworkspace" -scheme CodeBeige \
       -configuration Release -destination 'generic/platform=macOS' \
       -derivedDataPath "$OUT/DerivedData" -skipMacroValidation DEPLOYMENT_POSTPROCESSING=YES ARCHS=arm64 \

@@ -132,7 +132,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mathieutozer/swift-design-system.git",
       "state" : {
-        "revision" : "7f411c4f6471e19ff468a34b751f5e8eccb072c0",
+        "revision" : "edb48f5e9a715b7bdeff224599a36fd67dfbcc22",
         "version" : "0.1.0"
       }
     },
@@ -150,7 +150,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mathieutozer/swift-inspector-kit.git",
       "state" : {
-        "revision" : "239e483f0091efea3cd4b376be6a262fe2a42781",
+        "revision" : "c38337c99945908129998ac0cd194659c94261a6",
         "version" : "0.1.0"
       }
     },

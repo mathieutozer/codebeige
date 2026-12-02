@@ -7,7 +7,7 @@ primary_region = "ewr"
 
 [env]
   PUBLIC_URL = "https://codebeige.mathieutozer.com"
-  MAIL_FROM = "Code Beige <keys@mathieutozer.com>"
+  MAIL_FROM = "Code Beige <keys@codebeige.mathieutozer.com>"
   RELEASES_DIR = "/data/releases"
   KEEP_RELEASES = "10"
 

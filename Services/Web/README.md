@@ -55,7 +55,7 @@ Without `SMTP_HOST`, mail is logged instead of sent (locally only; on Fly a send
 | `STRIPE_PRICE_SUPPORTER` | The supporter product's price id (`price_…`). |
 | `STRIPE_WEBHOOK_SECRET` | The webhook endpoint's signing secret (`whsec_…`); step 4 pipes it straight into Fly. |
 | `SUPPORTER_SIGNING_KEY` | The private key from `scripts/make-keys.ts`: `fly secrets set SUPPORTER_SIGNING_KEY="$(cat <path>)"`. |
-| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | Outbound mail (Resend: `smtp.resend.com`, `resend`, the API key). |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | Outbound mail (Resend: `smtp.resend.com`, `resend`, and a sending-only API key restricted to the `codebeige.mathieutozer.com` domain). |
 | `MAIL_FROM` | Who the key email is from (fly.toml sets a default). |
 | `UPLOAD_TOKEN` | What `scripts/release.sh` sends to upload a release (a long random string; the release Mac keeps the same value in `~/.config/codebeige/upload-token`). |
 | `NOTION_API_KEY` | The Notion integration key that can write to the Feedback database (`FEEDBACK_DATABASE` in `src/feedback.ts`). Without it, /api/feedback answers 503 and the app keeps reports to send later. |
@@ -69,12 +69,15 @@ Without `SMTP_HOST`, mail is logged instead of sent (locally only; on Fly a send
 2. **Fly:** `fly apps create <name>` (and set `app` in fly.toml), `fly secrets set …` (above),
    `fly deploy`.
 3. **Address:** `fly certs add codebeige.mathieutozer.com`, then the DNS record Fly asks for.
-4. **Stripe:** the **Code Beige** account in the Tozer LLC organization (separate from any other
-   account), approved for Managed Payments, with its public business name set to Code Beige
-   (the checkout page shows it).
+   **Mail:** `codebeige.mathieutozer.com` is a Resend sending domain (its DKIM, SPF and return-path
+   records are on subdomains in Route 53), so key emails come from `keys@codebeige.mathieutozer.com`.
+4. **Stripe:** the **Tozer LLC** account, which also sells Merrimo Pro, approved for Managed
+   Payments. The service only acts on Checkouts it started (`metadata.product=supporter`), so
+   other products' sales in the same account pass it by.
    - The product **Code Beige Supporter**: $20 one-time, tax code `txcd_10202000` (Downloadable
-     Software - personal use), `metadata.product=supporter`. In the sandbox it's
-     `prod_VZzYsu44aQaQhv`, price `price_1UYpZhCPLGS8IGrUsxrlQ7b4`; create the same in live mode.
+     Software - personal use), `metadata.product=supporter`. In live mode it's
+     `prod_Vjkgk6lu5rDNT0`, price `price_1UiHAuFmf1yD0qVjTs4jsRRb` (tax-exclusive); the Code Beige
+     sandbox has `prod_VZzYsu44aQaQhv`, price `price_1UYpZhCPLGS8IGrUsxrlQ7b4`.
    - A restricted key with Checkout Sessions: Write, set as `STRIPE_SECRET_KEY`.
    - The webhook, created so its signing secret goes straight into Fly without being shown:
      ```bash

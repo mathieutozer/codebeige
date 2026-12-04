@@ -1,4 +1,5 @@
-/* Code Beige's website: Mac OS 8 Platinum, light and dark (it follows the visitor's Mac). */
+/* Code Beige's website: a System 7 desktop with the app's windows on it, light and dark (it
+   follows the visitor's Mac). Chicago for titles and controls, Geneva for reading. */
 @font-face {
   font-family: "ChicagoFLF";
   src: url("fonts/ChicagoFLF.ttf") format("truetype");
@@ -16,9 +17,8 @@
   --line: #999;
   --frame: #000;
   --button: #fff;
+  --button-hover: #ececec;
   --button-ink: #000;
-  --bevel-light: rgba(255, 255, 255, 0.9);
-  --bevel-dark: rgba(0, 0, 0, 0.3);
   --link: #0000c8;
 }
 
@@ -31,10 +31,9 @@
     --mute: #ababab;
     --line: #555;
     --frame: #ddd;
-    --button: #3a3a3a;
+    --button: #111;
+    --button-hover: #2e2e2e;
     --button-ink: #fff;
-    --bevel-light: rgba(255, 255, 255, 0.15);
-    --bevel-dark: rgba(0, 0, 0, 0.5);
     --link: #9db4ff;
   }
 }
@@ -48,11 +47,14 @@ body {
   background-image: conic-gradient(var(--check-a) 25%, var(--check-b) 0 50%, var(--check-a) 0 75%, var(--check-b) 0);
   background-size: 4px 4px;
   color: var(--ink);
-  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font: 16px/24px Geneva, Verdana, sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* The screenshots' shadows hang past the column; they never make the page scroll sideways. */
+  overflow-x: clip;
 }
 
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+/* One column, as wide as a screenshot's window drawn pixel for pixel on a 2× display. */
+.wrap { width: min(1112px, 100% - 2 * max(24px, 4vw)); margin: 0 auto; }
 .text { max-width: 720px; }
 
 header {
@@ -60,92 +62,123 @@ header {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px 16px;
-  padding: 22px 0;
+  gap: 16px;
+  padding: 24px 0;
 }
 
 /* Support… and Download: an ordinary button beside the default one, as in a Mac dialog. */
-.actions { display: flex; align-items: center; gap: 14px; }
+.actions { display: flex; align-items: center; gap: 12px; }
 
+/* Chicago is drawn on a 12-pixel grid: at 18, 24 and 36 its stems land on whole pixels of a
+   2× display (24 and 36 on any display). */
 .name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: inherit;
   text-decoration: none;
-  font: 22px/1 ChicagoFLF, -apple-system, sans-serif;
+  font: 24px/1 ChicagoFLF, Geneva, sans-serif;
 }
 
 .name img { width: 32px; height: 32px; image-rendering: pixelated; }
 
-/* A Platinum push button. */
+/* A System 7 push button: a white rounded rectangle in a black frame, inverted while pressed. */
 .button {
-  display: inline-block;
-  font: 15px/1 ChicagoFLF, -apple-system, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 16px;
+  font: 18px/1 ChicagoFLF, Geneva, sans-serif;
   color: var(--button-ink);
   background: var(--button);
   border: 2px solid var(--frame);
-  border-radius: 8px;
-  padding: 9px 18px 8px;
+  border-radius: 12px;
   text-decoration: none;
-  box-shadow: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark);
 }
 
-.button:active { box-shadow: inset -2px -2px 0 var(--bevel-light), inset 2px 2px 0 var(--bevel-dark); }
+@media (hover: hover) { .button:hover { background: var(--button-hover); } }
+.button:active { color: var(--button); background: var(--button-ink); }
 
-/* The default button: a thick ring around it, a gap's width away, as in a Mac dialog. */
+/* The default button: a thick ring around it, a gap's width away, as in a Mac dialog. Its margin
+   is the ring's reach, so the ring (not the button) meets the column's edge. */
 .button.default { position: relative; margin: 6px; }
 .button.default::before {
   content: "";
   position: absolute;
-  inset: -7px;
-  border: 3px solid var(--frame);
-  border-radius: 13px;
+  inset: -8px;
+  border: 4px solid var(--frame);
+  border-radius: 20px;
   pointer-events: none;
 }
 
-h1 {
-  font: 32px/1.2 ChicagoFLF, -apple-system, sans-serif;
-  margin: 40px 0 10px;
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+.button:focus-visible { border-radius: 12px; }
+.button.default:focus-visible { outline-offset: 10px; border-radius: 12px; }
+
+/* The headline and its facts, with the note about downloading under the buttons it's about. */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 16px;
+  padding: 32px 0 40px;
 }
 
-.facts { color: var(--mute); font-size: 15px; margin: 0 0 44px; }
+h1 {
+  font: 36px/44px ChicagoFLF, Geneva, sans-serif;
+  margin: 0;
+  max-width: 776px;
+  text-wrap: balance;
+}
 
-figure { margin: 0 0 56px; }
+.facts, .note { color: var(--mute); font-size: 14px; line-height: 20px; margin: 0; }
+.facts { margin-top: 12px; }
+.note { max-width: 720px; }
 
-/* The screenshots carry the Mac's own window shadow. */
+@media (min-width: 1200px) {
+  .intro { grid-template-columns: minmax(0, 1fr) 288px; column-gap: 48px; align-items: end; }
+}
+
+/* The screenshots carry the Mac's own window shadow, as transparent padding: 56 points beside the
+   window, 38.5 above it and 74.5 below, whatever the window's size. Each picture is drawn larger
+   than the column by that padding and pulled back out, so the window itself (not its shadow) sits
+   on the column's edges and the caption sits just under the window. --points is the window's
+   width in points: 1456 for the shots scripts/screenshots.py sizes. */
+figure { --points: 1456; margin: 0 0 64px; }
+
+/* The Preview window keeps its own size and is shown at it, so its 640 × 480 screen is 640 wide.
+   (PREVIEW_WIDTH in scripts/screenshots.py; a retake says so if the window has changed.) */
+figure.narrow { --points: 720; max-width: 720px; }
+
 figure img {
   display: block;
-  width: 100%;
+  width: calc(100% * (var(--points) + 112) / var(--points));
   height: auto;
+  margin: calc(-100% * 38.5 / var(--points)) 0 0 calc(-100% * 56 / var(--points));
 }
 
-figure.narrow img { max-width: 620px; margin: 0 auto; }
-
-figcaption { color: var(--mute); font-size: 16px; margin: 14px auto 0; max-width: 720px; text-align: center; }
+figcaption { position: relative; max-width: 720px; margin-top: calc(-100% * 74.5 / var(--points) + 16px); }
 
 footer {
   border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding: 18px 0 40px;
+  padding: 16px 0 48px;
   color: var(--mute);
   font-size: 14px;
+  line-height: 20px;
 }
 
-footer p { margin: 4px 0; }
+footer p { margin: 0 0 4px; }
 
 a { color: var(--link); }
 footer a { color: inherit; }
 
 /* The privacy and terms pages. */
-.prose h1 { font-size: 26px; margin-top: 24px; }
-.prose h2 { font: 18px/1.3 ChicagoFLF, -apple-system, sans-serif; margin: 32px 0 6px; }
+.prose { padding-bottom: 64px; }
+.prose h1 { font-size: 24px; line-height: 28px; margin: 24px 0 12px; }
+.prose h2 { font: 18px/24px ChicagoFLF, Geneva, sans-serif; margin: 32px 0 8px; }
 .prose p { margin: 0 0 12px; }
 
 @media (max-width: 600px) {
-  body { font-size: 16px; }
-  h1 { font-size: 25px; margin-top: 24px; }
-  .name { font-size: 19px; }
-  .button { font-size: 13px; padding: 8px 13px 7px; }
-  figure { margin-bottom: 40px; }
+  .intro { padding: 16px 0 32px; }
+  h1 { font-size: 24px; line-height: 28px; }
+  figure { margin-bottom: 48px; }
 }

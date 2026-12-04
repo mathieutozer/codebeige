@@ -33,6 +33,27 @@ function upload(handler: (r: Request) => Promise<Response>, name: string, body: 
 }
 const get = (handler: (r: Request) => Promise<Response>, path: string) => handler(new Request(`https://codebeige.mathieutozer.com${path}`));
 
+test("downloads are counted by release, day and who asked, and listed with the releases", async () => {
+  const { handler, dir } = setup();
+  await upload(handler, "CodeBeige-0.1.0-2.zip", "zip");
+  const ask = (headers: Record<string, string> = {}) =>
+    handler(new Request("https://codebeige.mathieutozer.com/downloads/CodeBeige-0.1.0-2.zip", { headers }));
+  expect(await (await ask({ "user-agent": "Mozilla/5.0 Safari" })).text()).toBe("zip");
+  await ask();
+  await ask({ "user-agent": "Code Beige/0.1.0 Sparkle/2.8.0" });
+  await ask({ "user-agent": "Mozilla/5.0 Safari", range: "bytes=0-" });
+  // Not counted: a crawler, a later piece of a download, and a zip that isn't there.
+  await ask({ "user-agent": "Googlebot/2.1" });
+  await ask({ "user-agent": "Mozilla/5.0 Safari", range: "bytes=1048576-" });
+  expect((await get(handler, "/downloads/CodeBeige-9.9.9-9.zip")).status).toBe(404);
+
+  const listed = await handler(new Request("https://x/api/releases", { headers: { authorization: `Bearer ${TOKEN}` } }));
+  const today = new Date().toISOString().slice(0, 10);
+  expect((await listed.json()).downloads).toEqual({ "CodeBeige-0.1.0-2.zip": { [today]: { site: 3, update: 1 } } });
+  // The count sits beside the zips without being taken for a release.
+  expect(readdirSync(dir).sort()).toEqual(["CodeBeige-0.1.0-2.zip", "CodeBeige-0.1.0-2.zip.json", "downloads.json"]);
+});
+
 test("uploads need the upload token, and the service needs one set", async () => {
   expect((await upload(setup().handler, "CodeBeige-0.1.0-2.zip", "zip", {}, null)).status).toBe(401);
   expect((await upload(setup().handler, "CodeBeige-0.1.0-2.zip", "zip", {}, "wrong")).status).toBe(401);

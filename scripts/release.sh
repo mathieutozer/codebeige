@@ -44,6 +44,7 @@
 #   scripts/release.sh --upload-only --channel stable   # promote the beta you tested: the same zip
 #   scripts/release.sh --check                 # check the one-time setup and stop
 #   scripts/release.sh bump minor              # 0.1.0 → 0.2.0
+#   scripts/release.sh downloads               # how many times each release has been downloaded
 # Environment: CODEBEIGE_SERVICE_URL (default https://codebeige.mathieutozer.com),
 # CODEBEIGE_DEVELOPER_ID, CODEBEIGE_TEAM_ID, NOTARY_PROFILE, SPARKLE_ACCOUNT, SPARKLE_BIN.
 
@@ -103,6 +104,32 @@ if [ "${1:-}" = "bump" ]; then
   bold "Code Beige $VERSION → $new"
   echo "  Commit it, so the release is built from a clean tree:"
   echo "    git commit -m \"Version $new\" App/Version.xcconfig"
+  exit 0
+fi
+
+if [ "${1:-}" = "downloads" ]; then
+  [ -s "$TOKEN_FILE" ] || fail "no upload token at $TOKEN_FILE (the service's UPLOAD_TOKEN)"
+  headers="$(mktemp)"; listing="$(mktemp)"
+  trap 'rm -f "$headers" "$listing"' EXIT
+  printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' < "$TOKEN_FILE")" > "$headers"
+  curl -fsS -H "@$headers" "$SERVICE_URL/api/releases" -o "$listing" || fail "couldn't read $SERVICE_URL/api/releases"
+  python3 - "$listing" <<'EOF'
+import datetime, json, sys
+listing = json.load(open(sys.argv[1]))
+channels = {r['name']: r['channel'] for r in listing['releases']}
+builds = {r['name']: r['build'] for r in listing['releases']}
+week = {(datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=n)).isoformat() for n in range(7)}
+rows = []
+for name, days in listing.get('downloads', {}).items():
+    total = lambda source, only=None: sum(c.get(source, 0) for day, c in days.items() if only is None or day in only)
+    rows.append((builds.get(name, 0), name, channels.get(name, 'removed'), total('site', week), total('site'), total('update', week), total('update')))
+if not rows:
+    sys.exit('No downloads counted yet.')
+print('Downloads begun (days in UTC)       from the website      as updates')
+print('                                     7 days     all      7 days     all')
+for _, name, channel, site7, site, update7, update in sorted(rows, reverse=True):
+    print(f'  {name:<26}{channel:<8}{site7:>7}{site:>8}{update7:>12}{update:>8}')
+EOF
   exit 0
 fi
 

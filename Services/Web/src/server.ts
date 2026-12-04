@@ -125,7 +125,7 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
     const feedback = await feedbackRoute(req, fetch, env, feedbackLimiter, now().getTime());
     if (feedback) return feedback;
     if (deps.releases) {
-      const response = await releaseRoute(req, deps.releases, env);
+      const response = await releaseRoute(req, deps.releases, env, now());
       if (response) return response;
     }
     const url = new URL(req.url);

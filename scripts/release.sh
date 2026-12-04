@@ -29,7 +29,7 @@
 #   - The build number is the commit count of HEAD, so it rises with every commit; Sparkle
 #     compares build numbers, so a later beta or release always wins, whatever its channel.
 #   - Every release is one commit: the app's Info.plist carries GitCommitSHA, the service keeps
-#     the full SHA, and a local tag codebeige-<version>-<build> is left on it. Publishing needs a
+#     the full SHA, and a tag codebeige-<version>-<build> is made on it and pushed. Publishing needs a
 #     clean tree, and the commit pushed: on origin/main for stable, any pushed branch for a beta.
 #
 # Usage:
@@ -466,6 +466,13 @@ if existing="$(git -C "$REPO" rev-parse -q --verify "refs/tags/$tag^{commit}")";
 else
   git -C "$REPO" tag -a "$tag" "$GIT_SHA" -m "Code Beige $VERSION ($BUILD_NUMBER), $CHANNEL"
 fi
+# The tag goes to origin, so anyone can find a download's source. It's published by now, so a
+# failed push only warns. Never move a pushed tag: make a new build instead.
+if git -C "$REPO" push -q origin "refs/tags/$tag" 2>/dev/null; then
+  tag_note="Tagged $tag, pushed to origin."
+else
+  tag_note="Tagged $tag, but pushing it failed: git push origin $tag"
+fi
 echo
 bold "✓ Published Code Beige $VERSION ($BUILD_NUMBER) @ $SHORT_SHA on the $CHANNEL channel"
 if [ "$CHANNEL" = stable ]; then
@@ -473,4 +480,4 @@ if [ "$CHANNEL" = stable ]; then
 else
   echo "  Download: $SERVICE_URL/download/beta · offered to copies with betas turned on"
 fi
-echo "  Tagged $tag (local)."
+echo "  $tag_note"

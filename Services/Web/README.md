@@ -26,8 +26,8 @@ Code Beige's website and the small service behind it, at `codebeige.mathieutozer
 | `GET /appcast.xml` | The Sparkle feed: the newest stable release, and the newest beta (`<sparkle:channel>beta`) when it's newer. Copies that turned on Settings › Updates › "Get beta versions" are offered betas. |
 | `GET /download` | Redirects to the newest stable release's zip: the website's download button. |
 | `GET /download/beta` | Redirects to the newest release, beta or stable. |
-| `GET /downloads/<name>` | A release's zip. |
-| `GET`, `PUT`, `DELETE /api/releases[/<name>]` | List, upload or remove releases (`Authorization: Bearer $UPLOAD_TOKEN`); an upload's version, build, commit, channel, Sparkle signature, minimum macOS and notes come in the query. |
+| `GET /downloads/<name>` | A release's zip. Each one asked for is counted (`downloads.json` beside the zips): by release, day (UTC) and whether the website or an installed copy updating itself asked. Crawlers and later pieces of a ranged download aren't counted, and nothing about who asked is kept. |
+| `GET`, `PUT`, `DELETE /api/releases[/<name>]` | List (with the download counts: `scripts/release.sh downloads` prints them), upload or remove releases (`Authorization: Bearer $UPLOAD_TOKEN`); an upload's version, build, commit, channel, Sparkle signature, minimum macOS and notes come in the query. |
 | `POST /api/feedback` | Help ▸ Send Feedback… in the app: files the report (and up to four screenshots) as a page in a Notion Feedback database, with App = Code Beige. Only the owner (`Authorization: Bearer $UPLOAD_TOKEN`) can file with a Status other than New; others get five reports per ten minutes per address. |
 
 ## Keys

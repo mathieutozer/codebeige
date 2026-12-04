@@ -1,12 +1,13 @@
 // Code Beige's releases: the notarized zips the release script uploads, the Sparkle appcast that
 // installed copies read, and the download links the website points at. Kept on disk (a Fly
-// volume): each zip beside a .json of what it is.
+// volume): each zip beside a .json of what it is, and downloads.json, a count of the zips asked
+// for: by release, day and whether the website or an installed copy asked. Nothing about who.
 //
 //   GET    /appcast.xml               the newest stable release, and a newer beta (channel "beta")
 //   GET    /download                  the newest stable release
 //   GET    /download/beta             the newest release, beta or stable
 //   GET    /downloads/<name>          a release's zip
-//   GET    /api/releases              everything kept (Bearer UPLOAD_TOKEN)
+//   GET    /api/releases              everything kept, and the download counts (Bearer UPLOAD_TOKEN)
 //   PUT    /api/releases/<name>?…     upload (Bearer UPLOAD_TOKEN); what it is comes in the query
 //   DELETE /api/releases/<name>       remove one (Bearer UPLOAD_TOKEN)
 
@@ -32,6 +33,21 @@ export interface Release {
   size: number;
   sha256: string;
   publishedAt: string;
+}
+
+/** Who asked for a zip: a person at the website, or an installed copy updating itself. */
+export type DownloadSource = "site" | "update";
+/** Downloads begun, by release name, then day (UTC, YYYY-MM-DD), then source. */
+export type Downloads = Record<string, Record<string, Partial<Record<DownloadSource, number>>>>;
+
+/** What a request for a zip counts as, or null when it shouldn't count: a crawler, or a later
+ *  piece of a download already counted. */
+export function downloadSource(req: Request): DownloadSource | null {
+  const range = req.headers.get("range");
+  if (range && !/^bytes=0-/.test(range.trim())) return null;
+  const agent = req.headers.get("user-agent") ?? "";
+  if (/bot|crawl|spider|slurp|preview/i.test(agent)) return null;
+  return /sparkle/i.test(agent) ? "update" : "site";
 }
 
 /** The largest zip the service takes. */
@@ -77,6 +93,25 @@ export class ReleaseStore {
 
   path(name: string): string {
     return join(this.dir, name);
+  }
+
+  /** Every count kept, including for releases since pruned. */
+  downloads(): Downloads {
+    try {
+      return JSON.parse(readFileSync(this.path("downloads.json"), "utf8")) as Downloads;
+    } catch {
+      return {};
+    }
+  }
+
+  /** One more download of `name` on `day`, written aside first so the file is never half there. */
+  count(name: string, source: DownloadSource, day: string): void {
+    const all = this.downloads();
+    const counts = ((all[name] ??= {})[day] ??= {});
+    counts[source] = (counts[source] ?? 0) + 1;
+    const part = this.path(".downloads.json.part");
+    writeFileSync(part, JSON.stringify(all));
+    renameSync(part, this.path("downloads.json"));
   }
 
   /** Keeps the zip from `body`, written aside first so a broken upload never replaces a good one. */
@@ -150,6 +185,16 @@ function item(r: Release, base: string): string {
 `;
 }
 
+/** What the page says about versions, to go before its other facts: the version Download gives,
+ *  and a newer beta as a link to it. Nothing when there's no release yet. */
+export function versionFacts(store: ReleaseStore): string {
+  const stable = store.newest("stable");
+  const beta = store.newest("beta");
+  const newer = beta && (!stable || beta.build > stable.build) ? `<a href="/download/beta">${escape(beta.version)} beta</a>` : "";
+  if (!stable) return newer ? `Version ${newer} · ` : "";
+  return `Version ${escape(stable.version)}${newer ? ` (${newer})` : ""} · `;
+}
+
 /** The appcast: the newest stable release (offered to everyone), and the newest beta when it's
  *  newer than that (offered to copies that allow the beta channel). */
 export function appcast(store: ReleaseStore, base: string): string {
@@ -176,7 +221,7 @@ const json = (body: unknown, status = 200) => Response.json(body, { status });
 const notFound = () => new Response("Not found", { status: 404 });
 
 /** Answers the release routes, or null for any other request. */
-export async function releaseRoute(req: Request, store: ReleaseStore, env: Record<string, string | undefined>): Promise<Response | null> {
+export async function releaseRoute(req: Request, store: ReleaseStore, env: Record<string, string | undefined>, now = new Date()): Promise<Response | null> {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const base = publicUrl(env);
@@ -193,6 +238,13 @@ export async function releaseRoute(req: Request, store: ReleaseStore, env: Recor
   if (req.method === "GET" && path.startsWith("/downloads/")) {
     const release = store.get(decodeURIComponent(path.slice("/downloads/".length)));
     if (!release) return notFound();
+    const source = downloadSource(req);
+    try {
+      if (source) store.count(release.name, source, now.toISOString().slice(0, 10));
+    } catch (error) {
+      // The download matters more than its count.
+      console.error(`downloads: ${(error as Error).message}`);
+    }
     return new Response(Bun.file(store.path(release.name)), {
       headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${release.name}"` },
     });
@@ -202,7 +254,7 @@ export async function releaseRoute(req: Request, store: ReleaseStore, env: Recor
   const token = env.UPLOAD_TOKEN;
   if (!token) return json({ error: "uploads aren't set up (UPLOAD_TOKEN)" }, 503);
   if (!authorized(req, token)) return json({ error: "unauthorized" }, 401);
-  if (req.method === "GET" && path === "/api/releases") return json({ releases: store.list() });
+  if (req.method === "GET" && path === "/api/releases") return json({ releases: store.list(), downloads: store.downloads() });
 
   const name = decodeURIComponent(path.slice("/api/releases/".length));
   if (req.method === "DELETE") return store.remove(name) ? json({ removed: name }) : notFound();

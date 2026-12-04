@@ -1,8 +1,8 @@
 // The website: the static files in site/ (the page at /, its pictures, style and font, and the
 // privacy and terms pages). Pages work with or without ".html". Nothing outside the folder, and
-// no hidden files, is ever served.
+// no hidden files, is ever served. A page's <!--version--> is where the current version goes.
 
-import { existsSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { extname, join, sep } from "node:path";
 
 const TYPES: Record<string, string> = {
@@ -38,15 +38,19 @@ function resolve(dir: string, pathname: string): string | null {
   return null;
 }
 
-/** Answers a GET or HEAD for one of the site's files, or null. */
-export function siteRoute(req: Request, dir: string): Response | null {
+const VERSION_MARK = "<!--version-->";
+
+/** Answers a GET or HEAD for one of the site's files, or null. `version` is what a page's
+ *  <!--version--> becomes (nothing without it). */
+export function siteRoute(req: Request, dir: string, version?: () => string): Response | null {
   if (req.method !== "GET" && req.method !== "HEAD") return null;
   const file = resolve(dir, new URL(req.url).pathname);
   if (!file) return null;
   const type = TYPES[extname(file)];
+  const page = type.startsWith("text/html");
   // Pages and the style are checked each time, so a deploy shows at once; pictures and fonts are cached.
-  const cache = type.startsWith("text/html") || type.startsWith("text/css") ? "no-cache" : "public, max-age=3600";
-  return new Response(req.method === "HEAD" ? null : Bun.file(file), {
-    headers: { "Content-Type": type, "Cache-Control": cache },
-  });
+  const headers = { "Content-Type": type, "Cache-Control": page || type.startsWith("text/css") ? "no-cache" : "public, max-age=3600" };
+  if (req.method === "HEAD") return new Response(null, { headers });
+  if (!page) return new Response(Bun.file(file), { headers });
+  return new Response(readFileSync(file, "utf8").replaceAll(VERSION_MARK, version?.() ?? ""), { headers });
 }

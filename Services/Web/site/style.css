@@ -131,7 +131,8 @@ h1 {
 }
 
 .facts, .note { color: var(--mute); font-size: 14px; line-height: 20px; margin: 0; }
-.facts { margin-top: 12px; }
+/* Balanced, so a line that wraps never leaves a word or two alone. */
+.facts { margin-top: 12px; text-wrap: balance; }
 .note { max-width: 720px; }
 
 @media (min-width: 1200px) {

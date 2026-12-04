@@ -23,8 +23,7 @@ struct EmulatorInspector: View {
         }
       }
       if machine.isManaged {
-        notice("Set up by Workspace Setup. Run launches apps in this emulator.", symbol: "checkmark.seal")
-        EmulatorLinkSetup()
+        EmulatorLinkSetup(isRunning: isRunning)
       }
 
       InspectorSection("Machine") {
@@ -208,10 +207,6 @@ struct EmulatorInspector: View {
     .help(path ?? "")
   }
 
-  private func notice(_ text: String, symbol: String) -> some View {
-    notice(text, symbol: symbol) { EmptyView() }
-  }
-
   private func notice<Accessory: View>(_ text: String, symbol: String, @ViewBuilder accessory: () -> Accessory) -> some View {
     HStack(alignment: .top, spacing: 8) {
       Image(systemName: symbol).foregroundStyle(ds.colors.accent)
@@ -229,13 +224,40 @@ struct EmulatorInspector: View {
 
 /// A real Mac: what it is, and how builds reach it.
 /// Puts Beige Link in the Code Beige emulator, so Run launches apps through
-/// it rather than typing at the Finder.
+/// it rather than typing at the Finder. Shown only when the running emulator's
+/// Beige Link doesn't answer: once it's set up there's nothing to do here.
 private struct EmulatorLinkSetup: View {
+  let isRunning: Bool
+  /// Whether Beige Link answered in the emulator; nil until it's known.
+  @State private var linked: Bool?
   @State private var progress: String?
   @State private var result: String?
   @Environment(\.design) var ds
 
   var body: some View {
+    Group {
+      if linked == false || progress != nil || result != nil { card }
+    }
+    .task(id: isRunning) { await check() }
+  }
+
+  /// Asks for Beige Link for most of a minute before offering to set it up:
+  /// it opens a little after the Finder, at startup.
+  private func check() async {
+    linked = nil
+    guard isRunning else { return }
+    for _ in 0..<12 {
+      if await EmulatorLink.session(waitingUpTo: 0) != nil {
+        linked = true
+        return
+      }
+      try? await Task.sleep(for: .seconds(1))
+      if Task.isCancelled { return }
+    }
+    linked = false
+  }
+
+  private var card: some View {
     HStack(alignment: .top, spacing: 8) {
       Image(systemName: "link").foregroundStyle(ds.colors.accent)
       Text(result ?? progress ?? "Run launches apps most reliably through \(AppBrand.linkName) in the emulator. Set it up once and it opens at every startup.")

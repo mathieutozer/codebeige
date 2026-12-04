@@ -150,6 +150,16 @@ function item(r: Release, base: string): string {
 `;
 }
 
+/** What the page says about versions, to go before its other facts: the version Download gives,
+ *  and a newer beta as a link to it. Nothing when there's no release yet. */
+export function versionFacts(store: ReleaseStore): string {
+  const stable = store.newest("stable");
+  const beta = store.newest("beta");
+  const newer = beta && (!stable || beta.build > stable.build) ? `<a href="/download/beta">${escape(beta.version)} beta</a>` : "";
+  if (!stable) return newer ? `Version ${newer} · ` : "";
+  return `Version ${escape(stable.version)}${newer ? ` (${newer})` : ""} · `;
+}
+
 /** The appcast: the newest stable release (offered to everyone), and the newest beta when it's
  *  newer than that (offered to copies that allow the beta channel). */
 export function appcast(store: ReleaseStore, base: string): string {

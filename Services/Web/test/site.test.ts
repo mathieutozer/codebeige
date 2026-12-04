@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ReleaseStore } from "../src/releases";
 import { createHandler } from "../src/server";
 
 const dirs: string[] = [];
@@ -28,6 +29,29 @@ test("the page is at /", async () => {
   expect(res.status).toBe(200);
   expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
   expect(await res.text()).toBe("<h1>Code Beige</h1>");
+});
+
+test("the page says which version Download gives, and links a newer beta", async () => {
+  const site = mkdtempSync(join(tmpdir(), "site-"));
+  const releases = mkdtempSync(join(tmpdir(), "releases-"));
+  dirs.push(site, releases);
+  writeFileSync(join(site, "index.html"), "<p><!--version-->Free</p>");
+  const handler = createHandler({
+    fetch: async () => new Response("no stripe here", { status: 500 }),
+    mailer: { send: async () => {} }, privateKey: null, env: { UPLOAD_TOKEN: "t" }, site, releases: new ReleaseStore(releases),
+  });
+  const page = async () => (await handler(new Request("https://codebeige.mathieutozer.com/"))).text();
+  const publish = (name: string, version: string, build: number, channel: string) => handler(new Request(
+    `https://x/api/releases/${name}?${new URLSearchParams({ version, build: String(build), sha: "893caac", channel, edsig: "A".repeat(86) + "==", minimumSystemVersion: "26.0" })}`,
+    { method: "PUT", body: "zip", headers: { authorization: "Bearer t" } }));
+
+  expect(await page()).toBe("<p>Free</p>");
+  expect((await publish("CodeBeige-0.1.1-17.zip", "0.1.1", 17, "beta")).status).toBe(200);
+  expect(await page()).toBe('<p>Version <a href="/download/beta">0.1.1 beta</a> · Free</p>');
+  await publish("CodeBeige-0.1.0-9.zip", "0.1.0", 9, "stable");
+  expect(await page()).toBe('<p>Version 0.1.0 (<a href="/download/beta">0.1.1 beta</a>) · Free</p>');
+  await publish("CodeBeige-0.1.1-17.zip", "0.1.1", 17, "stable");
+  expect(await page()).toBe("<p>Version 0.1.1 · Free</p>");
 });
 
 test("pages work without .html, and assets get their types", async () => {

@@ -11,7 +11,7 @@ import { encodeKey, isSupporterPurchase, payloadForSession } from "./key";
 import { createMailer, type Mailer } from "./mailer";
 import { ResendLimiter } from "./limits";
 import { feedbackRoute, WindowLimiter } from "./feedback";
-import { releaseRoute, ReleaseStore } from "./releases";
+import { releaseRoute, ReleaseStore, versionFacts } from "./releases";
 import { siteRoute } from "./site";
 import { cancelledPage, errorPage, processingPage, resendDone, resendForm, thanksPage } from "./pages";
 import { handleEvent, keyMail, StripeSignatureError, verifyStripeEvent } from "./stripe";
@@ -138,7 +138,8 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       case "POST /resend": return sendAgain(req);
       case "POST /stripe/webhook": return webhook(req);
       default:
-        return (deps.site && siteRoute(req, deps.site)) || html(errorPage("Not found", "There's nothing here."), 404);
+        return (deps.site && siteRoute(req, deps.site, deps.releases && (() => versionFacts(deps.releases!))))
+          || html(errorPage("Not found", "There's nothing here."), 404);
     }
   };
 }
